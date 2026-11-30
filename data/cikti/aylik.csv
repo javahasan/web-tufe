@@ -1,7 +1,7 @@
 seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kesin,seri_adi,duzey
 01,2026-11,9,2026-11-24,100.03114002946117,,,True,Gıda ve alkolsüz içecekler,ana_grup
 011,2026-11,9,2026-11-24,100.08727737483314,,,True,Gıda,grup
-0111,2026-11,9,2026-11-24,102.69117720911036,,,True,Tahıllar ve tahıl ürünleri,sinif
+0111,2026-11,9,2026-11-24,102.69117720911045,,,True,Tahıllar ve tahıl ürünleri,sinif
 01111,2026-11,9,2026-11-24,100.8982481319154,,,True,Tahıllar,alt_sinif
 0111121,2026-11,9,2026-11-24,101.27698484479802,,,True,Pirinç,madde
 0111192,2026-11,9,2026-11-24,100.51808151678212,,,True,Bulgur,madde
@@ -160,7 +160,7 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kesin,seri_adi,duze
 0118995,2026-11,9,2026-11-24,101.28222317886701,,,True,Ambalajlı şeker,madde
 0119,2026-11,9,2026-11-24,100.15113908479431,,,True,Yemeye hazır gıdalar ve başka yerde sınıflandırılmamış diğer gıda ürünleri,sinif
 01191,2026-11,9,2026-11-24,98.60641338602433,,,True,"Yemeye hazır gıdalar (hazır pizza, börek, çorba vb.)",alt_sinif
-0119145,2026-11,9,2026-11-24,102.89694005075648,,,True,Hazır pizzalar,madde
+0119145,2026-11,9,2026-11-24,102.89694005075638,,,True,Hazır pizzalar,madde
 0119161,2026-11,9,2026-11-24,94.54138584534367,,,True,Hazır çorbalar,madde
 0119192,2026-11,9,2026-11-24,98.14909918495644,,,True,Hazır börekler,madde
 0119195,2026-11,9,2026-11-24,98.80446698617288,,,True,Diğer hazır yemekler,madde
