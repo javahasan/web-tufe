@@ -1,34 +1,36 @@
 tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-12,TUFE,100.0,0.27654087617492573,Genel endeks,genel,
-2026-11-17,TUFE,100.4073648489675,0.27654087617492573,Genel endeks,genel,0.40736484896750635
-2026-11-18,TUFE,100.16166218215288,0.27710194564495944,Genel endeks,genel,-0.24470582131520535
-2026-11-19,TUFE,99.90365883576533,0.27710194564495944,Genel endeks,genel,-0.257586925742459
-2026-11-20,TUFE,99.54699162601722,0.27612103469990057,Genel endeks,genel,-0.35701115845461207
-2026-11-21,TUFE,99.43451847308289,0.27612103469990057,Genel endeks,genel,-0.11298498437488647
-2026-11-22,TUFE,99.42591011163887,0.27612103469990057,Genel endeks,genel,-0.008657316972227047
-2026-11-23,TUFE,99.92066215287153,0.27612103469990057,Genel endeks,genel,0.4976087628236314
-2026-11-24,TUFE,100.40898833777271,0.27612103469990057,Genel endeks,genel,0.4887139200039359
-2026-11-25,TUFE,100.74693897719575,0.27710194564495944,Genel endeks,genel,0.3365740906443371
-2026-11-26,TUFE,100.60879817655453,0.27710194564495944,Genel endeks,genel,-0.1371166231387888
-2026-11-27,TUFE,99.65060920934545,0.27710194564495944,Genel endeks,genel,-0.9523908292071948
-2026-11-28,TUFE,99.90340000756808,0.27710194564495944,Genel endeks,genel,0.2536771227274359
-2026-11-29,TUFE,99.90724413710855,0.27710194564495944,Genel endeks,genel,0.0038478465599567357
-2026-11-30,TUFE,100.36417916196349,0.27710194564495944,Genel endeks,genel,0.4573592523759995
+2026-11-17,TUFE,100.40810374475915,0.27654087617492573,Genel endeks,genel,0.40810374475914735
+2026-11-18,TUFE,100.16283641359313,0.27710194564495944,Genel endeks,genel,-0.24427045429470384
+2026-11-19,TUFE,99.905779042204,0.27710194564495944,Genel endeks,genel,-0.25663946888213607
+2026-11-20,TUFE,99.54956490396421,0.27612103469990057,Genel endeks,genel,-0.35655008314314784
+2026-11-21,TUFE,99.43699669595287,0.27612103469990057,Genel endeks,genel,-0.1130775489776692
+2026-11-22,TUFE,99.42841184526378,0.27612103469990057,Genel endeks,genel,-0.008633457339157768
+2026-11-23,TUFE,99.9228167063251,0.27612103469990057,Genel endeks,genel,0.497247066392581
+2026-11-24,TUFE,100.41119235371693,0.27612103469990057,Genel endeks,genel,0.488752882964838
+2026-11-25,TUFE,100.74856202607195,0.27710194564495944,Genel endeks,genel,0.33598811491708513
+2026-11-26,TUFE,100.61060524186202,0.27710194564495944,Genel endeks,genel,-0.13693176501540227
+2026-11-27,TUFE,99.65407871799567,0.27710194564495944,Genel endeks,genel,-0.9507213693495942
+2026-11-28,TUFE,99.90689627429597,0.27710194564495944,Genel endeks,genel,0.2536951417871469
+2026-11-29,TUFE,99.91064834146624,0.27710194564495944,Genel endeks,genel,0.003755563740037715
+2026-11-30,TUFE,100.3675678625127,0.27710194564495944,Genel endeks,genel,0.4573281513346128
+2026-12-02,TUFE,101.03322218581634,0.27710194564495944,Genel endeks,genel,0.6632165523981604
 2026-11-12,01,100.0,0.9977047116308243,Gıda ve alkolsüz içecekler,ana_grup,
-2026-11-17,01,100.38284222255172,0.9977047116308243,Gıda ve alkolsüz içecekler,ana_grup,0.38284222255171585
-2026-11-18,01,100.2548284834656,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.12752551756036734
-2026-11-19,01,100.02454164696262,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.22970149167524934
-2026-11-20,01,99.65777977976465,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.3666718798796986
-2026-11-21,01,99.61909953085448,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.03881307510126275
-2026-11-22,01,99.60650971897661,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.012637949888283373
-2026-11-23,01,100.1380906401701,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.5336809036811552
-2026-11-24,01,100.60157060406755,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.4628408240405557
-2026-11-25,01,100.87861853622054,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.2753912592909247
-2026-11-26,01,100.7243549100147,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.15292004236800993
-2026-11-27,01,99.80641977316505,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.9113338453939135
-2026-11-28,01,100.04384579313022,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.23788652123257759
-2026-11-29,01,100.04690524920606,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.0030581152209663287
-2026-11-30,01,100.53741672796053,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.49028151098993167
+2026-11-17,01,100.38368006261376,0.9977047116308243,Gıda ve alkolsüz içecekler,ana_grup,0.383680062613756
+2026-11-18,01,100.2553255975413,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.1278638768696272
+2026-11-19,01,100.02605919340952,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.22868251912335769
+2026-11-20,01,99.65953600183842,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.3664277034671537
+2026-11-21,01,99.6206697611137,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.03899901834180097
+2026-11-22,01,99.6080969357261,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.012620699517240652
+2026-11-23,01,100.13968243450798,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.5336769952797082
+2026-11-24,01,100.60335024781787,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.4630210542290625
+2026-11-25,01,100.88024854172846,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.2752376468860174
+2026-11-26,01,100.72623330960282,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.15267134483906153
+2026-11-27,01,99.81026279129,1.0,Gıda ve alkolsüz içecekler,ana_grup,-0.9093663966341259
+2026-11-28,01,100.04771573462882,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.23790433638608555
+2026-11-29,01,100.05068462818991,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.0029674776073518316
+2026-11-30,01,100.54119394174815,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.49026082668106596
+2026-12-02,01,101.11319537088966,1.0,Gıda ve alkolsüz içecekler,ana_grup,0.5689224552802852
 2026-11-12,02,,0.0,"Alkollü içecekler, tütün ve tütün ürünleri",ana_grup,
 2026-11-17,02,,0.0,"Alkollü içecekler, tütün ve tütün ürünleri",ana_grup,
 2026-11-18,02,,0.0,"Alkollü içecekler, tütün ve tütün ürünleri",ana_grup,
@@ -44,6 +46,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,02,,0.0,"Alkollü içecekler, tütün ve tütün ürünleri",ana_grup,
 2026-11-29,02,,0.0,"Alkollü içecekler, tütün ve tütün ürünleri",ana_grup,
 2026-11-30,02,,0.0,"Alkollü içecekler, tütün ve tütün ürünleri",ana_grup,
+2026-12-02,02,,0.0,"Alkollü içecekler, tütün ve tütün ürünleri",ana_grup,
 2026-11-12,03,,0.0,Giyim ve ayakkabı,ana_grup,
 2026-11-17,03,,0.0,Giyim ve ayakkabı,ana_grup,
 2026-11-18,03,,0.0,Giyim ve ayakkabı,ana_grup,
@@ -59,6 +62,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,03,,0.0,Giyim ve ayakkabı,ana_grup,
 2026-11-29,03,,0.0,Giyim ve ayakkabı,ana_grup,
 2026-11-30,03,,0.0,Giyim ve ayakkabı,ana_grup,
+2026-12-02,03,,0.0,Giyim ve ayakkabı,ana_grup,
 2026-11-12,04,,0.0,"Konut, su, elektrik, gaz ve diğer yakıtlar",ana_grup,
 2026-11-17,04,,0.0,"Konut, su, elektrik, gaz ve diğer yakıtlar",ana_grup,
 2026-11-18,04,,0.0,"Konut, su, elektrik, gaz ve diğer yakıtlar",ana_grup,
@@ -74,6 +78,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,04,,0.0,"Konut, su, elektrik, gaz ve diğer yakıtlar",ana_grup,
 2026-11-29,04,,0.0,"Konut, su, elektrik, gaz ve diğer yakıtlar",ana_grup,
 2026-11-30,04,,0.0,"Konut, su, elektrik, gaz ve diğer yakıtlar",ana_grup,
+2026-12-02,04,,0.0,"Konut, su, elektrik, gaz ve diğer yakıtlar",ana_grup,
 2026-11-12,05,100.0,0.15351187773468622,"Mobilya, mefruşat ve evde kullanılan ekipmanlar ile rutin ev bakım ve onarımı",ana_grup,
 2026-11-17,05,99.59545262177478,0.15351187773468622,"Mobilya, mefruşat ve evde kullanılan ekipmanlar ile rutin ev bakım ve onarımı",ana_grup,-0.40454737822521736
 2026-11-18,05,99.22493775933236,0.15351187773468622,"Mobilya, mefruşat ve evde kullanılan ekipmanlar ile rutin ev bakım ve onarımı",ana_grup,-0.3720198590285939
@@ -89,6 +94,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,05,97.07766451097038,0.15351187773468622,"Mobilya, mefruşat ve evde kullanılan ekipmanlar ile rutin ev bakım ve onarımı",ana_grup,0.2818965253049921
 2026-11-29,05,97.0611960638457,0.15351187773468622,"Mobilya, mefruşat ve evde kullanılan ekipmanlar ile rutin ev bakım ve onarımı",ana_grup,-0.016964197900348754
 2026-11-30,05,97.04674320857848,0.15351187773468622,"Mobilya, mefruşat ve evde kullanılan ekipmanlar ile rutin ev bakım ve onarımı",ana_grup,-0.014890456591654111
+2026-12-02,05,100.05013379040142,0.15351187773468622,"Mobilya, mefruşat ve evde kullanılan ekipmanlar ile rutin ev bakım ve onarımı",ana_grup,3.0947876070069436
 2026-11-12,06,,0.0,Sağlık,ana_grup,
 2026-11-17,06,,0.0,Sağlık,ana_grup,
 2026-11-18,06,,0.0,Sağlık,ana_grup,
@@ -104,6 +110,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,06,,0.0,Sağlık,ana_grup,
 2026-11-29,06,,0.0,Sağlık,ana_grup,
 2026-11-30,06,,0.0,Sağlık,ana_grup,
+2026-12-02,06,,0.0,Sağlık,ana_grup,
 2026-11-12,07,,0.0,Ulaştırma,ana_grup,
 2026-11-17,07,,0.0,Ulaştırma,ana_grup,
 2026-11-18,07,,0.0,Ulaştırma,ana_grup,
@@ -119,6 +126,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,07,,0.0,Ulaştırma,ana_grup,
 2026-11-29,07,,0.0,Ulaştırma,ana_grup,
 2026-11-30,07,,0.0,Ulaştırma,ana_grup,
+2026-12-02,07,,0.0,Ulaştırma,ana_grup,
 2026-11-12,08,,0.0,Bilgi ve iletişim,ana_grup,
 2026-11-17,08,,0.0,Bilgi ve iletişim,ana_grup,
 2026-11-18,08,,0.0,Bilgi ve iletişim,ana_grup,
@@ -134,10 +142,11 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,08,,0.0,Bilgi ve iletişim,ana_grup,
 2026-11-29,08,,0.0,Bilgi ve iletişim,ana_grup,
 2026-11-30,08,,0.0,Bilgi ve iletişim,ana_grup,
+2026-12-02,08,,0.0,Bilgi ve iletişim,ana_grup,
 2026-11-12,09,100.0,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,
-2026-11-17,09,102.23853740703272,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,2.2385374070327257
-2026-11-18,09,102.23853740703272,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,0.0
-2026-11-19,09,102.72989237680153,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,0.4805966343323309
+2026-11-17,09,102.23853740703275,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,2.238537407032748
+2026-11-18,09,102.23853740703275,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,0.0
+2026-11-19,09,102.72989237680153,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,0.4805966343323087
 2026-11-20,09,102.72989237680153,0.14330024252992027,"Eğlence, dinlence, spor ve kültür",ana_grup,0.0
 2026-11-21,09,102.72989237680153,0.14330024252992027,"Eğlence, dinlence, spor ve kültür",ana_grup,0.0
 2026-11-22,09,102.72989237680153,0.14330024252992027,"Eğlence, dinlence, spor ve kültür",ana_grup,0.0
@@ -149,6 +158,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,09,100.51488140069586,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,-0.09214754960805704
 2026-11-29,09,100.51488140069586,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,0.0
 2026-11-30,09,100.51488140069586,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,0.0
+2026-12-02,09,100.1890840799392,0.16591125505184437,"Eğlence, dinlence, spor ve kültür",ana_grup,-0.324128443685745
 2026-11-12,10,,0.0,Eğitim hizmetleri,ana_grup,
 2026-11-17,10,,0.0,Eğitim hizmetleri,ana_grup,
 2026-11-18,10,,0.0,Eğitim hizmetleri,ana_grup,
@@ -164,6 +174,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,10,,0.0,Eğitim hizmetleri,ana_grup,
 2026-11-29,10,,0.0,Eğitim hizmetleri,ana_grup,
 2026-11-30,10,,0.0,Eğitim hizmetleri,ana_grup,
+2026-12-02,10,,0.0,Eğitim hizmetleri,ana_grup,
 2026-11-12,11,,0.0,Lokantalar ve konaklama hizmetleri,ana_grup,
 2026-11-17,11,,0.0,Lokantalar ve konaklama hizmetleri,ana_grup,
 2026-11-18,11,,0.0,Lokantalar ve konaklama hizmetleri,ana_grup,
@@ -179,6 +190,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,11,,0.0,Lokantalar ve konaklama hizmetleri,ana_grup,
 2026-11-29,11,,0.0,Lokantalar ve konaklama hizmetleri,ana_grup,
 2026-11-30,11,,0.0,Lokantalar ve konaklama hizmetleri,ana_grup,
+2026-12-02,11,,0.0,Lokantalar ve konaklama hizmetleri,ana_grup,
 2026-11-12,12,,0.0,Sigorta ve finansal hizmetler,ana_grup,
 2026-11-17,12,,0.0,Sigorta ve finansal hizmetler,ana_grup,
 2026-11-18,12,,0.0,Sigorta ve finansal hizmetler,ana_grup,
@@ -194,36 +206,39 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,12,,0.0,Sigorta ve finansal hizmetler,ana_grup,
 2026-11-29,12,,0.0,Sigorta ve finansal hizmetler,ana_grup,
 2026-11-30,12,,0.0,Sigorta ve finansal hizmetler,ana_grup,
+2026-12-02,12,,0.0,Sigorta ve finansal hizmetler,ana_grup,
 2026-11-12,13,100.0,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,
 2026-11-17,13,100.60824604327259,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.6082460432725867
-2026-11-18,13,98.18098315659229,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-2.412588413117056
-2026-11-19,13,98.01833795647798,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-0.16565855717181055
-2026-11-20,13,97.71431016709596,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-0.3101743976897553
-2026-11-21,13,96.51558234642556,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-1.2267679305318913
-2026-11-22,13,96.52794294958073,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.012806847199864357
-2026-11-23,13,97.01269643086192,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.5021897975536316
-2026-11-24,13,98.52767189934188,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,1.5616259770283136
-2026-11-25,13,100.21234206795127,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,1.7098446924945998
-2026-11-26,13,100.26699737177894,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.0545394935392407
-2026-11-27,13,98.83265024224858,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-1.4305276582801896
-2026-11-28,13,99.53626947781642,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.7119299480922603
-2026-11-29,13,99.57517760039799,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.03908939202332817
-2026-11-30,13,100.09302562360911,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.5200573432962097
+2026-11-18,13,98.19631313764553,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-2.3973511123428826
+2026-11-19,13,98.03462214417691,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-0.16466096160043797
+2026-11-20,13,97.73561250613952,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-0.3050041215007182
+2026-11-21,13,96.53832924208506,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-1.2250225208127241
+2026-11-22,13,96.55086570988571,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.012986000378378826
+2026-11-23,13,97.02832920242732,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.4945201568427926
+2026-11-24,13,98.54088017222588,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,1.5588756214105048
+2026-11-25,13,100.21619795531866,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,1.700124638794298
+2026-11-26,13,100.27012194868955,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.05380766230518308
+2026-11-27,13,98.83430282756657,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,-1.4319511068887625
+2026-11-28,13,99.53798469786263,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.7119814175486683
+2026-11-29,13,99.57663927035878,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.038833991479214625
+2026-11-30,13,100.09420409996568,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.5197653118234502
+2026-12-02,13,100.88034685328029,0.296029584651021,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup,0.7854028716083095
 2026-11-12,MALLAR,100.0,0.4536295000928384,Mallar,ozel,
-2026-11-17,MALLAR,100.4073648489675,0.4536295000928384,Mallar,ozel,0.40736484896750635
-2026-11-18,MALLAR,100.16166218215288,0.4545498619096128,Mallar,ozel,-0.24470582131520535
-2026-11-19,MALLAR,99.90365883576533,0.4545498619096128,Mallar,ozel,-0.257586925742459
-2026-11-20,MALLAR,99.54699162601722,0.45294080451528684,Mallar,ozel,-0.35701115845461207
-2026-11-21,MALLAR,99.43451847308289,0.45294080451528684,Mallar,ozel,-0.11298498437488647
-2026-11-22,MALLAR,99.42591011163887,0.45294080451528684,Mallar,ozel,-0.008657316972227047
-2026-11-23,MALLAR,99.92066215287153,0.45294080451528684,Mallar,ozel,0.4976087628236314
-2026-11-24,MALLAR,100.40898833777271,0.45294080451528684,Mallar,ozel,0.4887139200039359
-2026-11-25,MALLAR,100.74693897719575,0.4545498619096128,Mallar,ozel,0.3365740906443371
-2026-11-26,MALLAR,100.60879817655453,0.4545498619096128,Mallar,ozel,-0.1371166231387888
-2026-11-27,MALLAR,99.65060920934545,0.4545498619096128,Mallar,ozel,-0.9523908292071948
-2026-11-28,MALLAR,99.90340000756808,0.4545498619096128,Mallar,ozel,0.2536771227274359
-2026-11-29,MALLAR,99.90724413710855,0.4545498619096128,Mallar,ozel,0.0038478465599567357
-2026-11-30,MALLAR,100.36417916196349,0.4545498619096128,Mallar,ozel,0.4573592523759995
+2026-11-17,MALLAR,100.40810374475915,0.4536295000928384,Mallar,ozel,0.40810374475914735
+2026-11-18,MALLAR,100.16283641359313,0.4545498619096128,Mallar,ozel,-0.24427045429470384
+2026-11-19,MALLAR,99.905779042204,0.4545498619096128,Mallar,ozel,-0.25663946888213607
+2026-11-20,MALLAR,99.54956490396421,0.45294080451528684,Mallar,ozel,-0.35655008314314784
+2026-11-21,MALLAR,99.43699669595287,0.45294080451528684,Mallar,ozel,-0.1130775489776692
+2026-11-22,MALLAR,99.42841184526378,0.45294080451528684,Mallar,ozel,-0.008633457339157768
+2026-11-23,MALLAR,99.9228167063251,0.45294080451528684,Mallar,ozel,0.497247066392581
+2026-11-24,MALLAR,100.41119235371693,0.45294080451528684,Mallar,ozel,0.488752882964838
+2026-11-25,MALLAR,100.74856202607195,0.4545498619096128,Mallar,ozel,0.33598811491708513
+2026-11-26,MALLAR,100.61060524186202,0.4545498619096128,Mallar,ozel,-0.13693176501540227
+2026-11-27,MALLAR,99.65407871799567,0.4545498619096128,Mallar,ozel,-0.9507213693495942
+2026-11-28,MALLAR,99.90689627429597,0.4545498619096128,Mallar,ozel,0.2536951417871469
+2026-11-29,MALLAR,99.91064834146624,0.4545498619096128,Mallar,ozel,0.003755563740037715
+2026-11-30,MALLAR,100.3675678625127,0.4545498619096128,Mallar,ozel,0.4573281513346128
+2026-12-02,MALLAR,101.03322218581634,0.4545498619096128,Mallar,ozel,0.6632165523981604
 2026-11-12,HIZMET,,0.0,Hizmet,ozel,
 2026-11-17,HIZMET,,0.0,Hizmet,ozel,
 2026-11-18,HIZMET,,0.0,Hizmet,ozel,
@@ -239,6 +254,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,HIZMET,,0.0,Hizmet,ozel,
 2026-11-29,HIZMET,,0.0,Hizmet,ozel,
 2026-11-30,HIZMET,,0.0,Hizmet,ozel,
+2026-12-02,HIZMET,,0.0,Hizmet,ozel,
 2026-11-12,ENERJI,,0.0,Enerji,ozel,
 2026-11-17,ENERJI,,0.0,Enerji,ozel,
 2026-11-18,ENERJI,,0.0,Enerji,ozel,
@@ -254,21 +270,23 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,ENERJI,,0.0,Enerji,ozel,
 2026-11-29,ENERJI,,0.0,Enerji,ozel,
 2026-11-30,ENERJI,,0.0,Enerji,ozel,
+2026-12-02,ENERJI,,0.0,Enerji,ozel,
 2026-11-12,GIDA,100.0,0.9977047116308243,Gıda ve alkolsüz içecekler,ozel,
-2026-11-17,GIDA,100.38284222255172,0.9977047116308243,Gıda ve alkolsüz içecekler,ozel,0.38284222255171585
-2026-11-18,GIDA,100.2548284834656,1.0,Gıda ve alkolsüz içecekler,ozel,-0.12752551756036734
-2026-11-19,GIDA,100.02454164696262,1.0,Gıda ve alkolsüz içecekler,ozel,-0.22970149167524934
-2026-11-20,GIDA,99.65777977976465,1.0,Gıda ve alkolsüz içecekler,ozel,-0.3666718798796986
-2026-11-21,GIDA,99.61909953085448,1.0,Gıda ve alkolsüz içecekler,ozel,-0.03881307510126275
-2026-11-22,GIDA,99.60650971897661,1.0,Gıda ve alkolsüz içecekler,ozel,-0.012637949888283373
-2026-11-23,GIDA,100.1380906401701,1.0,Gıda ve alkolsüz içecekler,ozel,0.5336809036811552
-2026-11-24,GIDA,100.60157060406755,1.0,Gıda ve alkolsüz içecekler,ozel,0.4628408240405557
-2026-11-25,GIDA,100.87861853622054,1.0,Gıda ve alkolsüz içecekler,ozel,0.2753912592909247
-2026-11-26,GIDA,100.7243549100147,1.0,Gıda ve alkolsüz içecekler,ozel,-0.15292004236800993
-2026-11-27,GIDA,99.80641977316505,1.0,Gıda ve alkolsüz içecekler,ozel,-0.9113338453939135
-2026-11-28,GIDA,100.04384579313022,1.0,Gıda ve alkolsüz içecekler,ozel,0.23788652123257759
-2026-11-29,GIDA,100.04690524920606,1.0,Gıda ve alkolsüz içecekler,ozel,0.0030581152209663287
-2026-11-30,GIDA,100.53741672796053,1.0,Gıda ve alkolsüz içecekler,ozel,0.49028151098993167
+2026-11-17,GIDA,100.38368006261376,0.9977047116308243,Gıda ve alkolsüz içecekler,ozel,0.383680062613756
+2026-11-18,GIDA,100.2553255975413,1.0,Gıda ve alkolsüz içecekler,ozel,-0.1278638768696272
+2026-11-19,GIDA,100.02605919340952,1.0,Gıda ve alkolsüz içecekler,ozel,-0.22868251912335769
+2026-11-20,GIDA,99.65953600183842,1.0,Gıda ve alkolsüz içecekler,ozel,-0.3664277034671537
+2026-11-21,GIDA,99.6206697611137,1.0,Gıda ve alkolsüz içecekler,ozel,-0.03899901834180097
+2026-11-22,GIDA,99.6080969357261,1.0,Gıda ve alkolsüz içecekler,ozel,-0.012620699517240652
+2026-11-23,GIDA,100.13968243450798,1.0,Gıda ve alkolsüz içecekler,ozel,0.5336769952797082
+2026-11-24,GIDA,100.60335024781787,1.0,Gıda ve alkolsüz içecekler,ozel,0.4630210542290625
+2026-11-25,GIDA,100.88024854172846,1.0,Gıda ve alkolsüz içecekler,ozel,0.2752376468860174
+2026-11-26,GIDA,100.72623330960282,1.0,Gıda ve alkolsüz içecekler,ozel,-0.15267134483906153
+2026-11-27,GIDA,99.81026279129,1.0,Gıda ve alkolsüz içecekler,ozel,-0.9093663966341259
+2026-11-28,GIDA,100.04771573462882,1.0,Gıda ve alkolsüz içecekler,ozel,0.23790433638608555
+2026-11-29,GIDA,100.05068462818991,1.0,Gıda ve alkolsüz içecekler,ozel,0.0029674776073518316
+2026-11-30,GIDA,100.54119394174815,1.0,Gıda ve alkolsüz içecekler,ozel,0.49026082668106596
+2026-12-02,GIDA,101.11319537088966,1.0,Gıda ve alkolsüz içecekler,ozel,0.5689224552802852
 2026-11-12,TAZE_MS,100.0,0.9866537107846702,Taze meyve ve sebze,ozel,
 2026-11-17,TAZE_MS,100.70316115873163,0.9866537107846702,Taze meyve ve sebze,ozel,0.7031611587316355
 2026-11-18,TAZE_MS,100.8762852469151,1.0,Taze meyve ve sebze,ozel,0.17191524694104565
@@ -284,6 +302,7 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-28,TAZE_MS,97.97753572042214,1.0,Taze meyve ve sebze,ozel,-0.6594195801806646
 2026-11-29,TAZE_MS,98.00196053905995,1.0,Taze meyve ve sebze,ozel,0.02492899873243193
 2026-11-30,TAZE_MS,99.95102396640365,1.0,Taze meyve ve sebze,ozel,1.988800445034844
+2026-12-02,TAZE_MS,101.90671289783987,1.0,Taze meyve ve sebze,ozel,1.9566472196358653
 2026-11-12,ISLENMEMIS_GIDA,100.0,0.9941461544587392,İşlenmemiş gıda,ozel,
 2026-11-17,ISLENMEMIS_GIDA,100.28747476151996,0.9941461544587392,İşlenmemiş gıda,ozel,0.2874747615199569
 2026-11-18,ISLENMEMIS_GIDA,100.79877406969275,1.0,İşlenmemiş gıda,ozel,0.509833665060011
@@ -291,116 +310,124 @@ tarih,seri_kodu,endeks,kapsam,seri_adi,duzey,gunluk_degisim
 2026-11-20,ISLENMEMIS_GIDA,98.61154560849312,1.0,İşlenmemiş gıda,ozel,-1.4344902782873592
 2026-11-21,ISLENMEMIS_GIDA,98.0874230279816,1.0,İşlenmemiş gıda,ozel,-0.5315022467981434
 2026-11-22,ISLENMEMIS_GIDA,98.06670680706635,1.0,İşlenmemiş gıda,ozel,-0.021120160236376417
-2026-11-23,ISLENMEMIS_GIDA,99.11732639529096,1.0,İşlenmemiş gıda,ozel,1.0713315685124014
-2026-11-24,ISLENMEMIS_GIDA,99.93555540115437,1.0,İşlenmemiş gıda,ozel,0.8255156142935371
-2026-11-25,ISLENMEMIS_GIDA,100.71861666389395,1.0,İşlenmemiş gıda,ozel,0.7835662288524503
-2026-11-26,ISLENMEMIS_GIDA,100.26048639161219,1.0,İşlenmemiş gıda,ozel,-0.4548615613045759
-2026-11-27,ISLENMEMIS_GIDA,98.64788471488413,1.0,İşlenmemiş gıda,ozel,-1.6084119823928655
-2026-11-28,ISLENMEMIS_GIDA,99.02288216814546,1.0,İşlenmemiş gıda,ozel,0.38013734845421254
-2026-11-29,ISLENMEMIS_GIDA,99.05186484187517,1.0,İşlenmemiş gıda,ozel,0.02926866305557052
-2026-11-30,ISLENMEMIS_GIDA,100.2273179814755,1.0,İşlenmemiş gıda,ozel,1.1867047041232315
+2026-11-23,ISLENMEMIS_GIDA,99.11732639529097,1.0,İşlenmemiş gıda,ozel,1.0713315685124236
+2026-11-24,ISLENMEMIS_GIDA,99.93555540115439,1.0,İşlenmemiş gıda,ozel,0.8255156142935371
+2026-11-25,ISLENMEMIS_GIDA,100.71861666389397,1.0,İşlenmemiş gıda,ozel,0.7835662288524503
+2026-11-26,ISLENMEMIS_GIDA,100.2604863916122,1.0,İşlenmemiş gıda,ozel,-0.4548615613045759
+2026-11-27,ISLENMEMIS_GIDA,98.64788471488414,1.0,İşlenmemiş gıda,ozel,-1.6084119823928655
+2026-11-28,ISLENMEMIS_GIDA,99.02288216814547,1.0,İşlenmemiş gıda,ozel,0.38013734845421254
+2026-11-29,ISLENMEMIS_GIDA,99.05186484187519,1.0,İşlenmemiş gıda,ozel,0.02926866305557052
+2026-11-30,ISLENMEMIS_GIDA,100.22731798147551,1.0,İşlenmemiş gıda,ozel,1.1867047041232315
+2026-12-02,ISLENMEMIS_GIDA,101.04114513485588,1.0,İşlenmemiş gıda,ozel,0.811981373711701
 2026-11-12,ISLENMIS_GIDA,100.0,1.0,İşlenmiş gıda,ozel,
-2026-11-17,ISLENMIS_GIDA,100.44399465912544,1.0,İşlenmiş gıda,ozel,0.4439946591254351
-2026-11-18,ISLENMIS_GIDA,99.90362059233493,1.0,İşlenmiş gıda,ozel,-0.5379854401692863
-2026-11-19,ISLENMIS_GIDA,100.00988551480745,1.0,İşlenmiş gıda,ozel,0.10636743877996402
-2026-11-20,ISLENMIS_GIDA,100.3322463195289,1.0,İşlenmiş gıda,ozel,0.3223289408462726
-2026-11-21,ISLENMIS_GIDA,100.60667896546568,1.0,İşlenmiş gıda,ozel,0.2735238729359102
-2026-11-22,ISLENMIS_GIDA,100.59933073079016,1.0,İşlenmiş gıda,ozel,-0.007303923309143201
-2026-11-23,ISLENMIS_GIDA,100.7961289414699,1.0,İşlenmiş gıda,ozel,0.1956257653506599
-2026-11-24,ISLENMIS_GIDA,101.03079387988792,1.0,İşlenmiş gıda,ozel,0.23281145901374867
-2026-11-25,ISLENMIS_GIDA,100.98146051305437,1.0,İşlenmiş gıda,ozel,-0.04883002987405849
-2026-11-26,ISLENMIS_GIDA,101.0231924954029,1.0,İşlenmiş gıda,ozel,0.04132638024494373
-2026-11-27,ISLENMIS_GIDA,100.55332098443671,1.0,İşlenmiş gıda,ozel,-0.4651125146214019
-2026-11-28,ISLENMIS_GIDA,100.70201269566228,1.0,İşlenmiş gıda,ozel,0.14787349614100442
-2026-11-29,ISLENMIS_GIDA,100.68835153799067,1.0,İşlenmiş gıda,ozel,-0.013565923168679106
-2026-11-30,ISLENMIS_GIDA,100.73707198974245,1.0,İşlenmiş gıda,ozel,0.04838737650143532
+2026-11-17,ISLENMIS_GIDA,100.445369747015,1.0,İşlenmiş gıda,ozel,0.44536974701498977
+2026-11-18,ISLENMIS_GIDA,99.90443518415844,1.0,İşlenmiş gıda,ozel,-0.5385360860525101
+2026-11-19,ISLENMIS_GIDA,100.01237872332794,1.0,İşlenmiş gıda,ozel,0.10804679388909388
+2026-11-20,ISLENMIS_GIDA,100.33513215072944,1.0,İşlenmiş gıda,ozel,0.3227134795927178
+2026-11-21,ISLENMIS_GIDA,100.60925883913863,1.0,İşlenmiş gıda,ozel,0.27321107027336033
+2026-11-22,ISLENMIS_GIDA,100.60193854733025,1.0,İşlenmiş gıda,ozel,-0.0072759623645501925
+2026-11-23,ISLENMIS_GIDA,100.79874428816731,1.0,İşlenmiş gıda,ozel,0.19562817941571886
+2026-11-24,ISLENMIS_GIDA,101.03371823987139,1.0,İşlenmiş gıda,ozel,0.2331119830544015
+2026-11-25,ISLENMIS_GIDA,100.98413871733048,1.0,İşlenmiş gıda,ozel,-0.04907225370366364
+2026-11-26,ISLENMIS_GIDA,101.02627930926668,1.0,İşlenmiş gıda,ozel,0.04172991171826901
+2026-11-27,ISLENMIS_GIDA,100.5596396062794,1.0,İşlenmiş gıda,ozel,-0.46189932577718196
+2026-11-28,ISLENMIS_GIDA,100.7083756065984,1.0,İşlenmiş gıda,ozel,0.14790824718677875
+2026-11-29,ISLENMIS_GIDA,100.6945654731066,1.0,İşlenmiş gıda,ozel,-0.013712993987446964
+2026-11-30,ISLENMIS_GIDA,100.74328236309906,1.0,İşlenmiş gıda,ozel,0.04838085328990882
+2026-12-02,ISLENMIS_GIDA,101.15930490940377,1.0,İşlenmiş gıda,ozel,0.41295313845868264
 2026-11-12,TEMEL_MALLAR,100.0,0.12027964516401352,Temel mallar,ozel,
 2026-11-17,TEMEL_MALLAR,100.59049486125427,0.12027964516401352,Temel mallar,ozel,0.5904948612542649
-2026-11-18,TEMEL_MALLAR,99.46389317748572,0.12027964516401352,Temel mallar,ozel,-1.119988210936318
-2026-11-19,TEMEL_MALLAR,98.99843236859967,0.12027964516401352,Temel mallar,ozel,-0.4679696259782151
-2026-11-20,TEMEL_MALLAR,98.71958647689934,0.11666693720117396,Temel mallar,ozel,-0.28166697697000753
-2026-11-21,TEMEL_MALLAR,98.03746102793384,0.11666693720117396,Temel mallar,ozel,-0.6909727575946767
-2026-11-22,TEMEL_MALLAR,98.05958374229792,0.11666693720117396,Temel mallar,ozel,0.022565572519028798
-2026-11-23,TEMEL_MALLAR,98.27018744695306,0.11666693720117396,Temel mallar,ozel,0.21477115914403377
-2026-11-24,TEMEL_MALLAR,98.95044442849336,0.11666693720117396,Temel mallar,ozel,0.6922312852079449
-2026-11-25,TEMEL_MALLAR,99.74418766908384,0.12027964516401352,Temel mallar,ozel,0.802162380548066
-2026-11-26,TEMEL_MALLAR,99.72674701903763,0.12027964516401352,Temel mallar,ozel,-0.017485379803861
-2026-11-27,TEMEL_MALLAR,98.46742253432573,0.12027964516401352,Temel mallar,ozel,-1.262775055193066
-2026-11-28,TEMEL_MALLAR,98.8351746971576,0.12027964516401352,Temel mallar,ozel,0.37347597140939826
-2026-11-29,TEMEL_MALLAR,98.8448913655816,0.12027964516401352,Temel mallar,ozel,0.009831184549202732
-2026-11-30,TEMEL_MALLAR,99.05043521460922,0.12027964516401352,Temel mallar,ozel,0.20794584948999884
+2026-11-18,TEMEL_MALLAR,99.47013731728016,0.12027964516401352,Temel mallar,ozel,-1.1137807260213073
+2026-11-19,TEMEL_MALLAR,99.00506517160692,0.12027964516401352,Temel mallar,ozel,-0.46754951608219963
+2026-11-20,TEMEL_MALLAR,98.72832778510053,0.11666693720117396,Temel mallar,ozel,-0.2795184125445549
+2026-11-21,TEMEL_MALLAR,98.0468105653105,0.11666693720117396,Temel mallar,ozel,-0.6902955160685842
+2026-11-22,TEMEL_MALLAR,98.06900710686473,0.11666693720117396,Temel mallar,ozel,0.02263871861436506
+2026-11-23,TEMEL_MALLAR,98.27654814315832,0.11666693720117396,Temel mallar,ozel,0.21162754922912086
+2026-11-24,TEMEL_MALLAR,98.95578526575213,0.11666693720117396,Temel mallar,ozel,0.6911487383585824
+2026-11-25,TEMEL_MALLAR,99.74571887878868,0.12027964516401352,Temel mallar,ozel,0.7982692582501727
+2026-11-26,TEMEL_MALLAR,99.72798036599251,0.12027964516401352,Temel mallar,ozel,-0.017783733473042407
+2026-11-27,TEMEL_MALLAR,98.46805682181723,0.12027964516401352,Temel mallar,ozel,-1.2633601317819543
+2026-11-28,TEMEL_MALLAR,98.835834351357,0.12027964516401352,Temel mallar,ozel,0.37349932700030397
+2026-11-29,TEMEL_MALLAR,98.84544774261529,0.12027964516401352,Temel mallar,ozel,0.009726625288686286
+2026-11-30,TEMEL_MALLAR,99.05087616317786,0.12027964516401352,Temel mallar,ozel,0.20782790230005066
+2026-12-02,TEMEL_MALLAR,100.41739894792038,0.12027964516401352,Temel mallar,ozel,1.379617059107363
 2026-11-12,TUFE_B,100.0,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,
-2026-11-17,TUFE_B,100.47039050340479,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.47039050340478283
-2026-11-18,TUFE_B,99.82439219401869,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.642973821589965
-2026-11-19,TUFE_B,99.82764576800089,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.0032592975631517973
-2026-11-20,TUFE_B,100.04438272164516,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.21711115390616875
-2026-11-21,TUFE_B,100.15077198912196,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.10634206997188755
-2026-11-22,TUFE_B,100.14860101396808,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.0021677068591352544
-2026-11-23,TUFE_B,100.34781533970931,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.19891873049076025
-2026-11-24,TUFE_B,100.66074312666461,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.31184314864847185
-2026-11-25,TUFE_B,100.76331877446246,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.1019023351226167
-2026-11-26,TUFE_B,100.79439060680893,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.03083645191959139
-2026-11-27,TUFE_B,100.1822476849353,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.6073184412231369
-2026-11-28,TUFE_B,100.37041828528012,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.187828287638947
-2026-11-29,TUFE_B,100.36096885640698,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.009414555637576871
-2026-11-30,TUFE_B,100.43794914488427,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.07670341304439887
+2026-11-17,TUFE_B,100.47151783323478,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.47151783323478025
+2026-11-18,TUFE_B,99.82618506096173,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.6423041934572882
+2026-11-19,TUFE_B,99.83088483277187,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.004707954939142667
+2026-11-20,TUFE_B,100.04831566606649,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.21779916471624805
+2026-11-21,TUFE_B,100.1545593080536,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.10619233445341436
+2026-11-22,TUFE_B,100.15242434317109,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.002131670187821566
+2026-11-23,TUFE_B,100.35110692298666,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.19838020009859125
+2026-11-24,TUFE_B,100.66411047160354,0.22242515532701165,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.3119084165729147
+2026-11-25,TUFE_B,100.76579791758283,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.10101658426513449
+2026-11-26,TUFE_B,100.79715108073835,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.031114886006422537
+2026-11-27,TUFE_B,100.18754975637167,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.6047803115768469
+2026-11-28,TUFE_B,100.37576126522231,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.18785917941732677
+2026-11-29,TUFE_B,100.3661710883936,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,-0.009554275561973746
+2026-11-30,TUFE_B,100.44312767292706,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.0766758198493811
+2026-12-02,TUFE_B,101.03043777776664,0.2236354151936347,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel,0.5847190529072677
 2026-11-12,TUFE_C,100.0,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,
 2026-11-17,TUFE_C,100.59049486125427,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.5904948612542649
-2026-11-18,TUFE_C,99.46389317748572,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-1.119988210936318
-2026-11-19,TUFE_C,98.99843236859967,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.4679696259782151
-2026-11-20,TUFE_C,98.71958647689934,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.28166697697000753
-2026-11-21,TUFE_C,98.03746102793384,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.6909727575946767
-2026-11-22,TUFE_C,98.05958374229792,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.022565572519028798
-2026-11-23,TUFE_C,98.27018744695306,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.21477115914403377
-2026-11-24,TUFE_C,98.95044442849336,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.6922312852079449
-2026-11-25,TUFE_C,99.74418766908384,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.802162380548066
-2026-11-26,TUFE_C,99.72674701903763,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.017485379803861
-2026-11-27,TUFE_C,98.46742253432573,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-1.262775055193066
-2026-11-28,TUFE_C,98.8351746971576,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.37347597140939826
-2026-11-29,TUFE_C,98.8448913655816,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.009831184549202732
-2026-11-30,TUFE_C,99.05043521460922,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.20794584948999884
+2026-11-18,TUFE_C,99.47013731728016,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-1.1137807260213073
+2026-11-19,TUFE_C,99.00506517160692,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.46754951608219963
+2026-11-20,TUFE_C,98.72832778510053,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.2795184125445549
+2026-11-21,TUFE_C,98.0468105653105,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.6902955160685842
+2026-11-22,TUFE_C,98.06900710686473,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.02263871861436506
+2026-11-23,TUFE_C,98.27654814315832,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.21162754922912086
+2026-11-24,TUFE_C,98.95578526575213,0.04785784758995136,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.6911487383585824
+2026-11-25,TUFE_C,99.74571887878868,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.7982692582501727
+2026-11-26,TUFE_C,99.72798036599251,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-0.017783733473042407
+2026-11-27,TUFE_C,98.46805682181723,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,-1.2633601317819543
+2026-11-28,TUFE_C,98.835834351357,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.37349932700030397
+2026-11-29,TUFE_C,98.84544774261529,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.009726625288686286
+2026-11-30,TUFE_C,99.05087616317786,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,0.20782790230005066
+2026-12-02,TUFE_C,100.41739894792038,0.04933981352837697,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel,1.379617059107363
 2026-11-12,TUFE_D,100.0,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,
-2026-11-17,TUFE_D,100.47039050340479,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.47039050340478283
-2026-11-18,TUFE_D,99.82439219401869,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.642973821589965
-2026-11-19,TUFE_D,99.82764576800089,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.0032592975631517973
-2026-11-20,TUFE_D,100.04438272164516,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.21711115390616875
-2026-11-21,TUFE_D,100.15077198912196,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.10634206997188755
-2026-11-22,TUFE_D,100.14860101396808,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.0021677068591352544
-2026-11-23,TUFE_D,100.34781533970931,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.19891873049076025
-2026-11-24,TUFE_D,100.66074312666461,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.31184314864847185
-2026-11-25,TUFE_D,100.76331877446246,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.1019023351226167
-2026-11-26,TUFE_D,100.79439060680893,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.03083645191959139
-2026-11-27,TUFE_D,100.1822476849353,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.6073184412231369
-2026-11-28,TUFE_D,100.37041828528012,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.187828287638947
-2026-11-29,TUFE_D,100.36096885640698,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.009414555637576871
-2026-11-30,TUFE_D,100.43794914488427,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.07670341304439887
+2026-11-17,TUFE_D,100.47151783323478,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.47151783323478025
+2026-11-18,TUFE_D,99.82618506096173,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.6423041934572882
+2026-11-19,TUFE_D,99.83088483277187,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.004707954939142667
+2026-11-20,TUFE_D,100.04831566606649,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.21779916471624805
+2026-11-21,TUFE_D,100.1545593080536,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.10619233445341436
+2026-11-22,TUFE_D,100.15242434317109,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.002131670187821566
+2026-11-23,TUFE_D,100.35110692298666,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.19838020009859125
+2026-11-24,TUFE_D,100.66411047160354,0.20617902829972037,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.3119084165729147
+2026-11-25,TUFE_D,100.76579791758283,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.10101658426513449
+2026-11-26,TUFE_D,100.79715108073835,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.031114886006422537
+2026-11-27,TUFE_D,100.18754975637167,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.6047803115768469
+2026-11-28,TUFE_D,100.37576126522231,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.18785917941732677
+2026-11-29,TUFE_D,100.3661710883936,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,-0.009554275561973746
+2026-11-30,TUFE_D,100.44312767292706,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.0766758198493811
+2026-12-02,TUFE_D,101.03043777776664,0.20730088973182156,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel,0.5847190529072677
 2026-11-12,TUFE_E,100.0,0.2843751265363456,E: Alkollü içecekler ve tütün hariç,ozel,
-2026-11-17,TUFE_E,100.4073648489675,0.2843751265363456,E: Alkollü içecekler ve tütün hariç,ozel,0.40736484896750635
-2026-11-18,TUFE_E,100.16166218215288,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.24470582131520535
-2026-11-19,TUFE_E,99.90365883576533,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.257586925742459
-2026-11-20,TUFE_E,99.54699162601722,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,-0.35701115845461207
-2026-11-21,TUFE_E,99.43451847308289,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,-0.11298498437488647
-2026-11-22,TUFE_E,99.42591011163887,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,-0.008657316972227047
-2026-11-23,TUFE_E,99.92066215287153,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,0.4976087628236314
-2026-11-24,TUFE_E,100.40898833777271,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,0.4887139200039359
-2026-11-25,TUFE_E,100.74693897719575,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.3365740906443371
-2026-11-26,TUFE_E,100.60879817655453,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.1371166231387888
-2026-11-27,TUFE_E,99.65060920934545,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.9523908292071948
-2026-11-28,TUFE_E,99.90340000756808,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.2536771227274359
-2026-11-29,TUFE_E,99.90724413710855,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.0038478465599567357
-2026-11-30,TUFE_E,100.36417916196349,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.4573592523759995
+2026-11-17,TUFE_E,100.40810374475915,0.2843751265363456,E: Alkollü içecekler ve tütün hariç,ozel,0.40810374475914735
+2026-11-18,TUFE_E,100.16283641359313,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.24427045429470384
+2026-11-19,TUFE_E,99.905779042204,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.25663946888213607
+2026-11-20,TUFE_E,99.54956490396421,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,-0.35655008314314784
+2026-11-21,TUFE_E,99.43699669595287,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,-0.1130775489776692
+2026-11-22,TUFE_E,99.42841184526378,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,-0.008633457339157768
+2026-11-23,TUFE_E,99.9228167063251,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,0.497247066392581
+2026-11-24,TUFE_E,100.41119235371693,0.2839433911841007,E: Alkollü içecekler ve tütün hariç,ozel,0.488752882964838
+2026-11-25,TUFE_E,100.74856202607195,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.33598811491708513
+2026-11-26,TUFE_E,100.61060524186202,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.13693176501540227
+2026-11-27,TUFE_E,99.65407871799567,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,-0.9507213693495942
+2026-11-28,TUFE_E,99.90689627429597,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.2536951417871469
+2026-11-29,TUFE_E,99.91064834146624,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.003755563740037715
+2026-11-30,TUFE_E,100.3675678625127,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.4573281513346128
+2026-12-02,TUFE_E,101.03322218581634,0.2849520907947346,E: Alkollü içecekler ve tütün hariç,ozel,0.6632165523981604
 2026-11-12,MEVSIMLIK_HARIC,100.0,0.26744399817424586,Mevsimlik ürünler hariç,ozel,
-2026-11-17,MEVSIMLIK_HARIC,100.35516970451006,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.355169704510061
-2026-11-18,MEVSIMLIK_HARIC,100.03456269183653,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.319472343694438
-2026-11-19,MEVSIMLIK_HARIC,99.89557608351524,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.13893858740547937
-2026-11-20,MEVSIMLIK_HARIC,99.50482093000596,0.2663279603098168,Mevsimlik ürünler hariç,ozel,-0.39116362188310605
-2026-11-21,MEVSIMLIK_HARIC,99.66587357633124,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.16185411402183103
-2026-11-22,MEVSIMLIK_HARIC,99.67582966577653,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.00998946689376723
-2026-11-23,MEVSIMLIK_HARIC,99.94530060817955,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.27034732824053886
-2026-11-24,MEVSIMLIK_HARIC,100.483608519457,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.5386025235821768
-2026-11-25,MEVSIMLIK_HARIC,100.75537291663602,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.2704564467610693
-2026-11-26,MEVSIMLIK_HARIC,100.74055001561804,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.014711772274655921
-2026-11-27,MEVSIMLIK_HARIC,99.83456429357415,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.8993257649510866
-2026-11-28,MEVSIMLIK_HARIC,100.2488844453914,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.4150067211180497
-2026-11-29,MEVSIMLIK_HARIC,100.24904778040566,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.00016292950806295892
-2026-11-30,MEVSIMLIK_HARIC,100.43912072550067,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.1896007486388962
+2026-11-17,MEVSIMLIK_HARIC,100.35603898317433,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.3560389831743338
+2026-11-18,MEVSIMLIK_HARIC,100.03594516299977,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.31895820462606306
+2026-11-19,MEVSIMLIK_HARIC,99.89807371093771,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.1378219117512347
+2026-11-20,MEVSIMLIK_HARIC,99.50785300700171,0.2663279603098168,Mevsimlik ürünler hariç,ozel,-0.390618847231361
+2026-11-21,MEVSIMLIK_HARIC,99.66879350004483,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.16173647423765036
+2026-11-22,MEVSIMLIK_HARIC,99.67877732082032,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.010016997723050203
+2026-11-23,MEVSIMLIK_HARIC,99.9478387474262,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.269928498159544
+2026-11-24,MEVSIMLIK_HARIC,100.48620499136267,0.2663279603098168,Mevsimlik ürünler hariç,ozel,0.5386472090676664
+2026-11-25,MEVSIMLIK_HARIC,100.75728451480178,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.26976789845174487
+2026-11-26,MEVSIMLIK_HARIC,100.74267854206373,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.01449619529584334
+2026-11-27,MEVSIMLIK_HARIC,99.83865259300057,0.26744399817424586,Mevsimlik ürünler hariç,ozel,-0.8973614382167594
+2026-11-28,MEVSIMLIK_HARIC,100.25300428914181,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.41502132228323774
+2026-11-29,MEVSIMLIK_HARIC,100.25305909632345,0.26744399817424586,Mevsimlik ürünler hariç,ozel,5.466886705551843e-05
+2026-11-30,MEVSIMLIK_HARIC,100.44311376410371,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.18957493117257584
+2026-12-02,MEVSIMLIK_HARIC,100.87805072022803,0.26744399817424586,Mevsimlik ürünler hariç,ozel,0.4330181929104615
