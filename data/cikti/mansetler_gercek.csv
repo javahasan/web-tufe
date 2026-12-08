@@ -1,14 +1,15 @@
 anahtar,tarih,urun,deger,deger2,deger3,birim,zincir,zincir2,konum,onceki_tarih
-gozlem,2026-12-07,16389 ürün,45432.0,7.0,3.0,,,,,
-en_pahali,2026-12-07,Polonez Kavurma 1 Kg,3799.0,,,,CarrefourSA,,İstanbul Anadolu,
-zincir_farki,2026-12-07,Fairy Platinum Tablet 30 Adet,99.98,255.0,509.95,,BİM'de,Migros'ta,,
-birim_fiyat,2026-12-07,Domatesin,84.47,24.9,14.0,kilosu,,,,
-birim_fiyat,2026-12-07,Patatesin,43.42,29.9,8.0,kilosu,,,,
-birim_fiyat,2026-12-07,Kuru soğanın,54.9,31.75,11.0,kilosu,,,,
-birim_fiyat,2026-12-07,Dana etinin,875.0,599.95,37.0,kilosu,,,,
-birim_fiyat,2026-12-07,Tavuk etinin,199.0,65.0,151.0,kilosu,,,,
-birim_fiyat,2026-12-07,Beyaz peynirin,528.57,199.0,182.0,kilosu,,,,
-birim_fiyat,2026-12-07,Sütün,77.64,32.0,96.0,litresi,,,,
-birim_fiyat,2026-12-07,Ayçiçek yağının,117.0,73.8,58.0,litresi,,,,
-birim_fiyat,2026-12-07,Yumurtanın,9.99,4.83,76.0,tanesi,,,,
-en_cok_zamlanan,2026-12-07,İçim Organik Süt 1 Lt,11.12,89.95,99.95,,CarrefourSA'da,,2 şehirde,2026-12-06
+gozlem,2026-12-08,18792 ürün,55730.0,7.0,3.0,,,,,
+en_pahali,2026-12-08,Friskies Yetişkin Kümes Hayvanlı Kuru Mama 15 Kg,4536.0,,,,CarrefourSA,,İstanbul Anadolu,
+zincir_farki,2026-12-08,Eti Alaska Frigo Sütlü Dondurma 60 Gr,100.0,32.5,65.0,,A101'de,Migros'ta,,
+birim_fiyat,2026-12-08,Domatesin,89.0,24.9,13.0,kilosu,,,,
+birim_fiyat,2026-12-08,Patatesin,42.42,35.0,8.0,kilosu,,,,
+birim_fiyat,2026-12-08,Kuru soğanın,57.2,33.95,10.0,kilosu,,,,
+birim_fiyat,2026-12-08,Dana etinin,859.9,169.15,32.0,kilosu,,,,
+birim_fiyat,2026-12-08,Tavuk etinin,209.95,19.9,160.0,kilosu,,,,
+birim_fiyat,2026-12-08,Beyaz peynirin,527.58,199.0,202.0,kilosu,,,,
+birim_fiyat,2026-12-08,Sütün,77.64,32.0,90.0,litresi,,,,
+birim_fiyat,2026-12-08,Ayçiçek yağının,109.9,73.8,62.0,litresi,,,,
+birim_fiyat,2026-12-08,Yumurtanın,9.99,4.97,85.0,tanesi,,,,
+en_cok_zamlanan,2026-12-08,Dereotu 1 Adet,42.98,34.9,49.9,,Tarım Kredi'de,,İstanbul Anadolu,2026-12-07
+en_cok_ucuzlayan,2026-12-08,Mandalina 1 Kg,-0.1,49.95,49.9,,CarrefourSA'da,,İstanbul Anadolu,2026-12-07
