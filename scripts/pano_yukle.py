@@ -8,6 +8,11 @@ Zamanlanmış Claude görevi ("webtufe-pano-mansetleri") bunu kullanır:
       Yüklenen dosyanın kimliğini ve tarihini kaydeder (hedef ör. "pano:gunluk").
   .venv/bin/python scripts/pano_yukle.py analiz-belgesi <cikti.json>
       Analiz Masası'nın "veri/guncel" belgesini kayıtlı varlık kimliklerinden yazar.
+  .venv/bin/python scripts/pano_yukle.py hazirla <klasör>
+      Yüklenmeye hazır dosyaları <klasör>'e kopyalar (önce oradaki .csv'leri siler) ve "durum"
+      çıktısına her dosya için "yukleme_dosyasi" yolunu ekler. Claude'un yükleme aracı yalnızca
+      oturumun kendi klasöründeki dosyaları kabul ettiği için zamanlanmış görev dosyaları kendi
+      klasöründeki bu ayrı alt klasörden yükler.
 
 Hedefler "analiz:<dosya adı>" biçimindedir; dosyaların adresleri platformun "veri/guncel"
 belgesinde tutulur. (Eski "pano:" kayıtları pano_durum.json'da kalabilir; artık kullanılmaz.)
@@ -22,6 +27,7 @@ data/cikti/pano_durum.json dosyasında tutulur.
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -130,6 +136,21 @@ def durum() -> dict:
     return sonuc
 
 
+def hazirla(klasor: str) -> dict:
+    d = durum()
+    dizin = Path(klasor).expanduser().resolve()
+    dizin.mkdir(parents=True, exist_ok=True)
+    for eski in dizin.glob("*.csv"):        # yalnızca bu yükleme klasörünün önceki kopyaları
+        eski.unlink()
+    for x in d["dosyalar"]:
+        if x["yuklenecek"]:
+            hedef = dizin / (x["veri_seti"] + ".csv")
+            shutil.copy2(x["dosya"], hedef)
+            x["yukleme_dosyasi"] = str(hedef)
+    d["yukleme_klasoru"] = str(dizin)
+    return d
+
+
 def kaydet(hedef: str, varlik_id: str, tarih: str) -> dict:
     if ":" not in hedef:
         hedef = "pano:" + hedef
@@ -169,5 +190,7 @@ if __name__ == "__main__":
         print(json.dumps(kaydet(sys.argv[2], sys.argv[3], sys.argv[4]), ensure_ascii=False, indent=2))
     elif len(sys.argv) == 3 and sys.argv[1] == "analiz-belgesi":
         print(json.dumps(analiz_belgesi(sys.argv[2]), ensure_ascii=False, indent=2))
+    elif len(sys.argv) == 3 and sys.argv[1] == "hazirla":
+        print(json.dumps(hazirla(sys.argv[2]), ensure_ascii=False, indent=2))
     else:
-        sys.exit("Kullanım: pano_yukle.py durum | kaydet <hedef> <varlik_id> <tarih> | analiz-belgesi <cikti.json>")
+        sys.exit("Kullanım: pano_yukle.py durum | hazirla <klasör> | kaydet <hedef> <varlik_id> <tarih> | analiz-belgesi <cikti.json>")
