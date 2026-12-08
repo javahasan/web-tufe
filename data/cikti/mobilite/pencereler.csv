@@ -2692,7 +2692,7 @@ tarih,pencere,tur,deger,yillik_baz,yillik_baz_gun,kisa_baz,kisa_baz_gun,yillik_d
 2026-12-04,karma_aksam,karma,84.5,77.75,3,70.75,7,8.68,19.43,is_gunu,False,False,False,False,True
 2026-12-04,zorunlu_sabah,zorunlu,41.25,43.0,3,41.0,7,-4.07,0.61,is_gunu,False,False,False,False,True
 2026-12-05,hafta_sonu_gece,istege_bagli,43.0,40.75,3,40.375,8,5.52,6.5,cumartesi,False,False,False,False,True
-2026-12-05,hafta_sonu_gunduz,istege_bagli,61.556,65.667,3,58.7775,8,-6.26,4.73,cumartesi,False,False,False,False,True
+2026-12-05,hafta_sonu_gunduz,istege_bagli,61.778,65.667,3,58.7775,8,-5.92,5.1,cumartesi,False,False,False,False,True
 2026-12-06,hafta_sonu_gece,istege_bagli,26.75,32.75,3,34.0,8,-18.32,-21.32,pazar,False,False,False,False,True
 2026-12-06,hafta_sonu_gunduz,istege_bagli,43.111,52.444,3,48.2775,8,-17.8,-10.7,pazar,False,False,False,False,True
 2026-12-07,is_gunu_gece,istege_bagli,11.75,16.0,3,23.5,7,-26.56,-50.0,is_gunu,False,False,False,False,True
