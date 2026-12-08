@@ -48,6 +48,9 @@ HEDEFLER = {
     "analiz:akaryakit_il": (ANALIZ, PANO_DIZIN / "akaryakit_il.csv"),
     "analiz:mobilite_saatlik": (ANALIZ, PANO_DIZIN / "mobilite_saatlik.csv"),
     "analiz:mobilite_gunluk": (ANALIZ, PANO_DIZIN / "mobilite_gunluk.csv"),
+    "analiz:elektrik_saatlik": (ANALIZ, PANO_DIZIN / "elektrik_saatlik.csv"),
+    "analiz:elektrik_gunluk": (ANALIZ, PANO_DIZIN / "elektrik_gunluk.csv"),
+    "analiz:elektrik_haftalik": (ANALIZ, PANO_DIZIN / "elektrik_haftalik.csv"),
     "analiz:gunluk": (ANALIZ, PANO_DIZIN / "gunluk.csv"),
     "analiz:aylik": (ANALIZ, PANO_DIZIN / "aylik.csv"),
     "analiz:son_degisimler": (ANALIZ, PANO_DIZIN / "son_degisimler.csv"),
@@ -67,6 +70,9 @@ SURUM = {
     "mobilite_gunluk.csv": ("mobilite_saatlik.csv", "zaman"),
     "mobilite_haftalik.csv": ("mobilite_saatlik.csv", "zaman"),
     "mobilite_pencereler.csv": ("mobilite_saatlik.csv", "zaman"),
+    "elektrik_saatlik.csv": ("elektrik_saatlik.csv", "zaman"),
+    "elektrik_gunluk.csv": ("elektrik_saatlik.csv", "zaman"),
+    "elektrik_haftalik.csv": ("elektrik_saatlik.csv", "zaman"),
 }
 
 
@@ -150,7 +156,7 @@ def analiz_belgesi(cikti: str) -> dict:
             tarihler.append(kayit[hedef]["tarih"])
     belge = {"tarih": max(tarihler) if tarihler else None,
              "guncelleme": datetime.now(ZoneInfo("Europe/Istanbul")).isoformat(timespec="seconds"),
-             "kaynak": "Web TÜFE (marketfiyati.org.tr fiyatları, bu proje); mobilite_* İBB trafik indeksi; akaryakit_* EPDK",
+             "kaynak": "Web TÜFE (marketfiyati.org.tr fiyatları, bu proje); mobilite_* İBB trafik indeksi; akaryakit_* EPDK; elektrik_* EPİAŞ",
              "dosyalar": dosyalar}
     Path(cikti).write_text(json.dumps(belge, ensure_ascii=False, indent=2), encoding="utf-8")
     return belge

@@ -152,4 +152,72 @@
       }))))));
   }
 
-  cizimler['akaryakit-mobilite'] = () => { yakitCiz(); mobiliteCiz(); };
+  // ---------------------------------------------------------------- elektrik tüketimi (EPİAŞ, Türkiye)
+  // Trafikle aynı takvim ve pencereler: haftalık özetlerde aynı ISO haftası, saatlik dosyada aynı saat.
+  function elektrikCiz() {
+    const saatlik = dosya('elektrik_saatlik'), haftalik = dosya('elektrik_haftalik');
+    const s = (saatlik || []).filter((r) => !yok(r.tuketim_mwh)).sort((a, b) => (a.zaman < b.zaman ? -1 : 1));
+    const son = sonEleman(s);
+    const tamlar = haftalik && son ? tamHaftalar(haftalik, son.tarih) : [];
+    const kap = $('#elektrik-kpi');
+    if (!haftalik || !son) kap.replaceChildren(...['Günlük tüketim', 'İş günü 06–09', 'Hafta sonu 11–19', 'Son ölçüm'].map((e) => kpi({ kaynak: 'elektrik', etiket: e, bekliyor: true, altBekliyor: izlemeBekliyor('elektrik_saatlik', 'Elektrik') })));
+    else {
+      const aralik = (h) => gunMetin(h.hafta_basi, true) + '–' + gunMetin(gunEkle(h.hafta_basi, 6));
+      const enSon = sonEleman(tamlar);
+      const hk = (alan, etiket) => {
+        const h = tamlar.filter((r) => !yok(r[alan])).pop();
+        return kpi({ kaynak: 'elektrik', etiket: etiket + ', yıllık', deger: h ? B.isaretli(h[alan]) : '—', sinif: 'notr',
+          alt: h ? (h === enSon ? 'Son tam hafta ' : 'Hafta ') + aralik(h) : 'Karşılaştırma yok', spark: tamlar.slice(-26).map((r) => r[alan]) });
+      };
+      const fark = !yok(son.normal) && son.normal ? (son.tuketim_mwh / son.normal - 1) * 100 : null;
+      kap.replaceChildren(hk('gun_toplam_yillik_degisim', 'Günlük tüketim'), hk('zorunlu_sabah_yillik_degisim', 'İş günü 06–09'), hk('hafta_sonu_gunduz_yillik_degisim', 'Hafta sonu 11–19'),
+        kpi({ kaynak: 'elektrik', etiket: 'Son ölçüm, saatlik tüketim', deger: F[0](son.tuketim_mwh), birim: 'MWh', degisim: fark != null ? 'normale göre ' + B.isaretli(fark, 1) : null, sinif: 'notr',
+          alt: gunMetin(son.tarih) + ' ' + String(son.saat).padStart(2, '0') + ':00' }));
+    }
+    const sg = $('#elektrik-saatlik-grafik');
+    if (!s.length) bosYaz(sg, izlemeBekliyor('elektrik_saatlik', 'Elektrik'));
+    else {
+      cizgiGrafik(sg, { etiket: 'Türkiye saatlik elektrik tüketimi, son 21 gün; ve aynı gün ve saatin önceki 8 haftalık ortancası', ipTolerans: 6, sonEtiket: false,
+        yBicim: (v) => F[0](v / 1000) + ' bin', ipBicim: (v) => F[0](v) + ' MWh',
+        ipBaslik: (d) => d.getUTCDate() + ' ' + AY[d.getUTCMonth()] + ', ' + String(d.getUTCHours()).padStart(2, '0') + ':00',
+        seriler: [{ ad: 'Normal (önceki 8 hafta)', renk: 'var(--faint)', kalin: 1.2, noktalar: s.map((r) => ({ x: tarih(r.zaman), y: r.normal })) },
+          { ad: 'Tüketim', renk: 'var(--elektrik)', kalin: 1.6, noktalar: s.map((r) => ({ x: tarih(r.zaman), y: r.tuketim_mwh })) }] });
+    }
+    const hg = $('#elektrik-haftalik-grafik');
+    const yillik = tamlar.filter((x) => !yok(x.gun_toplam_yillik_degisim));
+    if (!yillik.length) bosYaz(hg, haftalik ? 'Yıllık karşılaştırma için en az bir yıllık veri gerekiyor.' : izlemeBekliyor('elektrik_haftalik', 'Elektrik'));
+    else {
+      const n = (alan) => yillik.map((x) => ({ x: tarih(x.hafta_basi), y: x[alan] }));
+      cizgiGrafik(hg, { yuzde: true, etiket: 'Haftalık elektrik tüketiminin yıllık değişimi', ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }],
+        seriler: [{ ad: 'İş günü 06–09', renk: 'var(--s1)', kalin: 1.3, noktalar: n('zorunlu_sabah_yillik_degisim') },
+          { ad: 'Hafta sonu 11–19', renk: 'var(--s3)', kalin: 1.3, noktalar: n('hafta_sonu_gunduz_yillik_degisim') },
+          { ad: 'Günlük toplam', renk: 'var(--elektrik)', kalin: 2.4, noktalar: n('gun_toplam_yillik_degisim') }] });
+    }
+    karsilastirmaCiz(tamlar);
+  }
+
+  // Trafik ve elektrik aynı ISO haftalarında, ayrı panellerde ve ortak zaman ekseninde
+  function karsilastirmaCiz(elektrikHaftalar) {
+    const kap = $('#karsilastirma-icerik');
+    const mh = dosya('mobilite_haftalik'), ms = dosya('mobilite_saatlik');
+    const msSon = sonEleman((ms || []).map((r) => r.tarih).filter(Boolean).sort());
+    const trafik = mh && msSon ? tamHaftalar(mh, msSon).filter((x) => !yok(x.istege_bagli_yillik_degisim)) : [];
+    const elektrik = (elektrikHaftalar || []).filter((x) => !yok(x.gun_toplam_yillik_degisim));
+    if (!trafik.length || !elektrik.length) { bosYaz(kap, !mh || !dosya('elektrik_haftalik') ? 'Trafik ve elektrik verisi yükleniyor…' : 'Ortak hafta yok.'); return; }
+    const ilk = Math.max(+tarih(trafik[0].hafta_basi), +tarih(elektrik[0].hafta_basi));
+    const sonT = Math.max(+tarih(sonEleman(trafik).hafta_basi), +tarih(sonEleman(elektrik).hafta_basi));
+    const aralik = [new Date(ilk), new Date(sonT)];
+    const icinde = (l) => l.filter((x) => +tarih(x.hafta_basi) >= ilk);
+    const ortak = icinde(trafik).filter((x) => elektrik.some((e) => e.hafta === x.hafta)).length;
+    const ust = el('div', { class: 'grafik' }), alt = el('div', { class: 'grafik' });
+    kap.replaceChildren(el('span', { class: 'panel-etiket trafik', text: 'İstanbul isteğe bağlı hareketlilik · İBB' }), ust,
+      el('span', { class: 'panel-etiket elektrik', text: 'Elektrik tüketimi, günlük toplam · EPİAŞ (Türkiye)' }), alt,
+      el('p', { class: 'kart-ayak', text: ortak + ' ortak hafta. Birlikte hareket nedensellik göstermez: hava, bayramlar, okul takvimi ve sanayi üretimi ikisini birden etkileyebilir.' }));
+    const ortakSecenek = { yukseklik: 170, yuzde: true, xAralik: aralik, ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }] };
+    cizgiGrafik(ust, { ...ortakSecenek, etiket: 'İstanbul isteğe bağlı hareketliliğin yıllık değişimi',
+      seriler: [{ ad: 'İsteğe bağlı hareketlilik', renk: 'var(--trafik)', kalin: 2, noktalar: icinde(trafik).map((x) => ({ x: tarih(x.hafta_basi), y: x.istege_bagli_yillik_degisim })) }] });
+    cizgiGrafik(alt, { ...ortakSecenek, etiket: 'Türkiye elektrik tüketiminin yıllık değişimi',
+      seriler: [{ ad: 'Elektrik tüketimi', renk: 'var(--elektrik)', kalin: 2, noktalar: icinde(elektrik).map((x) => ({ x: tarih(x.hafta_basi), y: x.gun_toplam_yillik_degisim })) }] });
+  }
+
+  cizimler['akaryakit-mobilite'] = () => { yakitCiz(); mobiliteCiz(); elektrikCiz(); };

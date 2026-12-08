@@ -112,7 +112,7 @@ def komut_mansetler(a):
 
 def komut_pano(a):
     from .eslestirme import kurallari_yukle
-    from .pano import akaryakit_pano_yaz, madde_endeksleri_yaz, madde_fiyatlari, mobilite_pano_yaz, pano_yaz
+    from .pano import akaryakit_pano_yaz, elektrik_pano_yaz, madde_endeksleri_yaz, madde_fiyatlari, mobilite_pano_yaz, pano_yaz
 
     if not (CIKTI / "gunluk.parquet").exists():
         raise SystemExit("Önce: webtufe hesapla")
@@ -141,6 +141,7 @@ def komut_pano(a):
         yazilan.append(gecici / "madde_fiyatlari.csv")
         yazilan += mobilite_pano_yaz(gecici, HAM / "ibb_trafik" / "saatlik.csv", CIKTI / "mobilite")
         yazilan += akaryakit_pano_yaz(gecici, HAM / "epdk")
+        yazilan += elektrik_pano_yaz(gecici, HAM / "epias" / "tuketim_saatlik.csv", CIKTI / "elektrik")
         for y in yazilan:
             os.replace(y, pano / y.name)
             print(f"  {y.name:<22}{(pano / y.name).stat().st_size / 1024:>8.0f} KB")

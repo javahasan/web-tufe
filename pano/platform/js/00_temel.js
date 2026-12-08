@@ -96,7 +96,7 @@
     });
   }
   // Açılışta okunanlar; diğerleri (madde fiyatları, günlük saat pencereleri) soru penceresi açılınca
-  const TEMBEL_DOSYA = new Set(['madde_fiyatlari', 'mobilite_pencereler']);
+  const TEMBEL_DOSYA = new Set(['madde_fiyatlari', 'mobilite_pencereler', 'elektrik_gunluk']);
   function dosyaYukle(ad) {
     const url = D.guncel && D.guncel.dosyalar && D.guncel.dosyalar[ad];
     const k = D.dosya[ad] || (D.dosya[ad] = { durum: 'yok', satirlar: null, url: null });

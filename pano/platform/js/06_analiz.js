@@ -335,11 +335,12 @@
       return el('p', { text: b.replace(/\n/g, ' ') });
     });
   }
-  const KAYNAK_ETIKETI = { web: 'Web TÜFE', resmi: 'Resmi · EVDS', trafik: 'Trafik · İBB', yakit: 'Akaryakıt · EPDK' };
-  const PANEL_ETIKETI = { web: 'Web TÜFE · bu proje', resmi: 'Resmi · TCMB EVDS', trafik: 'İstanbul trafik hareketliliği · İBB', yakit: 'Akaryakıt · EPDK' };
+  const KAYNAK_ETIKETI = { web: 'Web TÜFE', resmi: 'Resmi · EVDS', trafik: 'Trafik · İBB', yakit: 'Akaryakıt · EPDK', elektrik: 'Elektrik · EPİAŞ' };
+  const PANEL_ETIKETI = { web: 'Web TÜFE · bu proje', resmi: 'Resmi · TCMB EVDS', trafik: 'İstanbul trafik hareketliliği · İBB', yakit: 'Akaryakıt · EPDK', elektrik: 'Elektrik tüketimi (Türkiye) · EPİAŞ' };
   const TONLAR = {
     web: ['var(--web)', 'var(--s1)', 'var(--s3)', 'var(--s2)', 'var(--s5)'], resmi: ['var(--resmi)', 'var(--s1)', 'var(--s4)', 'var(--s3)', 'var(--s5)'],
     trafik: ['var(--trafik)', 'var(--s1)', 'var(--s3)', 'var(--s2)', 'var(--s5)'], yakit: ['var(--yakit)', 'var(--s1)', 'var(--s3)', 'var(--s4)', 'var(--s5)'],
+    elektrik: ['var(--elektrik)', 'var(--s1)', 'var(--s3)', 'var(--s4)', 'var(--s5)'],
   };
   function sorguMetni(s) {
     if (!s) return '';
@@ -355,7 +356,7 @@
       return noktalar.length ? { ...s, kaynak: KAYNAK_ETIKETI[v.kaynak] ? v.kaynak : 'web', noktalar } : null;
     }).filter(Boolean);
     if (!seriler.length) { fig.append(el('p', { class: 'bos-durum', text: 'Bu grafiğin verisi bulunamadı.' })); return { fig, ciz: () => {} }; }
-    const paneller = ['web', 'resmi', 'yakit', 'trafik'].map((k) => seriler.filter((s) => s.kaynak === k)).filter((l) => l.length);
+    const paneller = ['web', 'resmi', 'yakit', 'trafik', 'elektrik'].map((k) => seriler.filter((s) => s.kaynak === k)).filter((l) => l.length);
     const kaplar = paneller.map((liste) => {
       const kap = el('div', { class: 'grafik' });
       fig.append(el('span', { class: 'panel-etiket ' + liste[0].kaynak, text: PANEL_ETIKETI[liste[0].kaynak] }), kap);
@@ -403,7 +404,8 @@
         kaynakVar('web') || !Object.keys(veriler || {}).length ? el('p', { text: 'Web TÜFE, bu projenin marketfiyati.org.tr fiyatlarından hesapladığı deneysel bir endekstir; TÜİK’in resmi TÜFE’si değildir ve onunla birleştirilmez.' }) : null,
         kaynakVar('resmi') ? el('p', { text: 'Resmi seriler TCMB EVDS’den alınmıştır. TCMB yalnızca veri sağlayıcıdır; yorumlar TCMB’ye ait değildir.' }) : null,
         kaynakVar('trafik') ? el('p', { text: 'Hareketlilik göstergeleri İBB’nin İstanbul trafik indeksinden (İBB Açık Veri Lisansı) bu projede hesaplanmıştır; yalnızca İstanbul’u kapsar.' }) : null,
-        kaynakVar('yakit') ? el('p', { text: 'Akaryakıt fiyatları EPDK’nın web servislerinden bu projede derlenmiştir.' }) : null),
+        kaynakVar('yakit') ? el('p', { text: 'Akaryakıt fiyatları EPDK’nın web servislerinden bu projede derlenmiştir.' }) : null,
+        kaynakVar('elektrik') ? el('p', { text: 'Elektrik tüketimi EPİAŞ Şeffaflık Platformu’nun gerçek zamanlı tüketim verisidir (Türkiye geneli); göstergeler bu projede hesaplanmıştır.' }) : null),
     );
     const araclar = secenek.araclar || (secenek.indir && D.cap.downloads ? el('div', { class: 'mesaj-araclar', style: { justifyContent: 'flex-end', marginTop: '0', marginBottom: '8px' } },
       el('button', { type: 'button', text: 'HTML olarak indir', onclick: () => raporuIndir(govde, paket) })) : null);

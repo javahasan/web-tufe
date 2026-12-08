@@ -246,6 +246,60 @@
       } }];
   }
 
+  // ---------------------------------------------------------------- elektrik tüketimi (EPİAŞ)
+  const elektrikVar = () => T('elektrik_haftalik').length > 0 || T('elektrik_saatlik').length > 0;
+  const ELEKTRIK_PENCERE = {
+    gun_toplam: 'Günlük toplam tüketim (MWh)', zorunlu_sabah: 'İş günü 06-09', is_gunu_ogle: 'İş günü 10-15', karma_aksam: 'İş günü 16-19',
+    is_gunu_gece: 'İş günü 20-23', hafta_sonu_gunduz: 'Hafta sonu 11-19', hafta_sonu_gece: 'Hafta sonu 20-23',
+  };
+  function elektrikAraclari() {
+    if (!elektrikVar()) return [];
+    return [{ name: 'elektrik_tuketim',
+      description: 'Türkiye saatlik elektrik tüketimi (EPİAŞ Şeffaflık Platformu, gerçek zamanlı tüketim, MWh; bu projenin derlemesi; Web TÜFE, EVDS ya da trafik değildir). İstanbul trafiğiyle aynı takvim ve saat pencereleri kullanılır. '
+        + 'duzey="haftalik": ISO haftası başına (hafta ör. 2026-W46) yıllık değişim, %; olcu "yillik_degisim" (varsayılan) ya da "kisa_sapma" (son 8 haftanın aynı günlerine göre, yalnızca gun_toplam). Bitmemiş hafta ve temiz günü 4’ten az olan bayram haftaları çıkarılır. '
+        + 'duzey="gunluk": gün başına değer (gun_toplam günlük MWh; pencerelerde saat başına ortalama MWh) ya da yillik_degisim / kisa_sapma; tarih verilmezse son 120 gün. '
+        + 'duzey="saatlik": son 21 günün saatlik tüketimi ve normal (aynı gün ve saatin önceki 8 haftalık ortancası). '
+        + 'pencereler: ' + Object.keys(ELEKTRIK_PENCERE).join(', ') + ' (varsayılan gun_toplam). Trafikle karşılaştırmada haftalık "hafta" alanını eşleştir.',
+      inputSchema: { type: 'object', properties: { duzey: { type: 'string', enum: ['haftalik', 'gunluk', 'saatlik'] }, olcu: { type: 'string', enum: ['yillik_degisim', 'kisa_sapma', 'duzey'] },
+        pencereler: { type: 'array', items: { type: 'string', enum: Object.keys(ELEKTRIK_PENCERE) } }, baslangic: { type: 'string' }, bitis: { type: 'string' } }, required: ['duzey'] },
+      execute: async ({ duzey, olcu, pencereler, baslangic, bitis }) => {
+        const secilen = kodListesi(pencereler).filter((x) => ELEKTRIK_PENCERE[x]);
+        const pen = secilen.length ? secilen : ['gun_toplam'];
+        const saatlik = T('elektrik_saatlik');
+        const sonGun = sonEleman(saatlik.map((r) => r.tarih).filter(Boolean).sort()) || null;
+        let satirlar, baslik, x;
+        if (duzey === 'saatlik') {
+          satirlar = tarihAraligi(saatlik.map((r) => ({ zaman: r.zaman, tarih: r.tarih, saat: r.saat, tuketim_mwh: r.tuketim_mwh, normal: r.normal })), baslangic, bitis);
+          baslik = 'Elektrik tüketimi (Türkiye): saatlik, son 21 gün (MWh)'; x = 'zaman';
+        } else if (duzey === 'gunluk') {
+          await dosyaBekle('elektrik_gunluk');
+          const o = olcu === 'yillik_degisim' || olcu === 'kisa_sapma' ? olcu : 'duzey';
+          satirlar = tarihAraligi(T('elektrik_gunluk').filter((r) => pen.includes(r.pencere)), baslangic || (sonGun ? gunEkle(sonGun, -119) : null), bitis)
+            .map((r) => ({ tarih: r.tarih, pencere: r.pencere, ad: ELEKTRIK_PENCERE[r.pencere], deger: o === 'duzey' ? r.deger : r[o], gun_tipi: r.gun_tipi, temiz: r.temiz === 'True' || r.temiz === true }))
+            .filter((r) => !yok(r.deger));
+          baslik = 'Elektrik tüketimi (Türkiye): günlük (' + (o === 'duzey' ? 'MWh' : o === 'yillik_degisim' ? 'yıllık değişim, %' : 'son 8 haftaya göre sapma, %') + ')'; x = 'tarih';
+        } else {
+          const o = olcu === 'kisa_sapma' ? 'kisa_sapma' : 'yillik_degisim';
+          satirlar = [];
+          T('elektrik_haftalik').forEach((r) => {
+            if (!r.hafta_basi || (sonGun && gunEkle(r.hafta_basi, 6) >= sonGun) || !(r.temiz_gun >= 4)) return;
+            pen.forEach((p) => {
+              const alan = p === 'gun_toplam' ? 'gun_toplam_' + o : (o === 'yillik_degisim' ? p + '_yillik_degisim' : null);
+              const v = alan ? r[alan] : null;
+              if (!yok(v)) satirlar.push({ hafta_basi: r.hafta_basi, hafta: r.hafta, pencere: p, ad: ELEKTRIK_PENCERE[p], deger: v, temiz_gun: r.temiz_gun });
+            });
+          });
+          satirlar = tarihAraligi(satirlar, baslangic, bitis, 'hafta_basi');
+          baslik = 'Elektrik tüketimi (Türkiye): haftalık (' + (o === 'yillik_degisim' ? 'yıllık değişim, %' : 'son 8 haftaya göre sapma, %') + ')'; x = 'hafta_basi';
+        }
+        if (!satirlar.length) throw new Error('Bu seçim için elektrik verisi yok (yıllık değişim Eylül 2025’ten başlar).');
+        const id = kaydaEkle('elektrik', baslik, Object.keys(satirlar[0]), satirlar, { arac: 'elektrik_tuketim', duzey, olcu, pencereler: pen, baslangic, bitis }, 'Kaynak: EPİAŞ Şeffaflık Platformu');
+        adim('Elektrik tüketimi okundu (' + (duzey || 'haftalik') + ')', 'elektrik');
+        const s = seyrelt(satirlar, AZAMI_DONEN);
+        return { veri_kimligi: id, kaynak: 'Elektrik tüketimi, Türkiye geneli (EPİAŞ, bu proje)', x, son_veri_gunu: sonGun, satirlar: s.satirlar, seyreltildi: s.seyreltildi || undefined };
+      } }];
+  }
+
   const SEKME_ADI = { enflasyon: 'Enflasyon Takibi', kisisel: 'Kişisel Enflasyon', makro: 'Makro Göstergeler', 'akaryakit-mobilite': 'Akaryakıt ve Mobilite', analiz: 'Ekonomik Analiz' };
   function istem(soru, mod) {
     const bugun = bugunTR(), gun = webGunleri(), kisa = mod !== 'whitepaper', evdsAcik = D.evdsBagli !== false && !!D.cap.mcp;
@@ -260,6 +314,7 @@
         : 'Bu oturumda EVDS bağlı değil; resmi veri kullanma, gerekirse bunu sınır olarak belirt.'),
       '3) İstanbul trafik hareketliliği (İBB): ' + (trafikVar() ? 'İBB trafik indeksinden (saatlik yol tıkanıklığı, %) bu projenin hesapladığı göstergeler; istanbul_hareketlilik aracıyla okunur. İsteğe bağlı hareketlilik tüketimle ilişkili hareketliliğin en temiz ölçüsüdür. Yıllık değişim 52 hafta önceki aynı gün tipine göredir; veri Eylül 2024’te, yıllık değişim Eylül 2025’te başlar. Son veri günü: ' + trafikSonGun() + '. Yalnızca İstanbul; tıkanıklık ölçüsüdür, araç sayısı ya da harcama değildir. Hava ve Ramazan kayması için düzeltme yoktur. Her zaman "İstanbul trafik hareketliliği (İBB)" diye an.' : 'Bu oturumda yüklenmedi; kullanma.'),
       '4) Akaryakıt (EPDK): ' + (yakitVar() ? 'EPDK web servislerinden bu projenin derlediği bayi satış fiyatları; akaryakit_fiyat aracıyla okunur. Ülke ortalaması 8 firmanın ortalamasıdır (2023’ten), il fiyatları firma ortancasıdır. Web TÜFE’ye dahil değildir.' : 'Bu oturumda yüklenmedi; kullanma.'),
+      '5) Elektrik tüketimi (EPİAŞ): ' + (elektrikVar() ? 'EPİAŞ Şeffaflık Platformu’nun Türkiye geneli saatlik gerçek zamanlı tüketimi (MWh); elektrik_tuketim aracıyla okunur. İstanbul trafiğiyle aynı takvim ve saat pencereleri (iş günü 06-09, 10-15, 16-19, 20-23; hafta sonu 11-19, 20-23) ve günlük toplam; yıllık değişim 52 hafta önceki aynı gün tipine göre, Eylül 2025’ten. Türkiye genelidir (trafik yalnızca İstanbul); sıcaklık ve sanayi üretimi tüketimi güçlü etkiler, hava düzeltmesi yoktur. Her zaman "elektrik tüketimi (EPİAŞ)" diye an.' : 'Bu oturumda yüklenmedi; kullanma.'),
       'Haftalık karşılaştırmada EVDS haftalık serilerindeki "hafta" alanını hareketlilikteki "hafta" alanıyla eşleştir (ikisi de ISO haftası). İlişki sorularında iki serinin aynı dönemlerdeki yönünü ve büyüklüğünü yan yana anlat; birlikte hareketi nedensellik gibi sunma, ortak etkenleri sınır olarak belirt.',
       'Verimli çalış: birbirinden bağımsız araç çağrılarını aynı turda birlikte yap; tur sayısı sınırlıdır.',
       'Kurallar: Kaynakları tek seride birleştirme, zincirleme, ortalama ya da birbirinin yerine kullanma. Karşılaştırma yalnızca yan yana ve kaynak adıyla yapılır. Yalnızca araçlardan gelen sayıları kullan; tahmin ettiğin bir sayıyı veri gibi sunma. Veri kısaysa bunu açıkça söyle. Ortanca fiyatlar ürün karmasıyla değişir; fiyat değişimi için endeksi kullan. Yatırım tavsiyesi verme.',
@@ -282,6 +337,7 @@
     { metin: 'Son yıllık TÜFE, çekirdek C ve 12 ay sonrası beklentiler ne söylüyor?', evds: true },
     { metin: 'Benzin fiyatları son üç ayda nasıl değişti, en pahalı ve en ucuz iller hangileri?', yakit: true },
     { metin: 'İstanbul’da hafta sonu hareketliliği geçen yıla göre nasıl değişti? Zorunlu hareketlilikle karşılaştır.', trafik: true },
+    { metin: 'Elektrik tüketimi ile İstanbul’daki isteğe bağlı hareketlilik son aylarda haftalık olarak nasıl seyretti?', elektrik: true, trafik: true },
     { metin: 'Temel gıdalarda (süt, yumurta, ekmek, domates) zincirler arasındaki fiyat farkı ne durumda?' },
   ];
   function sohbetKaydir() { const g = $('#sohbet-govde'); requestAnimationFrame(() => { g.scrollTop = g.scrollHeight; }); }
@@ -290,9 +346,9 @@
     if (g.childElementCount) return;
     g.append(el('div', { class: 'hosgeldin', id: 'sohbet-hosgeldin' },
       el('h3', { text: 'Verilere soru sorun' }),
-      el('p', { style: { margin: 0 }, text: 'Web TÜFE, resmi seriler (EVDS), akaryakıt ve İstanbul hareketliliğinden veri okuyarak grafikli yanıt hazırlar. Yanıtlar yalnızca size görünür ve kayıtlı yanıtlarda saklanır.' }),
+      el('p', { style: { margin: 0 }, text: 'Web TÜFE, resmi seriler (EVDS), akaryakıt, İstanbul hareketliliği ve elektrik tüketiminden veri okuyarak grafikli yanıt hazırlar. Yanıtlar yalnızca size görünür ve kayıtlı yanıtlarda saklanır.' }),
       el('div', { class: 'ornekler' }, ORNEKLER.map((o) => el('button', { type: 'button', class: 'ornek', text: o.metin,
-        disabled: (o.evds && D.evdsBagli === false) || (o.trafik && !trafikVar()) || (o.yakit && !yakitVar()),
+        disabled: (o.evds && D.evdsBagli === false) || (o.trafik && !trafikVar()) || (o.yakit && !yakitVar()) || (o.elektrik && !elektrikVar()),
         onclick: () => { $('#sohbet-soru').value = o.metin; $('#sohbet-soru').focus(); } })))));
   }
   function sohbetAc() {
@@ -408,7 +464,7 @@
     try {
       await Promise.all(['gunluk', 'son_degisimler', 'madde_endeksleri', 'aylik'].map((a) => dosyaBekle(a, 8000)));
       const sonuc = await D.cap.sample.json(istem(soru, K.mod), {
-        tools: [...webAraclari(), ...evdsAraclari(), ...trafikAraclari(), ...yakitAraclari()],
+        tools: [...webAraclari(), ...evdsAraclari(), ...trafikAraclari(), ...yakitAraclari(), ...elektrikAraclari()],
         modelTier: K.mod === 'whitepaper' ? 'complex' : 'default', signal: ctl.signal, cache: false,
       });
       const rapor = raporuDuzelt(sonuc);

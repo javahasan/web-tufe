@@ -27,6 +27,8 @@
   --yakit-soft: #f5ebd1;
   --trafik: #6a4c9c;
   --trafik-soft: #ece6f5;
+  --elektrik: #a3366c;
+  --elektrik-soft: #f7e3ed;
   --ok: #1b7a3d;
   --ok-soft: #e1f2e6;
   --warn: #9c5700;
@@ -55,7 +57,7 @@
     --line: #263340; --line-strong: #34434f; --marka: #0a1622; --marka-2: #060f18; --marka-ink: #e3eaf0; --marka-muted: #8ea2b5;
     --accent: #80b3e6; --accent-ink: #0c131a; --accent-soft: #1a2b3d;
     --web: #4cc0b3; --web-soft: #10302b; --resmi: #ec9a63; --resmi-soft: #3a2517; --yakit: #dfb24a; --yakit-soft: #33290f;
-    --trafik: #b9a2e3; --trafik-soft: #2a2338; --ok: #5cc28a; --ok-soft: #12301f; --warn: #e3b55a; --warn-soft: #33270f;
+    --trafik: #b9a2e3; --trafik-soft: #2a2338; --elektrik: #ee8cbc; --elektrik-soft: #3a1a2b; --ok: #5cc28a; --ok-soft: #12301f; --warn: #e3b55a; --warn-soft: #33270f;
     --bad: #f08585; --bad-soft: #3a1717; --grid: #1e2a35; --axis: #33424f;
     --s1: #7aa9ea; --s2: #a8c45c; --s3: #52c4de; --s4: #a3a1f2; --s5: #a5b2bf;
     --golge: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
@@ -68,7 +70,7 @@
   --line: #263340; --line-strong: #34434f; --marka: #0a1622; --marka-2: #060f18; --marka-ink: #e3eaf0; --marka-muted: #8ea2b5;
   --accent: #80b3e6; --accent-ink: #0c131a; --accent-soft: #1a2b3d;
   --web: #4cc0b3; --web-soft: #10302b; --resmi: #ec9a63; --resmi-soft: #3a2517; --yakit: #dfb24a; --yakit-soft: #33290f;
-  --trafik: #b9a2e3; --trafik-soft: #2a2338; --ok: #5cc28a; --ok-soft: #12301f; --warn: #e3b55a; --warn-soft: #33270f;
+  --trafik: #b9a2e3; --trafik-soft: #2a2338; --elektrik: #ee8cbc; --elektrik-soft: #3a1a2b; --ok: #5cc28a; --ok-soft: #12301f; --warn: #e3b55a; --warn-soft: #33270f;
   --bad: #f08585; --bad-soft: #3a1717; --grid: #1e2a35; --axis: #33424f;
     --s1: #7aa9ea; --s2: #a8c45c; --s3: #52c4de; --s4: #a3a1f2; --s5: #a5b2bf;
   --golge: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
@@ -119,6 +121,7 @@ button, select, textarea, input { font: inherit; color: inherit; }
 .manset-kaynak.resmi { background: rgba(236, 154, 99, .18); color: #f2b48a; }
 .manset-kaynak.yakit { background: rgba(223, 178, 74, .18); color: #ebc874; }
 .manset-kaynak.trafik { background: rgba(185, 162, 227, .2); color: #cbb9ec; }
+.manset-kaynak.elektrik { background: rgba(238, 140, 188, .18); color: #f4a9cd; }
 .manset-kaynak.gercek { background: rgba(255, 255, 255, .1); color: var(--marka-ink); }
 .manset-ad { color: var(--marka-muted); }
 .manset-deger { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -164,6 +167,7 @@ main { padding-block: 26px 120px; }
 .rozet.resmi { background: var(--resmi-soft); color: var(--resmi); }
 .rozet.yakit { background: var(--yakit-soft); color: var(--yakit); }
 .rozet.trafik { background: var(--trafik-soft); color: var(--trafik); }
+.rozet.elektrik { background: var(--elektrik-soft); color: var(--elektrik); }
 .rozet.notr { background: var(--accent-soft); color: var(--accent); }
 .ayrac { height: 1px; background: var(--line); margin: 34px 0 0; }
 
@@ -175,6 +179,7 @@ main { padding-block: 26px 120px; }
 .kpi.resmi { --kaynak: var(--resmi); }
 .kpi.yakit { --kaynak: var(--yakit); }
 .kpi.trafik { --kaynak: var(--trafik); }
+.kpi.elektrik { --kaynak: var(--elektrik); }
 .kpi-etiket { font-size: 12.5px; color: var(--muted); font-weight: 500; line-height: 1.35; }
 .kpi-deger { font-size: 28px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; margin-top: 4px; white-space: nowrap; }
 .kpi-deger small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
@@ -327,6 +332,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 .panel-etiket.resmi { background: var(--resmi-soft); color: var(--resmi); }
 .panel-etiket.trafik { background: var(--trafik-soft); color: var(--trafik); }
 .panel-etiket.yakit { background: var(--yakit-soft); color: var(--yakit); }
+.panel-etiket.elektrik { background: var(--elektrik-soft); color: var(--elektrik); }
 .rapor details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
 .rapor summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
 .kaynak-tablo { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
@@ -379,6 +385,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 .ilerleme li.resmi::marker { color: var(--resmi); }
 .ilerleme li.trafik::marker { color: var(--trafik); }
 .ilerleme li.yakit::marker { color: var(--yakit); }
+.ilerleme li.elektrik::marker { color: var(--elektrik); }
 .hosgeldin { font-size: 13.5px; color: var(--muted); }
 .hosgeldin h3 { color: var(--ink); font-size: 15px; margin: 2px 0 4px; }
 .ornekler { display: grid; gap: 6px; margin-top: 10px; }

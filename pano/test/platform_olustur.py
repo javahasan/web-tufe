@@ -68,13 +68,16 @@ window.claude = (() => {
   const sample = { async json(istem, o) {
     const a = Object.fromEntries(o.tools.map((t) => [t.name, t]));
     const r1 = await a.web_tufe_hareketler.execute({ olcu: 'baslangictan', yon: 'artan', n: 8 });
-    const r2 = a.evds_seri_verisi ? await a.evds_seri_verisi.execute({ seri_kodu: 'TP.TUKFIY2025.GENEL', baslangic: '2021-01-01', bitis: '2027-12-31', formul: '3', ad: 'TÜFE yıllık' }, {}) : null;
+    const r2 = a.evds_seri_verisi ? await a.evds_seri_verisi.execute({ seri_kodu: 'TP.TUKFIY2025.GENEL', baslangic: '2021-01-01', bitis: '2027-12-31', formul: '3', ad: 'TÜFE yıllık' }, {}).catch(() => null) : null;
     const r3 = a.akaryakit_fiyat ? a.akaryakit_fiyat.execute({ duzey: 'ulke', baslangic: '2026-06-01' }) : null;
+    const r4 = a.elektrik_tuketim ? await a.elektrik_tuketim.execute({ duzey: 'haftalik', pencereler: ['gun_toplam', 'zorunlu_sabah'] }) : null;
+    const r5 = a.elektrik_tuketim ? await a.elektrik_tuketim.execute({ duzey: 'gunluk', olcu: 'yillik_degisim' }) : null;
     await new Promise((c) => setTimeout(c, 600));
     return { baslik: 'Test yanıtı: fiyat hareketleri', ozet: 'Bu yanıt yerel test için sabit üretilmiştir; araçlar gerçek veriyle çalıştı.',
       bulgular: ['Birinci bulgu', 'İkinci bulgu'], sinirlar: ['Test verisi'], izlenecekler: ['Gelecek hafta'],
       bolumler: [{ baslik: 'Web TÜFE', metin: 'Birinci paragraf.\\n\\n- madde bir\\n- madde iki', grafik: { tur: 'cubuk', baslik: 'En çok artan maddeler', birim: '%', seriler: [{ veri_kimligi: r1.veri_kimligi, x: 'ad', y: 'deger' }] } },
         r2 ? { baslik: 'Resmi', metin: 'Resmi seri.', grafik: { tur: 'cizgi', baslik: 'TÜFE yıllık', birim: '%', seriler: [{ veri_kimligi: r2.veri_kimligi, x: 'tarih', y: 'deger', ad: 'TÜFE' }] } } : null,
+        r4 ? { baslik: 'Elektrik', metin: 'Elektrik.', grafik: { tur: 'cizgi', baslik: 'Elektrik haftalık yıllık', birim: '%', seriler: [{ veri_kimligi: r4.veri_kimligi, x: 'hafta_basi', y: 'deger', filtre: { pencere: 'gun_toplam' }, ad: 'Gün toplamı' }, { veri_kimligi: r5.veri_kimligi, x: 'tarih', y: 'deger', ad: 'Günlük' }] } } : null,
         r3 ? { baslik: 'Akaryakıt', metin: 'Akaryakıt.', grafik: { tur: 'cizgi', baslik: 'Benzin ve motorin', birim: 'TL', seriler: [{ veri_kimligi: r3.veri_kimligi, x: 'tarih', y: 'fiyat', filtre: { yakit: 'Benzin' }, ad: 'Benzin' }, { veri_kimligi: r3.veri_kimligi, x: 'tarih', y: 'fiyat', filtre: { yakit: 'Motorin' }, ad: 'Motorin' }] } } : null].filter(Boolean) };
   } };
   const user = { async id() { return 'test-kullanici'; } };

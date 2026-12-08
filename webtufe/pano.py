@@ -169,26 +169,29 @@ def _bos_yaz(yol: Path, sutunlar: list[str]) -> Path:
     return yol
 
 
+def _son_gunler_normalli(saatlik_yol: Path, deger: str, gun: int = MOBILITE_SAATLIK_GUN) -> pd.DataFrame:
+    """Son `gun` günün saatlik değerleri ve "normal": aynı haftanın günü ve saatinin önceki 8
+    haftadaki ortancası (en az 4 hafta). Trafik ve elektrik için aynı hesap."""
+    s = pd.read_csv(saatlik_yol, dtype={"zaman": str})
+    z = pd.to_datetime(s["zaman"])
+    s = s.assign(t=z, tarih=z.dt.strftime("%Y-%m-%d"), saat=z.dt.hour)
+    son = z.max().normalize()
+    tablo = s.set_index("t")[deger]
+    pencere = s[s["t"] >= son - pd.Timedelta(days=gun - 1)]
+    normal = []
+    for t in pencere["t"]:
+        v = tablo.reindex([t - pd.Timedelta(weeks=k) for k in range(1, 9)]).dropna()
+        normal.append(round(float(v.median()), 1) if len(v) >= 4 else None)
+    return pencere.assign(normal=normal)
+
+
 def mobilite_pano_yaz(pano: Path, saatlik_yol: Path, mobilite_dizin: Path) -> list[Path]:
     """Hareketlilik izleme dosyaları. Kaynak yoksa yalnızca başlıklar yazılır (pano 'bekleniyor' der)."""
     pano.mkdir(parents=True, exist_ok=True)
     yazilan = []
     yol = pano / "mobilite_saatlik.csv"
     if saatlik_yol.exists():
-        s = pd.read_csv(saatlik_yol, dtype={"zaman": str})
-        z = pd.to_datetime(s["zaman"])
-        s = s.assign(t=z, tarih=z.dt.strftime("%Y-%m-%d"), saat=z.dt.hour, gun=z.dt.day_of_week)
-        son = z.max().normalize()
-        # "normal": aynı haftanın günü ve saatinin önceki 8 haftadaki ortancası
-        tablo = s.set_index("t")["indeks"]
-        normal = []
-        pencere = s[s["t"] >= son - pd.Timedelta(days=MOBILITE_SAATLIK_GUN - 1)]
-        for t in pencere["t"]:
-            once = [t - pd.Timedelta(weeks=k) for k in range(1, 9)]
-            v = tablo.reindex(once).dropna()
-            normal.append(round(float(v.median()), 1) if len(v) >= 4 else None)
-        pencere = pencere.assign(normal=normal)
-        pencere[MOBILITE_SUTUNLAR["mobilite_saatlik.csv"]].to_csv(yol, index=False)
+        _son_gunler_normalli(saatlik_yol, "indeks")[MOBILITE_SUTUNLAR["mobilite_saatlik.csv"]].to_csv(yol, index=False)
     else:
         _bos_yaz(yol, MOBILITE_SUTUNLAR["mobilite_saatlik.csv"])
     yazilan.append(yol)
@@ -208,6 +211,43 @@ def mobilite_pano_yaz(pano: Path, saatlik_yol: Path, mobilite_dizin: Path) -> li
 
     yol = pano / "mobilite_haftalik.csv"
     kaynak = mobilite_dizin / "haftalik.csv"
+    if kaynak.exists() and kaynak.stat().st_size > 0:
+        pd.read_csv(kaynak).to_csv(yol, index=False)
+    else:
+        _bos_yaz(yol, ["hafta", "hafta_basi", "temiz_gun"])
+    yazilan.append(yol)
+    return yazilan
+
+
+ELEKTRIK_SUTUNLAR = {
+    "elektrik_saatlik.csv": ["zaman", "tarih", "saat", "tuketim_mwh", "normal"],
+    "elektrik_gunluk.csv": ["tarih", "gun_tipi", "pencere", "deger", "yillik_degisim", "kisa_sapma", "temiz",
+                            "okul_tatili", "resmi_tatil"],
+}
+
+
+def elektrik_pano_yaz(pano: Path, saatlik_yol: Path, elektrik_dizin: Path) -> list[Path]:
+    """EPİAŞ saatlik tüketim dosyaları (trafikle aynı düzen): son 21 gün saatlik ve normal, bütün
+    günlerin pencere ve gün toplamı değerleri, haftalık özet. Kaynak yoksa yalnızca başlıklar."""
+    pano.mkdir(parents=True, exist_ok=True)
+    yazilan = []
+    yol = pano / "elektrik_saatlik.csv"
+    if saatlik_yol.exists():
+        _son_gunler_normalli(saatlik_yol, "tuketim_mwh")[ELEKTRIK_SUTUNLAR["elektrik_saatlik.csv"]].to_csv(yol, index=False)
+    else:
+        _bos_yaz(yol, ELEKTRIK_SUTUNLAR["elektrik_saatlik.csv"])
+    yazilan.append(yol)
+    yol = pano / "elektrik_gunluk.csv"
+    kaynak = elektrik_dizin / "pencereler.csv"
+    if kaynak.exists():
+        p = pd.read_csv(kaynak, dtype={"tarih": str})
+        p = p[p["pencere"] != "tatil_gunduz"]
+        p[ELEKTRIK_SUTUNLAR["elektrik_gunluk.csv"]].to_csv(yol, index=False)
+    else:
+        _bos_yaz(yol, ELEKTRIK_SUTUNLAR["elektrik_gunluk.csv"])
+    yazilan.append(yol)
+    yol = pano / "elektrik_haftalik.csv"
+    kaynak = elektrik_dizin / "haftalik.csv"
     if kaynak.exists() and kaynak.stat().st_size > 0:
         pd.read_csv(kaynak).to_csv(yol, index=False)
     else:

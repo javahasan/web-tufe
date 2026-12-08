@@ -42,6 +42,11 @@
     const sonGun = sonEleman((sa || []).map((r) => r.tarih).filter(Boolean).sort());
     const hf = h && sonGun ? sonEleman(tamHaftalar(h, sonGun)) : null;
     if (hf && !yok(hf.istege_bagli_yillik_degisim)) ekle('trafik', 'İstanbul isteğe bağlı hareketlilik, yıllık', B.isaretli(hf.istege_bagli_yillik_degisim, 1), null, yonOf(hf.istege_bagli_yillik_degisim, false));
+    // Elektrik
+    const eh = dosya('elektrik_haftalik'), es = dosya('elektrik_saatlik');
+    const esSon = sonEleman((es || []).map((r) => r.tarih).filter(Boolean).sort());
+    const ef = eh && esSon ? tamHaftalar(eh, esSon).filter((x) => !yok(x.gun_toplam_yillik_degisim)).pop() : null;
+    if (ef) ekle('elektrik', 'Elektrik tüketimi (Türkiye), haftalık yıllık', B.isaretli(ef.gun_toplam_yillik_degisim, 1), null);
     // Matris
     const r = matrisSatirlari();
     if (r && r.length) ekle('notr', 'Canlılık matrisi', sonEleman(r).bolge, 'fiyat ' + B.sigma(sonEleman(r).fiyat) + ', talep ' + B.sigma(sonEleman(r).talep));
@@ -62,7 +67,7 @@
     }
     return sonuc;
   }
-  const KAYNAK_KISA = { web: 'Web TÜFE', resmi: 'Resmi', yakit: 'EPDK', trafik: 'İBB', gercek: 'Raf', notr: 'Analiz' };
+  const KAYNAK_KISA = { web: 'Web TÜFE', resmi: 'Resmi', yakit: 'EPDK', trafik: 'İBB', elektrik: 'EPİAŞ', gercek: 'Raf', notr: 'Analiz' };
   function bantCiz() {
     const liste = mansetler();
     const imza = JSON.stringify(liste);
@@ -95,11 +100,13 @@
     else yaz('#durum-web', dosyaDurumu('gunluk') === 'hata' || (D.dbHazir && !D.cap.db) ? 'kapali' : '', D.dbHazir && !D.cap.db ? 'Web TÜFE okunamıyor' : 'Web TÜFE yükleniyor');
     const evdsHazir = Object.values(D.evds).some((k) => k.durum === 'hazir');
     yaz('#durum-evds', D.evdsBagli === false ? 'kapali' : evdsHazir ? 'acik' : '', D.evdsBagli === false ? 'EVDS bağlı değil' : evdsHazir ? 'EVDS bağlı' : 'EVDS bekleniyor');
-    const sa = dosya('mobilite_saatlik'), ak = dosya('akaryakit_ulke');
+    const sa = dosya('mobilite_saatlik'), ak = dosya('akaryakit_ulke'), el2 = dosya('elektrik_saatlik');
     const sonSaat = sonEleman((sa || []).map((r) => r.zaman).filter(Boolean).sort());
     const sonYakit = sonEleman((ak || []).map((r) => r.tarih).filter(Boolean).sort());
-    if (sa || ak) yaz('#durum-izleme', 'acik', [sonYakit ? 'Akaryakıt ' + gunMetin(sonYakit, true) : null, sonSaat ? 'trafik ' + gunMetin(sonSaat, true) + ' ' + sonSaat.slice(11, 16) : null].filter(Boolean).join(' · '));
-    else yaz('#durum-izleme', '', 'Akaryakıt ve trafik yükleniyor');
+    const sonElektrik = sonEleman((el2 || []).map((r) => r.zaman).filter(Boolean).sort());
+    if (sa || ak || el2) yaz('#durum-izleme', 'acik', [sonYakit ? 'Akaryakıt ' + gunMetin(sonYakit, true) : null, sonSaat ? 'trafik ' + gunMetin(sonSaat, true) + ' ' + sonSaat.slice(11, 16) : null,
+      sonElektrik ? 'elektrik ' + sonElektrik.slice(11, 16) : null].filter(Boolean).join(' · '));
+    else yaz('#durum-izleme', '', 'Akaryakıt, trafik ve elektrik yükleniyor');
   }
   // EVDS izin şeridi: bir seri izin bekliyorsa ya da 12 saniyede hiçbir resmi seri gelmediyse görünür
   function evdsIzinCiz() {

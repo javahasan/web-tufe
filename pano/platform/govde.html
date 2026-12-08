@@ -241,7 +241,7 @@
       <div class="sayfa-bas">
         <div>
           <h2 id="b-izleme">Akaryakıt ve Mobilite</h2>
-          <p>EPDK’nın bayi satış fiyatlarından akaryakıt, İBB trafik indeksinden İstanbul hareketliliği. İki veri de her gün güncellenir.</p>
+          <p>EPDK’nın bayi satış fiyatlarından akaryakıt, İBB trafik indeksinden İstanbul hareketliliği, EPİAŞ’tan Türkiye’nin saatlik elektrik tüketimi. Üçü de her gün güncellenir; trafik ve elektrik aynı saat düzeninde karşılaştırılır.</p>
         </div>
       </div>
 
@@ -297,6 +297,26 @@
             <div class="kart-bas"><div><h4>Saat pencereleri: son 10 hafta</h4><p>Yıllık yüzde değişim; yeşil artış, kırmızı düşüş</p></div></div>
             <div class="tablo-kap" id="mobilite-isi"></div>
             <div class="kart-ayak"><span><b>Kaynak:</b> İBB Açık Veri, trafik indeksi (İBB Açık Veri Lisansı); göstergeler bu projede hesaplanır</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="blok" id="elektrik">
+        <div class="blok-bas"><h3><span class="rozet elektrik">EPİAŞ · saatlik</span> Elektrik tüketimi</h3><p>Türkiye geneli saatlik tüketim (MWh), EPİAŞ Şeffaflık Platformu. Trafikle aynı takvim ve saat pencereleri kullanılır: yıllık değişim 52 hafta önceki aynı gün tipine göredir; bayram haftaları ve bitmemiş hafta dışarıda bırakılır. Tüketim sıcaklıktan güçlü etkilenir; hava düzeltmesi yoktur.</p></div>
+        <div class="kpi-izgara" id="elektrik-kpi"></div>
+        <div class="izgara">
+          <article class="kart y7">
+            <div class="kart-bas"><div><h4>Son 21 gün: saatlik tüketim</h4><p>MWh; aynı gün ve saatin önceki 8 haftadaki ortancasıyla (normal)</p></div></div>
+            <div class="grafik" id="elektrik-saatlik-grafik"></div>
+          </article>
+          <article class="kart y5">
+            <div class="kart-bas"><div><h4>Haftalık eğilim</h4><p>Geçen yılın aynı haftasına göre yüzde değişim</p></div></div>
+            <div class="grafik" id="elektrik-haftalik-grafik"></div>
+          </article>
+          <article class="kart" id="trafik-elektrik">
+            <div class="kart-bas"><div><h4>Trafik ve elektrik: aynı haftalar</h4><p>Geçen yılın aynı haftasına göre yüzde değişim; iki kaynak ayrı panellerde, ortak zaman ekseninde</p></div></div>
+            <div id="karsilastirma-icerik"></div>
+            <div class="kart-ayak"><span><b>Kaynak:</b> EPİAŞ Şeffaflık Platformu (gerçek zamanlı tüketim, Türkiye); İBB trafik indeksi (İstanbul); göstergeler bu projede hesaplanır</span></div>
           </article>
         </div>
       </div>
@@ -365,7 +385,7 @@
 
 <footer class="dis alt-bilgi">
   <div class="ic">
-    <p>Web TÜFE bu projenin marketfiyati.org.tr fiyatlarından hesapladığı deneysel bir endekstir; TÜİK’in resmi TÜFE’si değildir ve onunla birleştirilmez. Resmi seriler TCMB EVDS’den okunur; TCMB yalnızca veri sağlayıcıdır. Akaryakıt fiyatları EPDK’nın web servislerinden, hareketlilik göstergeleri İBB’nin İstanbul trafik indeksinden (İBB Açık Veri Lisansı) bu projede derlenir.</p>
+    <p>Web TÜFE bu projenin marketfiyati.org.tr fiyatlarından hesapladığı deneysel bir endekstir; TÜİK’in resmi TÜFE’si değildir ve onunla birleştirilmez. Resmi seriler TCMB EVDS’den okunur; TCMB yalnızca veri sağlayıcıdır. Akaryakıt fiyatları EPDK’nın web servislerinden, hareketlilik göstergeleri İBB’nin İstanbul trafik indeksinden (İBB Açık Veri Lisansı), elektrik tüketimi EPİAŞ Şeffaflık Platformu’ndan bu projede derlenir.</p>
     <p>Soru penceresindeki yanıtlar ve haftalık görünüm yapay zekâ tarafından üretilir; yanıltıcı olabilir ve yatırım tavsiyesi değildir.</p>
   </div>
 </footer>
