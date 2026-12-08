@@ -2699,4 +2699,5 @@ tarih,pencere,tur,deger,yillik_baz,yillik_baz_gun,kisa_baz,kisa_baz_gun,yillik_d
 2026-12-07,is_gunu_ogle,istege_bagli_zayif,41.833,52.0,3,46.333,7,-19.55,-9.71,is_gunu,False,False,False,False,True
 2026-12-07,karma_aksam,karma,53.75,69.0,3,68.25,7,-22.1,-21.25,is_gunu,False,False,False,False,True
 2026-12-07,zorunlu_sabah,zorunlu,57.25,57.125,2,50.0,7,0.22,14.5,is_gunu,False,False,False,False,True
+2026-12-08,is_gunu_ogle,istege_bagli_zayif,45.167,56.0,3,53.5,7,-19.34,-15.58,is_gunu,False,False,False,False,True
 2026-12-08,zorunlu_sabah,zorunlu,52.5,50.0,3,56.0,7,5.0,-6.25,is_gunu,False,False,False,False,True
