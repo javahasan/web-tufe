@@ -10,6 +10,7 @@
   haftalik  Analiz Masası'nın haftalık görünümü için Web TÜFE verisi (JSON)
   akaryakit EPDK akaryakıt ve LPG fiyatlarını topla (data/ham/epdk/)
   mobilite  İstanbul trafik indeksi: topla (data/ham/ibb_trafik/) ya da hesapla (data/cikti/mobilite/)
+  elektrik  EPİAŞ saatlik tüketim: topla (data/ham/epias/) ya da hesapla (data/cikti/elektrik/)
 """
 
 from __future__ import annotations
@@ -190,6 +191,20 @@ def komut_mobilite(a):
         print(f"{s['gun']} gün, {s['pencere_satiri']} pencere satırı, {s['hafta']} hafta; son gün {s['son_gun']}")
 
 
+def komut_elektrik(a):
+    if a.islem == "topla":
+        from .toplayicilar.epias import HesapBilgisiYok, topla as epias_topla
+        try:
+            s = epias_topla()
+        except HesapBilgisiYok as e:
+            raise SystemExit(str(e))
+        print(f"Saatlik tüketim: {s['yeni_saat']} yeni saat, {s['istek']} istek; toplam {s['toplam']} ({s['ilk']} – {s['son']})")
+    else:
+        from .elektrik import hesapla as elektrik_hesapla
+        s = elektrik_hesapla()
+        print(f"{s['gun']} gün, {s['pencere_satiri']} pencere satırı, {s['hafta']} hafta; son gün {s['son_gun']}")
+
+
 def komut_rapor(a):
     yol = CIKTI / "gunluk.parquet"
     if not yol.exists():
@@ -273,6 +288,10 @@ def main(argv=None):
     s = alt.add_parser("mobilite", help="İstanbul trafik indeksi ve hareketlilik göstergeleri")
     s.add_argument("islem", choices=["topla", "hesapla"])
     s.set_defaults(f=komut_mobilite)
+
+    s = alt.add_parser("elektrik", help="EPİAŞ saatlik elektrik tüketimi ve göstergeleri")
+    s.add_argument("islem", choices=["topla", "hesapla"])
+    s.set_defaults(f=komut_elektrik)
 
     s = alt.add_parser("haftalik", help="haftalık görünüm verisi")
     s.add_argument("--cikti", required=True, help="yazılacak JSON dosyası")
