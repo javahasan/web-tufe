@@ -74,3 +74,22 @@ def test_hesapla_pencereler_ve_gun_toplami(tmp_path, takvim):
     son = h[h["hafta"] == "2026-W20"].iloc[0]
     assert son["gun_toplam_yillik_degisim"] == pytest.approx(10.0) and son["temiz_gun"] == 7
     assert s["son_gun"] == "2026-05-31"
+
+
+def test_bayram_bayramla_kiyaslanir(tmp_path):
+    # 2025 Kurban (6-9 Haziran, Cum-Pzt) ile 2026 Kurban (27-30 Mayıs, Çrş-Cmt): 355 gün arayla eşleşir
+    tk = m.Takvim(resmi_tatil={date(2025, 6, 6) + timedelta(days=k) for k in range(4)} | {date(2026, 5, 27) + timedelta(days=k) for k in range(4)},
+                  yarim_gun=set(), okul_tatili=[], ilk_gun=date(2024, 9, 9), son_gun=date(2027, 6, 25))
+    assert m.bayram_bloklari(tk) == [(date(2025, 6, 6), date(2025, 6, 9)), (date(2026, 5, 27), date(2026, 5, 30))]
+    saat = pd.date_range("2025-03-01", "2026-06-07 23:00", freq="h")
+    deger = [(80 if z.weekday() >= 5 else 100) * (1.1 if z.year == 2026 else 1.0) for z in saat]
+    yol = tmp_path / "tuketim_saatlik.csv"
+    pd.DataFrame({"zaman": saat.strftime("%Y-%m-%d %H:00"), "tuketim_mwh": deger}).to_csv(yol, index=False)
+    e.hesapla(yol, tmp_path / "cikti", tk)
+    h = pd.read_csv(tmp_path / "cikti" / "haftalik.csv")
+    b = h.dropna(subset=["bayram_yillik_degisim"])
+    assert b["hafta"].tolist() == ["2025-W23", "2026-W22"][1:]          # 2025'in geçen yılki karşılığı yok
+    r = b.iloc[0]
+    # 2026: Çrş, Prş, Cum 110, Cmt 88 -> ort. 104,5; 2025: Cum 100, Cmt 80, Paz 80, Pzt 100 -> ort. 90
+    assert r["bayram_yillik_degisim"] == pytest.approx((104.5 / 90 - 1) * 100, abs=0.01)
+    assert r["temiz_gun"] == 0 and r["bayram_onceki_baslangic"] == "2025-06-06" and r["bayram_gun"] == 4

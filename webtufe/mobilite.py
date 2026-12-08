@@ -164,13 +164,70 @@ def haftalik_ozet(p: pd.DataFrame, gunler: pd.DataFrame) -> pd.DataFrame:
     return o.round(2).reset_index()
 
 
+BAYRAM_ASGARI_GUN = 3                   # art arda en az bu kadar resmi tatil günü bir bayramdır
+BAYRAM_ARASI_GUN = (348, 360)            # bir bayramın geçen yılki karşılığı: hicri yıl ~354 gün önce
+BAYRAM_SUTUNLAR = ["hafta", "hafta_basi", "bayram_yillik_degisim", "bayram_gun", "bayram_baslangic", "bayram_onceki_baslangic"]
+
+
+def bayram_bloklari(takvim: Takvim) -> list[tuple[date, date]]:
+    """Art arda en az BAYRAM_ASGARI_GUN günlük resmi tatiller (Ramazan ve Kurban bayramları)."""
+    bloklar, bas, son = [], None, None
+    for g in sorted(takvim.resmi_tatil) + [None]:
+        if g is not None and son is not None and (g - son).days == 1:
+            son = g
+            continue
+        if bas is not None and (son - bas).days + 1 >= BAYRAM_ASGARI_GUN:
+            bloklar.append((bas, son))
+        bas = son = g
+    return bloklar
+
+
+def bayram_karsilastirmasi(p: pd.DataFrame, takvim: Takvim, pencere: str) -> pd.DataFrame:
+    """Bayramı bayramla kıyaslar. Bayram her yıl ~11 gün kaydığı için bayram haftası geçen yılın aynı
+    takvim haftasıyla karşılaştırılamaz (temiz günü olmadığından haftalık özetten de düşer). Bunun
+    yerine her bayram, ~354 gün önceki bayramla gün gün eşleştirilir (1. gün 1. günle, ...):
+    bayram_yillik_degisim = bu yılki bayram günlerinin `pencere` ortalaması / geçen yılınki − 1 (%).
+    Yalnızca iki bayramın da bütün eşleşen günlerinin değeri varsa hesaplanır. Satır, bayramın orta
+    gününün ISO haftasına yazılır."""
+    d = {r.tarih: r.deger for r in p[p["pencere"] == pencere].itertuples()}
+    bloklar = bayram_bloklari(takvim)
+    satir = []
+    for b0, b1 in bloklar:
+        onceki = [a for a in bloklar if BAYRAM_ARASI_GUN[0] <= (b0 - a[0]).days <= BAYRAM_ARASI_GUN[1]]
+        if not onceki:
+            continue
+        a0, a1 = onceki[0]
+        n = min((b1 - b0).days, (a1 - a0).days) + 1
+        bu = [d.get(b0 + timedelta(days=k)) for k in range(n)]
+        gecen = [d.get(a0 + timedelta(days=k)) for k in range(n)]
+        if any(v is None for v in bu + gecen):
+            continue
+        orta = b0 + timedelta(days=(b1 - b0).days // 2)
+        yil, hafta, _ = orta.isocalendar()
+        satir.append({"hafta": f"{yil}-W{hafta:02d}", "hafta_basi": (orta - timedelta(days=orta.weekday())).isoformat(),
+                      "bayram_yillik_degisim": round((sum(bu) / sum(gecen) - 1) * 100, 2), "bayram_gun": n,
+                      "bayram_baslangic": b0.isoformat(), "bayram_onceki_baslangic": a0.isoformat()})
+    return pd.DataFrame(satir, columns=BAYRAM_SUTUNLAR)
+
+
+def bayram_ekle(h: pd.DataFrame, p: pd.DataFrame, takvim: Takvim, pencere: str) -> pd.DataFrame:
+    """Haftalık özete bayram karşılaştırmasını ekler; bayram haftası özette yoksa (temiz günü
+    olmadığı için) temiz_gun = 0 olan yeni bir satır açılır."""
+    b = bayram_karsilastirmasi(p, takvim, pencere)
+    if b.empty:
+        return h.assign(**{c: None for c in BAYRAM_SUTUNLAR[2:]}) if not h.empty else h
+    o = b if h.empty else h.merge(b, on=["hafta", "hafta_basi"], how="outer")
+    o["temiz_gun"] = o["temiz_gun"].fillna(0).astype(int) if "temiz_gun" in o else 0
+    return o.sort_values("hafta_basi").reset_index(drop=True)
+
+
 def hesapla(saatlik_yol: Path | None = None, cikis: Path | None = None, takvim: Takvim | None = None) -> dict:
     saatlik = pd.read_csv(saatlik_yol or SAATLIK, dtype={"zaman": str})
     takvim = takvim or takvim_yukle()
     gunler_list = sorted(pd.to_datetime(saatlik["zaman"]).dt.date.unique())
     gunler = gun_bilgisi(gunler_list, takvim)
     p = bazlari_ekle(pencere_degerleri(saatlik, gunler), gunler)
-    h = haftalik_ozet(p, gunler)
+    h = bayram_ekle(haftalik_ozet(p, gunler), p, takvim, "tatil_gunduz")      # bayram günleri 11-19
     p = p.merge(gunler.drop(columns=["haftanin_gunu"]), left_on="tarih", right_index=True).sort_values(["tarih", "pencere"])
     cikis = cikis or CIKIS
     cikis.mkdir(parents=True, exist_ok=True)

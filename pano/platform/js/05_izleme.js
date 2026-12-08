@@ -96,6 +96,13 @@
     const sinir = sonGun || bugunTR();
     return (rows || []).filter((x) => x.hafta_basi && x.temiz_gun >= MOB_ASGARI_TEMIZ && gunEkle(x.hafta_basi, 6) < sinir).sort((a, b) => (a.hafta_basi < b.hafta_basi ? -1 : 1));
   }
+  // Bayram karşılaştırması: bayram, geçen yılın aynı bayramıyla kıyaslanır (haftalık özette ayrı sütun);
+  // grafikte, gösterilen dönemin içindeki ve bitmiş bayramlar halka olarak çizilir.
+  function bayramNoktalari(haftalik, ilkHafta, sonGun) {
+    return (haftalik || []).filter((x) => !yok(x.bayram_yillik_degisim) && x.hafta_basi >= ilkHafta && gunEkle(x.hafta_basi, 6) < sonGun)
+      .map((x) => ({ x: tarih(x.hafta_basi), y: x.bayram_yillik_degisim }));
+  }
+
   const MOB_PENCERELER = [
     ['hafta_sonu_gunduz', 'Hafta sonu 11–19'], ['hafta_sonu_gece', 'Hafta sonu 20–23'], ['is_gunu_gece', 'İş günü 20–23'],
     ['is_gunu_ogle', 'İş günü 10–15'], ['karma_aksam', 'İş günü 16–19 (karma)'], ['zorunlu_sabah', 'İş günü 06–09 (zorunlu)'],
@@ -133,10 +140,11 @@
     if (!tamlar.length) bosYaz(hg, haftalik ? 'Yıllık karşılaştırma için en az bir yıllık veri gerekiyor.' : izlemeBekliyor('mobilite_haftalik', 'Trafik'));
     else {
       const n = (alan) => tamlar.map((x) => ({ x: tarih(x.hafta_basi), y: x[alan] }));
-      cizgiGrafik(hg, { yuzde: true, etiket: 'Haftalık hareketliliğin yıllık değişimi', ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }],
+      cizgiGrafik(hg, { yuzde: true, etiket: 'Haftalık hareketliliğin yıllık değişimi', ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }], bosluk: 8 * 864e5,
         seriler: [{ ad: 'Zorunlu (iş günü 06–09)', renk: 'var(--faint)', kalin: 1.3, noktalar: n('zorunlu_yillik_degisim') },
           { ad: 'Hafta sonu gündüz', renk: 'var(--s1)', kalin: 1.5, noktalar: n('hafta_sonu_gunduz_yillik_degisim') },
-          { ad: 'İsteğe bağlı (bileşik)', renk: 'var(--trafik)', kalin: 2.4, noktalar: n('istege_bagli_yillik_degisim') }] });
+          { ad: 'İsteğe bağlı (bileşik)', renk: 'var(--trafik)', kalin: 2.4, noktalar: n('istege_bagli_yillik_degisim') },
+          { ad: 'Bayram günleri 11–19, geçen yılın bayramına göre', renk: 'var(--trafik)', sadeceNokta: true, noktalar: bayramNoktalari(haftalik, tamlar[0].hafta_basi, son.tarih) }] });
     }
     const ik = $('#mobilite-isi');
     const hs = haftalik && son ? tamHaftalar(haftalik, son.tarih).filter((x) => MOB_PENCERELER.some(([p]) => !yok(x[p + '_yillik_degisim']))).slice(-10) : [];
@@ -188,10 +196,11 @@
     if (!yillik.length) bosYaz(hg, haftalik ? 'Yıllık karşılaştırma için en az bir yıllık veri gerekiyor.' : izlemeBekliyor('elektrik_haftalik', 'Elektrik'));
     else {
       const n = (alan) => yillik.map((x) => ({ x: tarih(x.hafta_basi), y: x[alan] }));
-      cizgiGrafik(hg, { yuzde: true, etiket: 'Haftalık elektrik tüketiminin yıllık değişimi', ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }],
+      cizgiGrafik(hg, { yuzde: true, etiket: 'Haftalık elektrik tüketiminin yıllık değişimi', ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }], bosluk: 8 * 864e5,
         seriler: [{ ad: 'İş günü 06–09', renk: 'var(--s1)', kalin: 1.3, noktalar: n('zorunlu_sabah_yillik_degisim') },
           { ad: 'Hafta sonu 11–19', renk: 'var(--s3)', kalin: 1.3, noktalar: n('hafta_sonu_gunduz_yillik_degisim') },
-          { ad: 'Günlük toplam', renk: 'var(--elektrik)', kalin: 2.4, noktalar: n('gun_toplam_yillik_degisim') }] });
+          { ad: 'Günlük toplam', renk: 'var(--elektrik)', kalin: 2.4, noktalar: n('gun_toplam_yillik_degisim') },
+          { ad: 'Bayram günleri, geçen yılın bayramına göre', renk: 'var(--elektrik)', sadeceNokta: true, noktalar: bayramNoktalari(haftalik, yillik[0].hafta_basi, son.tarih) }] });
     }
     karsilastirmaCiz(tamlar);
   }
@@ -213,11 +222,15 @@
     kap.replaceChildren(el('span', { class: 'panel-etiket trafik', text: 'İstanbul isteğe bağlı hareketlilik · İBB' }), ust,
       el('span', { class: 'panel-etiket elektrik', text: 'Elektrik tüketimi, günlük toplam · EPİAŞ (Türkiye)' }), alt,
       el('p', { class: 'kart-ayak', text: ortak + ' ortak hafta. Birlikte hareket nedensellik göstermez: hava, bayramlar, okul takvimi ve sanayi üretimi ikisini birden etkileyebilir.' }));
-    const ortakSecenek = { yukseklik: 170, yuzde: true, xAralik: aralik, ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }] };
+    const ortakSecenek = { yukseklik: 170, yuzde: true, xAralik: aralik, ipBicim: (v) => B.isaretli(v, 1), ipBaslik: (d) => gunMetin(d) + ' haftası', ipTolerans: 10, referanslar: [{ y: 0 }], bosluk: 8 * 864e5 };
+    const ilkHafta = new Date(ilk).toISOString().slice(0, 10);
     cizgiGrafik(ust, { ...ortakSecenek, etiket: 'İstanbul isteğe bağlı hareketliliğin yıllık değişimi',
-      seriler: [{ ad: 'İsteğe bağlı hareketlilik', renk: 'var(--trafik)', kalin: 2, noktalar: icinde(trafik).map((x) => ({ x: tarih(x.hafta_basi), y: x.istege_bagli_yillik_degisim })) }] });
+      seriler: [{ ad: 'İsteğe bağlı hareketlilik', renk: 'var(--trafik)', kalin: 2, noktalar: icinde(trafik).map((x) => ({ x: tarih(x.hafta_basi), y: x.istege_bagli_yillik_degisim })) },
+        { ad: 'Bayram, geçen yılın bayramına göre', renk: 'var(--trafik)', sadeceNokta: true, noktalar: bayramNoktalari(mh, ilkHafta, msSon) }] });
+    const esSon = sonEleman((dosya('elektrik_saatlik') || []).map((r) => r.tarih).filter(Boolean).sort()) || msSon;
     cizgiGrafik(alt, { ...ortakSecenek, etiket: 'Türkiye elektrik tüketiminin yıllık değişimi',
-      seriler: [{ ad: 'Elektrik tüketimi', renk: 'var(--elektrik)', kalin: 2, noktalar: icinde(elektrik).map((x) => ({ x: tarih(x.hafta_basi), y: x.gun_toplam_yillik_degisim })) }] });
+      seriler: [{ ad: 'Elektrik tüketimi', renk: 'var(--elektrik)', kalin: 2, noktalar: icinde(elektrik).map((x) => ({ x: tarih(x.hafta_basi), y: x.gun_toplam_yillik_degisim })) },
+        { ad: 'Bayram, geçen yılın bayramına göre', renk: 'var(--elektrik)', sadeceNokta: true, noktalar: bayramNoktalari(dosya('elektrik_haftalik'), ilkHafta, esSon) }] });
   }
 
   cizimler['akaryakit-mobilite'] = () => { yakitCiz(); mobiliteCiz(); elektrikCiz(); };

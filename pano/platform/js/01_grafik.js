@@ -22,6 +22,7 @@
       const i = el('i', { class: s.kesik ? 'kesik' : null });
       i.style.background = s.renk;
       if (s.kesik) i.style.color = s.renk;
+      if (s.sadeceNokta) Object.assign(i.style, { background: 'transparent', width: '9px', height: '9px', borderRadius: '50%', border: '2px solid ' + s.renk });
       return el('span', {}, i, s.ad);
     }));
   }
@@ -63,7 +64,7 @@
     const ond = adim >= 1 ? 0 : adim >= 0.1 ? 1 : 2;
     const yEt = s.yBicim || ((v) => (s.yuzde ? B.yuzde(v, ond) : B.sayi(v, ond)));
     const ipB = s.ipBicim || ((v) => (s.yuzde ? B.yuzde(v) : B.sayi(v)));
-    const sonlar = s.sonEtiket === false ? [] : seriler.filter((x) => !x.etiketsiz).map((x) => ({ x, p: x.noktalar[x.noktalar.length - 1] }));
+    const sonlar = s.sonEtiket === false ? [] : seriler.filter((x) => !x.etiketsiz && !x.sadeceNokta).map((x) => ({ x, p: x.noktalar[x.noktalar.length - 1] }));
     sonlar.forEach((o) => { o.metin = ipB(o.p.y); });
     const m = { u: 12, s: Math.max(...yt.map((t) => olc(yEt(t)))) + 12, r: sonlar.length ? Math.max(...sonlar.map((o) => olc(o.metin, 11.5, true))) + 14 : 14, a: 24 };
     y.range([H - m.a, m.u]);
@@ -113,13 +114,27 @@
       if (r.ad) svg.append('text').attr('class', 'referans-yazi').attr('x', r.sag ? W - m.r - 4 : m.s + 4).attr('y', y(r.y) - 5).attr('text-anchor', r.sag ? 'end' : 'start').text(r.ad);
     });
     // seriler
+    // s.bosluk (ms): iki nokta arası bundan uzunsa çizgi kesilir (ör. haftalık seride eksik hafta)
+    const kirik = (l) => {
+      if (!s.bosluk || !tarihMi) return l;
+      const o = [];
+      l.forEach((p, i) => { if (i && +p.x - +l[i - 1].x > s.bosluk) o.push({ x: null, y: null }); o.push(p); });
+      return o;
+    };
+    const tanimli = (p) => p.x != null;
     seriler.forEach((sr) => {
+      if (sr.sadeceNokta) {   // ayrı ölçülen noktalar (ör. bayramın geçen yılın bayramıyla kıyası): çizgisiz halka
+        sr.noktalar.forEach((p) => svg.append('circle').attr('cx', X(p)).attr('cy', y(p.y)).attr('r', 5)
+          .style('fill', 'var(--panel)').style('stroke', sr.renk).style('stroke-width', 2.2));
+        return;
+      }
       const egri = sr.adim ? d3.curveStepAfter : d3.curveLinear;
+      const nk = kirik(sr.noktalar);
       if (sr.alan) {
-        svg.append('path').attr('d', d3.area().x(X).y0(y(Math.max(y.domain()[0], Math.min(0, y.domain()[1])))).y1((p) => y(p.y)).curve(egri)(sr.noktalar))
+        svg.append('path').attr('d', d3.area().defined(tanimli).x(X).y0(y(Math.max(y.domain()[0], Math.min(0, y.domain()[1])))).y1((p) => y(p.y)).curve(egri)(nk))
           .style('fill', sr.renk).style('fill-opacity', 0.08).style('stroke', 'none');
       }
-      svg.append('path').attr('d', d3.line().x(X).y((p) => y(p.y)).curve(egri)(sr.noktalar))
+      svg.append('path').attr('d', d3.line().defined(tanimli).x(X).y((p) => y(p.y)).curve(egri)(nk))
         .style('fill', 'none').style('stroke', sr.renk).style('stroke-width', sr.kalin || 2).style('stroke-linejoin', 'round').style('stroke-linecap', 'round')
         .attr('stroke-dasharray', sr.kesik ? '5 4' : null);
       const p = sr.noktalar[sr.noktalar.length - 1];

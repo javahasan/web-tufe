@@ -9,6 +9,8 @@ arife, bayram çevresi değil; okul durumu biliniyor) ve pencereler (iş günü 
 Karşılaştırmalar trafikteki gibidir:
   yillik_degisim  52 hafta önceki aynı haftanın günü ve ±1 haftasının (temiz, aynı okul durumu) ortancasına göre %
   kisa_sapma      son 8 haftadaki aynı haftanın günlerinin ortancasına göre %
+  bayram_yillik_degisim  bayram günlerinin toplam tüketimi, geçen yılın aynı bayramının günlerine göre %
+                         (bayram haftaları temiz günü olmadığı için ilk iki karşılaştırmadan düşer)
 
 Sınırlar: tüketim Türkiye genelidir (trafik yalnızca İstanbul). Sıcaklık (ısıtma, soğutma) ve
 sanayi üretimi tüketimi güçlü biçimde etkiler; hava düzeltmesi yoktur. Gerçek zamanlı tüketim
@@ -70,7 +72,7 @@ def hesapla(saatlik_yol: Path | None = None, cikis: Path | None = None, takvim: 
     gunler = m.gun_bilgisi(sorted(pd.to_datetime(saatlik["zaman"]).dt.date.unique()), takvim)
     p = pd.concat([m.pencere_degerleri(saatlik, gunler), gun_toplamlari(saatlik, gunler)], ignore_index=True)
     p = m.bazlari_ekle(p, gunler)
-    h = haftalik_ozet(p, gunler)
+    h = m.bayram_ekle(haftalik_ozet(p, gunler), p, takvim, TOPLAM)            # bayram günlerinin toplam tüketimi
     p = p.merge(gunler.drop(columns=["haftanin_gunu"]), left_on="tarih", right_index=True).sort_values(["tarih", "pencere"])
     cikis = cikis or CIKIS
     cikis.mkdir(parents=True, exist_ok=True)
