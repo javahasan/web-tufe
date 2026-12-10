@@ -41,7 +41,9 @@ PANO_DIZIN = CIKTI / "pano"
 DURUM = CIKTI / "pano_durum.json"
 HAM = KOK / "data" / "ham" / "marketfiyati"
 PANO = "https://claude.ai/artifact/EBnsgW9YWx84vQTiunF39Z"
-ANALIZ = "https://claude.ai/artifact/M8R7pxhtN7ZyJqceRbzt8X"
+# 10.12.2026: platform yeni claude.ai hesabında yeniden yayımlandı (eski adres M8R7pxhtN7ZyJqceRbzt8X
+# eski hesapta kaldı). Yükleme kayıtları (pano_durum.json) o gün sıfırlandı.
+ANALIZ = "https://claude.ai/artifact/3nZvE45PD4xhdVcAg51PgU"
 
 # hedef -> (artifact, dosya)
 # 25.11.2026'dan beri tüm sekmeler (enflasyon, kişisel enflasyon, makro, akaryakıt ve mobilite,

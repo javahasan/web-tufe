@@ -90,6 +90,9 @@ window.claude = (() => {
 html = (KOK / "pano" / "platform" / "index.html").read_text(encoding="utf-8")
 d3 = '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>\n'
 assert html.count(d3) == 1
-html = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0;font:14px system-ui}</style></head><body>\n' + html.replace(d3, d3 + TAKLIT) + '</body></html>\n'
+if html.lstrip().lower().startswith("<!doctype"):   # birlestir.py artık tam belge üretiyor
+    html = html.replace(d3, d3 + TAKLIT)
+else:
+    html = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0;font:14px system-ui}</style></head><body>\n' + html.replace(d3, d3 + TAKLIT) + '</body></html>\n'
 (TEST / "platform_test.html").write_text(html, encoding="utf-8")
 print("yazıldı:", TEST / "platform_test.html", "·", len(dosyalar), "dosya,", len(haftalar), "hafta")
