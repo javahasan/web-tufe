@@ -2,9 +2,12 @@ name: Günlük fiyat toplama
 
 on:
   schedule:
-    # Her gün 09:17 İstanbul (06:17 UTC). GitHub zamanlanmış işleri yoğun saatlerde
-    # birkaç dakikadan bir saate kadar geciktirebilir.
-    - cron: "17 6 * * *"
+    # Her saat tetiklenir; asıl karar "karar" işinde (scripts/gunluk_karar.py): İstanbul saatiyle
+    # 09:00'dan sonra gelen tetikleyici, bugünün market şehirlerinde ya da EPDK il verisinde eksik varsa
+    # toplar (deneme sınırlarıyla); yoksa hemen biter.
+    # Neden: GitHub zamanlanmış işleri saatlerce geciktiriyor; Kasım-Aralık 2026'da 09:17 için kurulan
+    # tek tetikleyici 1,5-20 saat geç başladı ve 01.12 ile 09.12 hiç toplanamadı.
+    - cron: "41 * * * *"
   workflow_dispatch:
     inputs:
       mod:
@@ -12,24 +15,71 @@ on:
         type: choice
         options: [tam, erisim_testi]
         default: tam
+      zorla:
+        description: "Bugün toplanmış, deneme hakkı bitmiş ya da son denemeden 2 saat geçmemiş olsa da çalıştır (toplanmış şehirler yine atlanır)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
-
-concurrency:
-  group: gunluk
-  cancel-in-progress: false
+  actions: read
 
 env:
   TZ: Europe/Istanbul
   PYTHONUNBUFFERED: "1"
 
 jobs:
-  gunluk:
+  karar:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 5
+    outputs:
+      calis: ${{ steps.karar.outputs.calis }}
+      pazar: ${{ steps.karar.outputs.pazar }}
+      tarih: ${{ steps.karar.outputs.tarih }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            config
+            scripts
+      - name: Bugün toplama yapılsın mı?
+        id: karar
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MOD: ${{ inputs.mod }}
+          ZORLA: ${{ inputs.zorla }}
+        run: python3 scripts/gunluk_karar.py
+
+  gunluk:
+    needs: karar
+    if: needs.karar.outputs.calis == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    concurrency:
+      group: gunluk
+      cancel-in-progress: false
+    steps:
+      # Tetikleyicinin commit'i değil, main'in şu anki hali (gecikmeli tetikleyicide arada başka
+      # kayıtlar olabilir; bugün toplanmış şehirler atlansın)
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+
+      # Başarısız bir çalışma ertesi gün "Re-run failed jobs" ile yeniden başlatılırsa GitHub karar işinin
+      # eski çıktısını (dünkü tarih) kullanır; bugünün fiyatları geçmiş güne yazılmasın diye durdurulur.
+      # Gece yarısını geçen gecikmeli ilk deneme (karar dün 23:xx) 06:00'ya kadar kabul edilir; yeniden
+      # başlatma (GITHUB_RUN_ATTEMPT > 1) dünün kararıyla hiç çalışmaz.
+      - name: Karar gününü denetle
+        if: inputs.mod != 'erisim_testi'
+        env:
+          KARAR_TARIH: ${{ needs.karar.outputs.tarih }}
+        run: |
+          BUGUN=$(date +%F); DUN=$(date -d yesterday +%F); SAAT=$(date +%-H)
+          if [ "$KARAR_TARIH" = "$BUGUN" ] || { [ "$KARAR_TARIH" = "$DUN" ] && [ "$SAAT" -lt 6 ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; }; then
+            echo "Karar günü: $KARAR_TARIH"; exit 0
+          fi
+          echo "::error::Karar günü $KARAR_TARIH, bugün $BUGUN. Eski bir çalışma yeniden başlatılmış; 'Re-run all jobs' ya da 'Run workflow' kullanın."
+          exit 1
 
       - uses: actions/setup-python@v6
         with:
@@ -53,7 +103,8 @@ jobs:
           print(f"{len(d)} satır, {d['zincir'].nunique()} zincir: {sorted(d['zincir'].unique())}")
           EOF
           rm -rf data/ham/marketfiyati/tarih=1900-01-01
-          webtufe akaryakit --il 6 341 --sekiz-firma-azami-gun 2
+          rm -rf data/ham/epdk   # depodaki bugünün dosyaları istek atılmasını engellemesin (kaydedilmez)
+          webtufe akaryakit --il 6 341 --sekiz-firma-azami-gun 2 --lpg-geri-yok --bekleme-yok
           python - <<'EOF'
           import glob
           import pandas as pd
@@ -71,20 +122,29 @@ jobs:
           YIL=$(date +%Y)
           [ -f "data/referans/sepet_$YIL.csv" ] || webtufe sepet --yil "$YIL" || echo "$YIL sepeti henüz yayımlanmamış; önceki yılınki kullanılacak."
 
+      # Yalnızca EPDK eksikleri için başlayan çalışmada (market şehirleri tamam ya da deneme hakkı
+      # bitti / son denemeden bu yana 2 saat geçmedi) market adımı atlanır
       - name: Fiyatları topla
         id: topla
-        if: inputs.mod != 'erisim_testi'
+        if: inputs.mod != 'erisim_testi' && needs.karar.outputs.pazar == 'true'
         continue-on-error: true
-        run: webtufe topla
+        # Karar adımının günü: gece yarısını geçen çalışma veriyi ertesi güne yazmasın
+        run: webtufe topla --tarih "${{ needs.karar.outputs.tarih }}"
 
       # EPDK akaryakıt ve LPG fiyatları: 81 il (~15 dk); 8 firma ülke ortalamasının eksik günleri
       # 2023 başından doldurulur (ilk çalışmada ~40 dk). Endekse girmez, yalnızca kaydedilir.
+      # Alınamayan iller 2, 5 ve 10 dk sonra yeniden denenir; yine eksik kalırsa karar adımı aynı gün
+      # sonraki tetikleyicide yalnızca eksik illeri toplatır (en çok 4 çalışma). LPG'nin son 30 gündeki
+      # eksikleri kaynaktan geri doldurulur; akaryakıt il verisinin eksik günleri için kesin çıkarım
+      # data/cikti/akaryakit/'e yazılır. 75 dk dolunca (config: epdk.azami_sure_dk) yeni il sorgusu
+      # başlamaz; sürmekte olan sorgu birkaç dakika daha sürebilir, adımın sınırı 100 dk.
       - name: Akaryakıt fiyatları (EPDK)
         id: akaryakit
         if: inputs.mod != 'erisim_testi'
         continue-on-error: true
         timeout-minutes: 100
-        run: webtufe akaryakit
+        # Gün değiştiyse (gece yarısı) akaryakıt il anlık görüntüsü alınmaz; LPG karar gününün tarihiyle sorulur
+        run: webtufe akaryakit --tarih "${{ needs.karar.outputs.tarih }}"
 
       # İstanbul trafik indeksi (webtufe mobilite) burada toplanmaz: api.ibb.gov.tr GitHub
       # sunucularından erişilemiyor (24.11.2026 erişim testinde bağlantı zaman aşımı). Mac'teki
@@ -109,8 +169,16 @@ jobs:
           git add data/ham data/cikti data/referans
           if git diff --cached --quiet; then echo "Kaydedilecek değişiklik yok."; exit 0; fi
           git commit -m "Veri: $(date +%F)"
-          git pull --rebase
-          git push
+          # Mac de aynı dala trafik/elektrik verisi gönderiyor: itme reddedilirse çekip yeniden dene
+          for i in 1 2 3 4; do
+            git pull --rebase && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            [ "$i" -lt 4 ] || break
+            echo "Gönderilemedi ($i. deneme); $((i * 15)) sn sonra yeniden denenecek."
+            sleep $((i * 15))
+          done
+          echo "::error::Veri 4 denemede gönderilemedi."
+          exit 1
 
       - name: Toplama hatasını bildir
         if: steps.topla.outcome == 'failure' || steps.akaryakit.outcome == 'failure'

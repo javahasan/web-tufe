@@ -25,15 +25,28 @@ beyanlarıdır; istasyondaki pompa fiyatına çok yakındır ama birebir aynı o
 Çıktı (data/ham/epdk/):
   akaryakit_il/tarih=YYYY-AA-GG/iller.parquet   il x firma x yakıt, geçerlilik tarihiyle
   lpg_il/tarih=YYYY-AA-GG/iller.parquet         il x firma x LPG ürünü
+  <tur>_il/tarih=YYYY-AA-GG/durum.json           o gün hangi illerin boş döndüğü, hangilerinin
+                                                 alınamadığı ve günün kaç çalışmada denendiği
   sekiz_firma.csv                                tarih x yakıt (ülke ortalaması), eksik günler doldurulur
+
+Eksik iller (Aralık 2026 düzeltmesi). EPDK zaman zaman dakikalarca HTTP 503 veriyor. Toplayıcı:
+  - alınamayan illeri aynı çalışmada birkaç dakika arayla yeniden dener (yeniden_bekleme_dk); yeni il
+    sorgusu azami_sure_dk dolunca başlamaz (sürmekte olan bir sorgu en çok ~5 dk daha sürebilir);
+  - günün dosyasını ancak bütün iller alındıysa ya da boş döndüyse "tamam" sayar; eksik kalan illeri
+    aynı gün sonraki çalışmada yalnızca onları sorgulayıp dosyaya ekler (durum.json);
+  - LPG servisi tarihle sorgulandığı için son lpg_geri_gun gündeki eksik gün ve illeri sonradan
+    kaynaktan birebir doldurur (toplama_zamani sütunu sorgunun yapıldığı anı gösterir).
+Akaryakıt il servisi yalnızca o anki fiyatları verdiğinden geçmiş bir gün sonradan sorgulanamaz; o
+günler için kesin çıkarım webtufe/akaryakit.py'de yapılır ve ham veriye değil data/cikti'ye yazılır.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -81,6 +94,15 @@ class EpdkAyarlari:
     sekiz_firma_baslangic: str = "2023-01-01"
     sekiz_firma_azami_gun: int = 1500
     iller: str | list = "hepsi"
+    # Alınamayan iller bu kadar dakika arayla yeniden denenir (her bekleme bir tur daha)
+    yeniden_bekleme_dk: list = field(default_factory=lambda: [2, 5, 10])
+    # Bu kadar dakika dolunca yeni il sorgusu başlamaz, beklenmez (GitHub adımının zaman sınırı 100 dk;
+    # sürmekte olan sorgu birkaç dakika daha sürebilir)
+    azami_sure_dk: float = 75
+    # LPG: son kaç gündeki eksik gün/iller kaynaktan geri doldurulur; bu kadar HTTP isteğinden sonra
+    # yeni il sorulmaz
+    lpg_geri_gun: int = 30
+    lpg_geri_azami_istek: int = 250
 
     def il_kodlari(self) -> list[int]:
         if self.iller in (None, "hepsi"):
@@ -179,6 +201,12 @@ class EpdkIstemci:
                                     "User-Agent": ISTEMCI})
         self._son = 0.0
         self.ardisik_hata = 0
+        self.istek_sayisi = 0
+
+    def sifirla(self) -> None:
+        """Art arda hata sayacını sıfırlar: her ürün ve her yeniden deneme turu temiz başlar
+        (önceden akaryakıtta dolan sayaç LPG'yi ve 8 firma bültenini ilk ilde durduruyordu)."""
+        self.ardisik_hata = 0
 
     def sorgu(self, servis: str, sorgu_no: int, parametreler: list[str]) -> str:
         for deneme in range(1, self.ayar.yeniden_deneme + 1):
@@ -186,6 +214,7 @@ class EpdkIstemci:
             if bekle > 0:
                 time.sleep(bekle)
             self._son = time.monotonic()
+            self.istek_sayisi += 1
             try:
                 r = self.oturum.post(ADRES + servis, data=_zarf(sorgu_no, parametreler),
                                      timeout=self.ayar.zaman_asimi_saniye)
@@ -228,48 +257,185 @@ def _yaz_parquet(df: pd.DataFrame, yol: Path) -> None:
     gecici.replace(yol)
 
 
-def il_topla(istemci: EpdkIstemci, gun: date, iller: list[int], tur: str, yeniden: bool = False) -> tuple[Path | None, list[int]]:
-    """tur: "akaryakit" ya da "lpg". Bütün illeri tek dosyaya yazar; başarısız illeri döndürür."""
-    yol = DIZIN / f"{tur}_il" / f"tarih={gun.isoformat()}" / "iller.parquet"
-    if yol.exists() and not yeniden:
-        log.info("%s %s zaten toplanmış, atlanıyor", tur, gun)
-        return None, []
-    parcalar, basarisiz = [], []
-    for il in iller:
-        try:
-            satirlar = istemci.il_akaryakit(il) if tur == "akaryakit" else istemci.il_lpg(gun, il)
-        except ToplamaDurduruldu:
-            basarisiz.extend(iller[iller.index(il):])
-            log.error("%s: servis yanıt vermiyor, kalan %d il atlandı", tur, len(basarisiz))
+def gun_dosyasi(tur: str, gun: date, dizin: Path | None = None) -> Path:
+    return (dizin or DIZIN) / f"{tur}_il" / f"tarih={gun.isoformat()}" / "iller.parquet"
+
+
+def durum_oku(yol: Path) -> dict | None:
+    """Gün dosyasının yanındaki durum.json (yoksa None)."""
+    d = yol.parent / "durum.json"
+    return json.loads(d.read_text(encoding="utf-8")) if d.exists() else None
+
+
+def _yaz_json(veri: dict, yol: Path) -> None:
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    gecici = yol.with_suffix(".tmp")
+    gecici.write_text(json.dumps(veri, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    gecici.replace(yol)
+
+
+def eksik_iller(yol: Path, iller: list[int]) -> list[int]:
+    """Gün dosyasında olmayan ve durum.json'a göre boş dönmemiş iller (sıra korunur). durum.json
+    olmayan eski günlerde dosyada olmayan her il eksik sayılır."""
+    mevcut = set(pd.read_parquet(yol, columns=["il_kodu"])["il_kodu"].astype(int)) if yol.exists() else set()
+    bos = set((durum_oku(yol) or {}).get("bos", []))
+    return [il for il in iller if il not in mevcut and il not in bos]
+
+
+def _durum_yaz(yol: Path, gun: date, beklenen: int, bos, basarisiz: list[int], deneme: int) -> None:
+    _yaz_json({"tarih": gun.isoformat(), "beklenen": beklenen, "bos": sorted(bos), "basarisiz": list(basarisiz),
+               "deneme": deneme, "guncelleme": datetime.now(TR).isoformat(timespec="seconds")},
+              yol.parent / "durum.json")
+
+
+def il_topla(istemci: EpdkIstemci, gun: date, iller: list[int], tur: str, yeniden: bool = False,
+             bekleme_dk: list[float] | tuple = (), son_an: float | None = None,
+             azami_istek: int | None = None) -> tuple[Path | None, list[int]]:
+    """tur: "akaryakit" ya da "lpg". Günün dosyasında eksik olan illeri sorgular, var olan satırlarla
+    birleştirip tek dosyaya yazar; yine alınamayan illeri döndürür.
+
+    - Alınamayan iller bekleme_dk'daki her bekleme sonrası bir tur daha denenir.
+    - son_an (time.monotonic() cinsinden) geçince yeni il sorulmaz, beklenmez; kalanlar eksik döner.
+    - azami_istek: bu çağrıda bu kadar HTTP isteği (yeniden denemeler dahil) yapıldıktan sonra yeni il
+      sorulmaz (son ilin yeniden denemeleri sınırı birkaç istek aşabilir).
+    - Akaryakıt il servisi o anki fiyatı verdiği için gün değişirse (gece yarısı) sorgu bırakılır.
+    - durum.json denemenin başında (deneme + 1, bekleyen iller "basarisiz") ve her turdan sonra yazılır;
+      alınan iller de her turdan sonra dosyaya eklenir. Çalışma yarıda kesilse de deneme sayılır; yalnızca
+      kesilen turda alınmış iller kaybolur.
+    - iller tüm illerin bir kısmıysa (ör. --il) durum.json'daki diğer illerin "alınamadı" kaydı korunur."""
+    yol = gun_dosyasi(tur, gun)
+    onceki = (durum_oku(yol) or {}) if yol.exists() or (yol.parent / "durum.json").exists() else {}
+    # Bu çağrının sormadığı illerin "alınamadı" kaydı (ör. --il ile birkaç il) ve beklenen il sayısı korunur
+    disari = [i for i in onceki.get("basarisiz", []) if i not in iller]
+    beklenen = max(int(onceki.get("beklenen", 0)), len(iller))
+    if yeniden:
+        # Yalnızca istenen iller yeniden sorulur; diğer illerin satırları ve "boş" kaydı korunur
+        eksik, mevcut, bos = list(iller), None, set(onceki.get("bos", [])) - set(iller)
+        if yol.exists():
+            eski = pd.read_parquet(yol)
+            eski = eski[~eski["il_kodu"].astype(int).isin(iller)]
+            mevcut = eski if not eski.empty else None
+    else:
+        eksik = eksik_iller(yol, iller)
+        if not eksik:
+            log.info("%s %s zaten toplanmış (%d il), atlanıyor", tur, gun, len(iller))
+            if yol.exists() and (not onceki or sorted(onceki.get("basarisiz", [])) != sorted(disari)):
+                # Bu düzeltmeden önce toplanmış ya da durum.json'u eskimiş gün: karar adımı tamam
+                # olduğunu durum.json'dan okur
+                _durum_yaz(yol, gun, beklenen, onceki.get("bos", []), disari, max(1, int(onceki.get("deneme", 0))))
+            return None, []
+        mevcut = pd.read_parquet(yol) if yol.exists() else None
+        bos = set(onceki.get("bos", []))
+    deneme = int(onceki.get("deneme", 0)) + 1
+    _durum_yaz(yol, gun, beklenen, bos, disari + eksik, deneme)
+    ilk_istek = istemci.istek_sayisi
+    beklemeler = list(bekleme_dk)
+    yazildi, tur_no = None, 0
+
+    def dur_nedeni() -> str | None:
+        if son_an is not None and time.monotonic() > son_an:
+            return "süre sınırı"
+        if azami_istek is not None and istemci.istek_sayisi - ilk_istek >= azami_istek:
+            return "istek sınırı"
+        if tur == "akaryakit" and bugun() != gun:
+            return "gün değişti (akaryakıt il servisi yalnızca o anki fiyatı verir)"
+        return None
+
+    while True:
+        tur_no += 1
+        istemci.sifirla()
+        basarisiz, parcalar, neden = [], [], None
+        for sira, il in enumerate(eksik):
+            if neden := dur_nedeni():
+                basarisiz.extend(eksik[sira:])
+                log.warning("%s: %s; %d il sorulmadı", tur, neden, len(eksik) - sira)
+                break
+            try:
+                satirlar = istemci.il_akaryakit(il) if tur == "akaryakit" else istemci.il_lpg(gun, il)
+            except ToplamaDurduruldu:
+                basarisiz.extend(eksik[sira:])
+                log.error("%s: servis yanıt vermiyor, kalan %d il bu tur atlandı", tur, len(eksik) - sira)
+                break
+            except Exception as e:
+                log.error("%s il %s toplanamadı: %s", tur, il, e)
+                basarisiz.append(il)
+                continue
+            if not satirlar:
+                log.warning("%s il %s (%s): boş yanıt", tur, il, IL_ADLARI.get(il))
+                bos.add(il)
+                continue
+            df = pd.DataFrame(satirlar)
+            if tur == "akaryakit":
+                sinir = (gun - timedelta(days=ESKI_FIYAT_GUN)).isoformat()
+                df = df[df["gecerlilik_tarihi"].isna() | (df["gecerlilik_tarihi"] >= sinir)]
+            df.insert(0, "il_adi", IL_ADLARI.get(il))
+            df.insert(0, "il_kodu", il)
+            df.insert(0, "tarih", gun.isoformat())
+            df["toplama_zamani"] = datetime.now(TR).isoformat(timespec="seconds")
+            parcalar.append(df)
+        if parcalar:
+            yeni = pd.concat(parcalar, ignore_index=True)
+            mevcut = pd.concat([mevcut, yeni], ignore_index=True) if mevcut is not None else yeni
+            _yaz_parquet(mevcut, yol)
+            yazildi = yol
+            log.info("%s %s: %d il eklendi, dosyada %d il, %d satır -> %s", tur, gun, yeni["il_kodu"].nunique(),
+                     mevcut["il_kodu"].nunique(), len(mevcut), yol.relative_to(HAM))
+        _durum_yaz(yol, gun, beklenen, bos, disari + basarisiz, deneme)
+        eksik = basarisiz
+        if not eksik or not beklemeler or neden:
             break
-        except Exception as e:
-            log.error("%s il %s toplanamadı: %s", tur, il, e)
-            basarisiz.append(il)
+        bekle = beklemeler.pop(0) * 60
+        if son_an is not None and time.monotonic() + bekle > son_an:
+            log.warning("%s: %d il eksik; süre sınırı yüzünden yeniden denenmeyecek", tur, len(eksik))
+            break
+        simdi = datetime.now(TR)
+        if tur == "akaryakit" and (simdi + timedelta(seconds=bekle)).date() != simdi.date():
+            log.warning("akaryakit: %d il eksik; bekleme gece yarısını geçeceği için yeniden denenmeyecek", len(eksik))
+            break
+        log.warning("%s: %d il alınamadı; %.0f dk sonra %d. tur", tur, len(eksik), bekle / 60, tur_no + 1)
+        time.sleep(bekle)
+    return yazildi, eksik
+
+
+def lpg_geri_doldur(istemci: EpdkIstemci, ayar: EpdkAyarlari, bugun_: date, iller: list[int],
+                    son_an: float | None = None) -> dict:
+    """LPG il dosyalarındaki eksik gün ve illeri kaynaktan doldurur (servis tarihle sorgulanır).
+    Bakılan günler: ilk LPG gününden (ya da bugünden lpg_geri_gun önce) düne kadar; en yeni günden
+    başlar. lpg_geri_azami_istek HTTP isteğinden ve son_an'dan sonra yeni il sormaz. Bir günde
+    hata kalırsa daha eski günlere geçer; servis art arda hata verip durursa (kesici) bırakır.
+    Bugünün eksiği normal toplamada."""
+    gunler = sorted(date.fromisoformat(p.parent.name.split("=", 1)[1])
+                    for p in (DIZIN / "lpg_il").glob("tarih=*/iller.parquet"))
+    sonuc = {"gun": 0, "il": 0, "eksik_kalan": {}}
+    if not gunler:
+        return sonuc
+    bas = max(gunler[0], bugun_ - timedelta(days=ayar.lpg_geri_gun))
+    ilk_istek = istemci.istek_sayisi
+    durdu = False
+    for i in range((bugun_ - bas).days - 1, -1, -1):
+        gun = bas + timedelta(days=i)
+        eksik = eksik_iller(gun_dosyasi("lpg", gun), iller)
+        if not eksik:
             continue
-        if not satirlar:
-            log.warning("%s il %s (%s): boş yanıt", tur, il, IL_ADLARI.get(il))
+        kalan = ayar.lpg_geri_azami_istek - (istemci.istek_sayisi - ilk_istek)
+        if durdu or kalan <= 0 or (son_an is not None and time.monotonic() > son_an):
+            sonuc["eksik_kalan"][gun.isoformat()] = len(eksik)
             continue
-        df = pd.DataFrame(satirlar)
-        if tur == "akaryakit":
-            sinir = (gun - timedelta(days=ESKI_FIYAT_GUN)).isoformat()
-            df = df[df["gecerlilik_tarihi"].isna() | (df["gecerlilik_tarihi"] >= sinir)]
-        df.insert(0, "il_adi", IL_ADLARI.get(il))
-        df.insert(0, "il_kodu", il)
-        parcalar.append(df)
-    if not parcalar:
-        return None, basarisiz
-    df = pd.concat(parcalar, ignore_index=True)
-    df.insert(0, "tarih", gun.isoformat())
-    df["toplama_zamani"] = datetime.now(TR).isoformat(timespec="seconds")
-    _yaz_parquet(df, yol)
-    log.info("%s %s: %d il, %d satır -> %s", tur, gun, df["il_kodu"].nunique(), len(df), yol.relative_to(HAM))
-    return yol, basarisiz
+        log.info("LPG geri doldurma %s: %d il", gun, len(eksik))
+        _, basarisiz = il_topla(istemci, gun, iller, "lpg", son_an=son_an, azami_istek=kalan)
+        sonuc["gun"] += 1
+        sonuc["il"] += len(eksik) - len(basarisiz)
+        if basarisiz:
+            sonuc["eksik_kalan"][gun.isoformat()] = len(basarisiz)
+            durdu = istemci.ardisik_hata >= ayar.ardisik_hata_siniri
+    return sonuc
 
 
 SEKIZ_SUTUNLAR = ["tarih", "yakit_tipi", "birim", "fiyat"]
 
 
-def sekiz_firma_doldur(istemci: EpdkIstemci, ayar: EpdkAyarlari, son_gun: date, yol: Path | None = None) -> int:
+def sekiz_firma_doldur(istemci: EpdkIstemci, ayar: EpdkAyarlari, son_gun: date, yol: Path | None = None,
+                       son_an: float | None = None) -> int:
     """sekiz_firma.csv'deki eksik günleri (başlangıçtan son_gun'e) doldurur. Son kayıtlı 2 gün,
     gün içi düzeltmeler için yeniden alınır. Ara ara diske yazar; yarıda kalırsa kaldığı yerden sürer."""
     yol = yol or DIZIN / "sekiz_firma.csv"
@@ -299,6 +465,9 @@ def sekiz_firma_doldur(istemci: EpdkIstemci, ayar: EpdkAyarlari, son_gun: date, 
         yeni.clear()
 
     for d in eksik:
+        if son_an is not None and time.monotonic() > son_an:
+            log.warning("8 firma bülteni: süre sınırı; kalan günler sonraki çalışmada")
+            break
         try:
             satirlar = istemci.sekiz_firma(d)
         except ToplamaDurduruldu:
@@ -320,21 +489,32 @@ def sekiz_firma_doldur(istemci: EpdkIstemci, ayar: EpdkAyarlari, son_gun: date, 
 
 
 def topla(ayar: EpdkAyarlari | None = None, gun: date | None = None, iller: list[int] | None = None,
-          yeniden: bool = False, sekiz_firma: bool = True) -> dict:
+          yeniden: bool = False, sekiz_firma: bool = True, geri_doldur: bool = True) -> dict:
     ayar = ayar or ayarlari_yukle()
     gun = gun or bugun()
+    son_an = time.monotonic() + ayar.azami_sure_dk * 60
     istemci = EpdkIstemci(ayar)
     iller = iller or ayar.il_kodlari()
     sonuc = {"tarih": gun.isoformat(), "basarisiz": {}}
     for tur in ("akaryakit", "lpg"):
-        yol, basarisiz = il_topla(istemci, gun, iller, tur, yeniden)
+        if tur == "akaryakit" and gun != bugun():
+            # İl servisi o anki fiyatları verir; başka bir güne yazılırsa yanlış tarihlenir
+            log.warning("akaryakıt il anlık görüntüsü yalnızca bugün için alınır (%s istendi), atlandı", gun)
+            sonuc[tur] = None
+            sonuc["akaryakit_atlandi"] = True
+            continue
+        yol, basarisiz = il_topla(istemci, gun, iller, tur, yeniden, bekleme_dk=ayar.yeniden_bekleme_dk,
+                                  son_an=son_an)
         sonuc[tur] = str(yol) if yol else None
         if basarisiz:
             sonuc["basarisiz"][tur] = basarisiz
     if sekiz_firma:
+        istemci.sifirla()
         try:
-            sonuc["sekiz_firma_gun"] = sekiz_firma_doldur(istemci, ayar, gun)
+            sonuc["sekiz_firma_gun"] = sekiz_firma_doldur(istemci, ayar, gun, son_an=son_an)
         except ToplamaDurduruldu as e:
             log.error("%s", e)
             sonuc["basarisiz"]["sekiz_firma"] = str(e)
+    if geri_doldur and gun == bugun():
+        sonuc["lpg_geri"] = lpg_geri_doldur(istemci, ayar, gun, iller, son_an=son_an)
     return sonuc

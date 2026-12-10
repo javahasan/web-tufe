@@ -256,9 +256,30 @@ def elektrik_pano_yaz(pano: Path, saatlik_yol: Path, elektrik_dizin: Path) -> li
     return yazilan
 
 
-def _son_parquet(dizin: Path) -> tuple[str, Path] | None:
-    gunler = sorted(p for p in dizin.glob("tarih=*/iller.parquet"))
-    return (gunler[-1].parent.name.split("=", 1)[1], gunler[-1]) if gunler else None
+def _il_gunleri(dizin: Path) -> dict[str, Path]:
+    return {p.parent.name.split("=", 1)[1]: p for p in sorted(dizin.glob("tarih=*/iller.parquet"))}
+
+
+def _il_satirlari(dizin: Path, gun: str, geri_gun: int, cikarim: pd.DataFrame | None = None) -> pd.DataFrame | None:
+    """Her il için gun'e (dahil) en yakın, en çok geri_gun önceki ham günün satırları; "tarih" satırın
+    kendi günüdür. Böylece son gün yarım kalsa da o güne kadar bilinen en yakın il fiyatı görünür.
+    Pencerede ham verisi hiç olmayan il için, varsa o ilin bütün satırları kesin çıkarımla doldurulmuş
+    (il_tam) en yakın günü kullanılır (webtufe/akaryakit.py); kısmi çıkarım kullanılmaz."""
+    alt = (pd.Timestamp(gun) - pd.Timedelta(days=geri_gun)).strftime("%Y-%m-%d")
+    parcalar = [pd.read_parquet(y) for t, y in _il_gunleri(dizin).items() if alt <= t <= gun]
+    ham = pd.concat([p for p in parcalar if not p.empty], ignore_index=True) if parcalar else pd.DataFrame()
+    if not ham.empty:
+        ham["il_kodu"] = ham["il_kodu"].astype(int)
+    if cikarim is not None and not cikarim.empty and "il_tam" in cikarim.columns:
+        c = cikarim[(cikarim["tarih"] >= alt) & (cikarim["tarih"] <= gun) & cikarim["il_tam"].astype(bool)]
+        if not ham.empty:
+            c = c[~c["il_kodu"].astype(int).isin(ham["il_kodu"])]
+        if not c.empty:
+            ham = pd.concat([ham, c.assign(il_kodu=c["il_kodu"].astype(int))], ignore_index=True)
+    if ham.empty:
+        return None
+    son = ham.groupby("il_kodu")["tarih"].transform("max")
+    return ham[ham["tarih"] == son]
 
 
 def _il_ortancalari(akaryakit: pd.DataFrame | None, lpg: pd.DataFrame | None, tarih: str) -> pd.DataFrame:
@@ -267,20 +288,31 @@ def _il_ortancalari(akaryakit: pd.DataFrame | None, lpg: pd.DataFrame | None, ta
         a = akaryakit[akaryakit["yakit_tipi"].isin(YAKITLAR)]
         sinir = (pd.Timestamp(tarih) - pd.Timedelta(days=GUNCEL_FIYAT_GUN)).strftime("%Y-%m-%d")
         a = a[a["gecerlilik_tarihi"].isna() | (a["gecerlilik_tarihi"] >= sinir)]
-        parcalar.append(a.assign(yakit=a["yakit_tipi"].map(YAKITLAR))[["il_kodu", "il_adi", "yakit", "firma", "fiyat"]])
+        parcalar.append(a.assign(yakit=a["yakit_tipi"].map(YAKITLAR))[["tarih", "il_kodu", "il_adi", "yakit", "firma", "fiyat"]])
     if lpg is not None and not lpg.empty:
         o = lpg[lpg["urun"] == "Otogaz"]
-        parcalar.append(o.assign(yakit="Otogaz")[["il_kodu", "il_adi", "yakit", "firma", "fiyat"]])
+        parcalar.append(o.assign(yakit="Otogaz")[["tarih", "il_kodu", "il_adi", "yakit", "firma", "fiyat"]])
     if not parcalar:
-        return pd.DataFrame(columns=["il_kodu", "il_adi", "yakit", "ortanca", "en_dusuk", "en_yuksek", "firma"])
+        return pd.DataFrame(columns=["tarih", "il_kodu", "il_adi", "yakit", "ortanca", "en_dusuk", "en_yuksek", "firma"])
     d = pd.concat(parcalar).dropna(subset=["fiyat"])
     return d.groupby(["il_kodu", "il_adi", "yakit"]).agg(
-        ortanca=("fiyat", "median"), en_dusuk=("fiyat", "min"), en_yuksek=("fiyat", "max"),
+        tarih=("tarih", "max"), ortanca=("fiyat", "median"), en_dusuk=("fiyat", "min"), en_yuksek=("fiyat", "max"),
         firma=("firma", "nunique")).reset_index()
 
 
-def akaryakit_pano_yaz(pano: Path, epdk_dizin: Path) -> list[Path]:
-    """Akaryakıt izleme dosyaları: 8 firma ülke ortalaması ve son günün il ortancaları (30 gün önceyle)."""
+# Son gün yarım kaldıysa eksik iller en çok bu kadar gün önceki fiyatla gösterilir
+IL_GERI_GUN = 3
+# 30 gün önceyle karşılaştırmada her il için hedef günden en çok bu kadar önceki gün kullanılır
+ONCE_GERI_GUN = 7
+
+
+def akaryakit_pano_yaz(pano: Path, epdk_dizin: Path, cikarim_yolu: Path | None = None) -> list[Path]:
+    """Akaryakıt izleme dosyaları: 8 firma ülke ortalaması ve il ortancaları (30 gün önceyle).
+
+    İl satırları her il için son toplama gününe en yakın ham veriden gelir (tarih sütunu satırın kendi
+    günü). Pencerede ham verisi olmayan ilde akaryakıt için kesin çıkarım dosyası (cikarim_yolu) da
+    kullanılır; pratikte bu yalnızca 30 gün önceyle karşılaştırmada olur (çıkarım için sonraki bir gün
+    gerekir, son günde ham veri her zaman daha yenidir)."""
     pano.mkdir(parents=True, exist_ok=True)
     yazilan = []
     yol = pano / "akaryakit_ulke.csv"
@@ -294,28 +326,24 @@ def akaryakit_pano_yaz(pano: Path, epdk_dizin: Path) -> list[Path]:
     yazilan.append(yol)
 
     yol = pano / "akaryakit_il.csv"
-    son_a, son_l = _son_parquet(epdk_dizin / "akaryakit_il"), _son_parquet(epdk_dizin / "lpg_il")
-    if not son_a and not son_l:
+    a_gun, l_gun = _il_gunleri(epdk_dizin / "akaryakit_il"), _il_gunleri(epdk_dizin / "lpg_il")
+    if not a_gun and not l_gun:
         _bos_yaz(yol, AKARYAKIT_SUTUNLAR["akaryakit_il.csv"])
         yazilan.append(yol)
         return yazilan
-    tarih = max(x[0] for x in (son_a, son_l) if x)
-    oku = lambda x: pd.read_parquet(x[1]) if x and x[0] == tarih else None   # noqa: E731
-    simdi = _il_ortancalari(oku(son_a), oku(son_l), tarih)
-    # Karşılaştırma: 30 gün önceki ya da ondan önceki en yakın toplama günü
+    cikarim = None
+    if cikarim_yolu is not None and cikarim_yolu.exists():
+        cikarim = pd.read_parquet(cikarim_yolu)
+    tarih = max(list(a_gun) + list(l_gun))
+    simdi = _il_ortancalari(_il_satirlari(epdk_dizin / "akaryakit_il", tarih, IL_GERI_GUN, cikarim),
+                            _il_satirlari(epdk_dizin / "lpg_il", tarih, IL_GERI_GUN), tarih)
+    # Karşılaştırma: her il için 30 gün önceki ya da ondan önceki en yakın gün (en çok ONCE_GERI_GUN gün)
     hedef = (pd.Timestamp(tarih) - pd.Timedelta(days=30)).strftime("%Y-%m-%d")
-    def once_gun(dizin):
-        g = sorted(p for p in dizin.glob("tarih=*/iller.parquet") if p.parent.name.split("=", 1)[1] <= hedef)
-        return (g[-1].parent.name.split("=", 1)[1], g[-1]) if g else None
-    oa, ol = once_gun(epdk_dizin / "akaryakit_il"), once_gun(epdk_dizin / "lpg_il")
-    once = _il_ortancalari(pd.read_parquet(oa[1]) if oa else None, pd.read_parquet(ol[1]) if ol else None,
-                           max(x[0] for x in (oa, ol) if x) if (oa or ol) else tarih) if (oa or ol) else None
-    simdi["tarih"] = tarih
-    if once is not None and not once.empty:
-        once_tarih = max(x[0] for x in (oa, ol) if x)
-        simdi = simdi.merge(once[["il_kodu", "yakit", "ortanca"]].rename(columns={"ortanca": "once_ortanca"}),
-                            on=["il_kodu", "yakit"], how="left")
-        simdi["once_tarih"] = once_tarih
+    once = _il_ortancalari(_il_satirlari(epdk_dizin / "akaryakit_il", hedef, ONCE_GERI_GUN, cikarim),
+                           _il_satirlari(epdk_dizin / "lpg_il", hedef, ONCE_GERI_GUN), hedef)
+    if not once.empty:
+        simdi = simdi.merge(once[["il_kodu", "yakit", "tarih", "ortanca"]].rename(
+            columns={"tarih": "once_tarih", "ortanca": "once_ortanca"}), on=["il_kodu", "yakit"], how="left")
         simdi["degisim"] = ((simdi["ortanca"] / simdi["once_ortanca"] - 1) * 100).round(2)
     else:
         simdi = simdi.assign(once_tarih=None, once_ortanca=None, degisim=None)

@@ -140,7 +140,7 @@ def komut_pano(a):
         madde_fiyatlari(_ham_desen(), _esleme(), adlar).to_csv(gecici / "madde_fiyatlari.csv", index=False)
         yazilan.append(gecici / "madde_fiyatlari.csv")
         yazilan += mobilite_pano_yaz(gecici, HAM / "ibb_trafik" / "saatlik.csv", CIKTI / "mobilite")
-        yazilan += akaryakit_pano_yaz(gecici, HAM / "epdk")
+        yazilan += akaryakit_pano_yaz(gecici, HAM / "epdk", CIKTI / "akaryakit" / "il_cikarim.parquet")
         yazilan += elektrik_pano_yaz(gecici, HAM / "epias" / "tuketim_saatlik.csv", CIKTI / "elektrik")
         for y in yazilan:
             os.replace(y, pano / y.name)
@@ -167,13 +167,26 @@ def komut_akaryakit(a):
     ayar = epdk_ayar()
     if a.sekiz_firma_azami_gun is not None:
         ayar.sekiz_firma_azami_gun = a.sekiz_firma_azami_gun
+    if a.bekleme_yok:
+        ayar.yeniden_bekleme_dk = []
     sonuc = epdk_topla(ayar, gun=date.fromisoformat(a.tarih) if a.tarih else None,
                        iller=[int(x) for x in a.il] if a.il else None, yeniden=a.yeniden,
-                       sekiz_firma=not a.sekiz_firma_yok)
-    print(f"Akaryakıt (il): {sonuc.get('akaryakit') or 'yazılmadı'}")
-    print(f"LPG (il): {sonuc.get('lpg') or 'yazılmadı'}")
+                       sekiz_firma=not a.sekiz_firma_yok, geri_doldur=not a.lpg_geri_yok)
+    if sonuc.get("akaryakit_atlandi"):
+        print(f"Akaryakıt (il): alınmadı (il servisi yalnızca o anki fiyatı verir; {sonuc['tarih']} bugün değil)")
+    else:
+        print(f"Akaryakıt (il): {sonuc.get('akaryakit') or 'yazılmadı (eksik il yok ya da alınamadı)'}")
+    print(f"LPG (il): {sonuc.get('lpg') or 'yazılmadı (eksik il yok ya da alınamadı)'}")
     if "sekiz_firma_gun" in sonuc:
         print(f"8 firma bülteni: {sonuc['sekiz_firma_gun']} gün alındı")
+    if g := sonuc.get("lpg_geri"):
+        print(f"LPG geri doldurma: {g['gun']} gün, {g['il']} il"
+              + (f"; sonraki çalışmaya kalan: {g['eksik_kalan']}" if g["eksik_kalan"] else ""))
+    if not a.il:   # yalnızca tüm iller toplandığında: çıkarım eksik illeri bilmeli
+        from .akaryakit import cikarim_yaz
+        c = cikarim_yaz()
+        print(f"Akaryakıt kesin çıkarımı: eksik il-gün {c['eksik_il_gun']}, tamamen doldurulan {c['tam_il_gun']}, "
+              f"kısmen doldurulan {c['kismi_il_gun']}; {c['satir']} satır -> data/cikti/akaryakit/")
     if sonuc["basarisiz"]:
         raise SystemExit(f"Eksik kalanlar: {sonuc['basarisiz']}")
 
@@ -279,11 +292,14 @@ def main(argv=None):
     s.set_defaults(f=komut_pano)
 
     s = alt.add_parser("akaryakit", help="EPDK akaryakıt ve LPG fiyatları")
-    s.add_argument("--tarih", help="YYYY-AA-GG (varsayılan bugün; il anlık görüntüsü her zaman günceldir)")
+    s.add_argument("--tarih", help="YYYY-AA-GG (varsayılan bugün). Akaryakıt il servisi yalnızca o anki fiyatı "
+                   "verdiği için bugünden başka bir günde akaryakıt il verisi alınmaz; LPG o günün tarihiyle sorulur")
     s.add_argument("--il", nargs="*", help="il trafik kodları (İstanbul: 341 Anadolu, 342 Avrupa)")
-    s.add_argument("--yeniden", action="store_true", help="o günün il dosyalarının üzerine yaz")
+    s.add_argument("--yeniden", action="store_true", help="o günün il dosyalarının üzerine yaz (yoksa yalnızca eksik iller)")
     s.add_argument("--sekiz-firma-yok", action="store_true", help="8 firma bültenini doldurma")
     s.add_argument("--sekiz-firma-azami-gun", type=int, help="bir çalışmada doldurulacak en çok gün")
+    s.add_argument("--lpg-geri-yok", action="store_true", help="LPG'nin geçmiş eksik gün/illerini doldurma")
+    s.add_argument("--bekleme-yok", action="store_true", help="alınamayan illeri beklemeden bırak (erişim testi için)")
     s.set_defaults(f=komut_akaryakit)
 
     s = alt.add_parser("mobilite", help="İstanbul trafik indeksi ve hareketlilik göstergeleri")

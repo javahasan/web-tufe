@@ -4,6 +4,8 @@
   const ortanca = (a) => { const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
   const izlemeBekliyor = (ad, ne) => (dosyaDurumu(ad) === 'hata' ? ne + ' dosyası okunamadı.' : D.guncel && !(D.guncel.dosyalar || {})[ad] ? ne + ' verisi henüz yüklenmedi.' : ne + ' verisi yükleniyor…');
 
+  const gunAraligi = (a) => (!a ? gunMetin(null) : a[0] === a[1] ? gunMetin(a[1]) : gunMetin(a[0], a[0].slice(0, 4) === a[1].slice(0, 4)) + ' – ' + gunMetin(a[1]));
+
   function yakitOzet() {
     const ulke = dosya('akaryakit_ulke'), il = dosya('akaryakit_il');
     if (!ulke && !il) return null;
@@ -20,7 +22,10 @@
     const benzin = (il || []).filter((r) => r.yakit === 'Benzin' && !yok(r.ortanca)).sort((a, b) => a.ortanca - b.ortanca);
     o.otogaz = oto.length ? ortanca(oto) : null;
     o.otogazIl = oto.length;
-    o.ilTarih = (il || []).map((r) => r.tarih).filter(Boolean).sort().pop() || null;
+    // İl satırları kendi gününü taşır: son gün yarım kaldıysa bazı iller birkaç gün önceki fiyatla gelir
+    const aralik = (satirlar) => { const t = satirlar.map((r) => r.tarih).filter(Boolean).sort(); return t.length ? [t[0], t[t.length - 1]] : null; };
+    o.ilTarih = aralik(il || []);
+    o.otogazTarih = aralik((il || []).filter((r) => r.yakit === 'Otogaz' && !yok(r.ortanca)));
     if (benzin.length > 1) { o.pahali = sonEleman(benzin); o.ucuz = benzin[0]; }
     return o;
   }
@@ -37,7 +42,7 @@
           alt: [gunMetin(x.tarih), x.d365 != null ? 'yıllık ' + B.isaretli(x.d365, 1) : null], spark: x.seri.slice(-90).map((r) => r.fiyat) });
       };
       kap.replaceChildren(yk('Benzin'), yk('Motorin'),
-        kpi({ kaynak: 'yakit', etiket: 'Otogaz, il ortancası', deger: B.sayi(o.otogaz), birim: 'TL/lt', alt: o.otogazIl ? o.otogazIl + ' il · ' + gunMetin(o.ilTarih) : 'Veri yok' }),
+        kpi({ kaynak: 'yakit', etiket: 'Otogaz, il ortancası', deger: B.sayi(o.otogaz), birim: 'TL/lt', alt: o.otogazIl ? o.otogazIl + ' il · ' + gunAraligi(o.otogazTarih) : 'Veri yok' }),
         kpi({ kaynak: 'yakit', etiket: 'Benzinde il farkı', deger: o.pahali ? B.sayi(o.pahali.ortanca - o.ucuz.ortanca) : '—', birim: 'TL/lt',
           alt: o.pahali ? 'En pahalı ' + o.pahali.il_adi + ' (' + B.sayi(o.pahali.ortanca) + '), en ucuz ' + o.ucuz.il_adi + ' (' + B.sayi(o.ucuz.ortanca) + ')' : 'Veri yok' }));
     }
@@ -72,7 +77,8 @@
     const ref = I.sira === 'il' ? 'benzin' : I.sira;
     const deg = [...m.values()].map((r) => r[ref]).filter((v) => !yok(v));
     const [alt, ust] = [Math.min(...deg), Math.max(...deg)];
-    $('#yakit-il-not').textContent = 'Firma ortancası, TL/litre · ' + gunMetin(o && o.ilTarih);
+    $('#yakit-il-not').textContent = 'Firma ortancası, TL/litre · ' + gunAraligi(o && o.ilTarih) +
+      (o && o.ilTarih && o.ilTarih[0] !== o.ilTarih[1] ? ' (son gün bazı illerde eksik; o iller en yakın günün fiyatıyla)' : '');
     t.replaceChildren(el('table', { class: 'veri' },
       el('thead', {}, el('tr', {}, el('th', { text: 'İl' }), el('th', { class: 'say', text: 'Benzin' }), el('th', { class: 'say', text: 'Motorin' }), el('th', { class: 'say', text: 'Otogaz' }), el('th', { class: 'say', text: 'Firma' }))),
       el('tbody', {}, satirlar.length ? satirlar.map((r) => el('tr', {},

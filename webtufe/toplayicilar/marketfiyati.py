@@ -17,9 +17,11 @@ yapılır; böylece eşleme kuralları değiştiğinde geçmiş veri yeniden iş
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -183,6 +185,11 @@ def topla(ayar: ToplamaAyarlari, tarih: str | None = None, konum_adlari: list[st
     toplayici = MarketFiyatiToplayici(ayar)
     yazilan = []
     basarisiz = []
+    eksik = [k["ad"] for k in konumlar if yeniden or not (hedef_dizin / f"konum={k['ad']}.parquet").exists()]
+    if eksik and not sorgu_siniri:
+        # durum.json: GitHub'daki karar adımı bir gün için kaç kez denendiğine bakar (gunluk_karar.py).
+        # Denemenin başında yazılır; çalışma yarıda kesilse de deneme sayılır.
+        _durum_yaz(hedef_dizin, eksik)
     log.info("%s: %d konum x %d sorgu", tarih, len(konumlar), len(sorgular))
     for konum in konumlar:
         yol = hedef_dizin / f"konum={konum['ad']}.parquet"
@@ -213,4 +220,17 @@ def topla(ayar: ToplamaAyarlari, tarih: str | None = None, konum_adlari: list[st
         yazilan.append(yol)
         log.info("[%s] %d gözlem, %d ürün, %.0f sn -> %s", konum["ad"], len(df), df["urun_id"].nunique(),
                  time.monotonic() - bas, yol.name)
+    if eksik and not sorgu_siniri:
+        _durum_yaz(hedef_dizin, basarisiz, yeni_deneme=False)
     return yazilan, basarisiz
+
+
+def _durum_yaz(dizin: Path, basarisiz: list[str], yeni_deneme: bool = True) -> None:
+    yol = dizin / "durum.json"
+    onceki = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+    deneme = int(onceki.get("deneme", 0)) + (1 if yeni_deneme else 0)
+    gecici = yol.with_suffix(".tmp")
+    gecici.write_text(json.dumps({"tarih": dizin.name.split("=", 1)[1], "deneme": deneme, "basarisiz": basarisiz,
+                                  "guncelleme": datetime.now(TR).isoformat(timespec="seconds")},
+                                 ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    gecici.replace(yol)

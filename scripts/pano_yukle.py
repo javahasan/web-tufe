@@ -17,7 +17,8 @@ Zamanlanmış Claude görevi ("webtufe-pano-mansetleri") bunu kullanır:
 Hedefler "analiz:<dosya adı>" biçimindedir; dosyaların adresleri platformun "veri/guncel"
 belgesinde tutulur. (Eski "pano:" kayıtları pano_durum.json'da kalabilir; artık kullanılmaz.)
 
-Bir dosya, verisi o hedefe en son yüklenen veriden daha yeniyse hazırdır. (GitHub zamanlanmış
+Bir dosya, verisi o hedefe en son yüklenen veriden daha yeniyse ya da aynı günün verisi yüklendikten
+sonra değiştiyse (içerik imzası; eksik şehir/il gün içinde tamamlanınca) hazırdır. (GitHub zamanlanmış
 toplamayı saatlerce geciktirebildiği ve Mac her gün açık olmadığı için "bugünün verisi" şartı
 aranmaz; gecikmiş ya da birkaç günlük birikmiş veri de ilk fırsatta yüklenir.) Görev önce
 `scripts/git_guncelle.sh` ve `webtufe pano` çalıştırır; yükleme kayıtları yalnızca bu bilgisayarda,
@@ -26,6 +27,7 @@ data/cikti/pano_durum.json dosyasında tutulur.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import sys
@@ -111,6 +113,12 @@ def _dosya_tarihi(yol: Path) -> str | None:
     return str(df[sutun].dropna().max())
 
 
+def _imza(yol: Path) -> str | None:
+    """Dosya içeriğinin kısa özeti: aynı günün verisi gün içinde tamamlanırsa (eksik şehir ya da il
+    sonradan toplandı) tarih değişmez ama imza değişir."""
+    return hashlib.sha256(yol.read_bytes()).hexdigest()[:16] if yol.exists() else None
+
+
 def durum() -> dict:
     bugun = _bugun()
     kayit = _kayitlar()["veri_setleri"]
@@ -119,12 +127,16 @@ def durum() -> dict:
              "dosyalar": []}
     for hedef, (artifact, yol) in HEDEFLER.items():
         tarih = _dosya_tarihi(yol)
+        imza = _imza(yol)
         eski = kayit.get(hedef, {})
         d = {"hedef": hedef, "sayfa": hedef.split(":")[0], "veri_seti": hedef.split(":", 1)[1], "artifact": artifact,
              "dosya": str(yol), "tarih": tarih, "eski_varlik": eski.get("varlik_id"), "eski_tarih": eski.get("tarih"),
              "yuklenecek": False}
         if tarih is None:
             d["neden"] = "Dosya yok ya da boş (webtufe pano çalıştırıldı mı?)."
+        elif eski.get("tarih") and tarih == eski["tarih"] and eski.get("imza") and imza != eski["imza"]:
+            d["yuklenecek"] = True
+            d["neden"] = f"{tarih} verisi yüklendikten sonra değişti (eksik şehir ya da il sonradan tamamlandı)."
         elif eski.get("tarih") and tarih <= eski["tarih"]:
             d["neden"] = f"{tarih} verisi zaten yüklenmiş; daha yeni toplama yok."
         else:
@@ -160,7 +172,7 @@ def kaydet(hedef: str, varlik_id: str, tarih: str) -> dict:
         raise SystemExit(f"Bilinmeyen hedef: {hedef}")
     k = _kayitlar()
     k["veri_setleri"][hedef] = {
-        "varlik_id": varlik_id, "tarih": tarih,
+        "varlik_id": varlik_id, "tarih": tarih, "imza": _imza(HEDEFLER[hedef][1]),
         "yuklenme": datetime.now(ZoneInfo("Europe/Istanbul")).isoformat(timespec="seconds")}
     DURUM.parent.mkdir(parents=True, exist_ok=True)
     DURUM.write_text(json.dumps(k, ensure_ascii=False, indent=2), encoding="utf-8")

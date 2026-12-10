@@ -1,5 +1,12 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Web TÜFE Platformu</title>
+<meta name="claude:search" content="Market raf fiyatlarından her gün hesaplanan deneysel Web TÜFE endeksini resmi TÜFE, makro göstergeler, akaryakıt fiyatları, trafik ve elektrik tüketimiyle yan yana gösteren sekmeli bir izleme sayfası. Grafikler incelenir, kişisel sepet kurulur, haftalık görünüm raporları okunur ve sağ alttaki pencereden veriye dair soru sorulur. Ekonomi bülteni ya da enflasyon panosu gibidir.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap">
@@ -429,7 +436,8 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-
+</head>
+<body>
 <header class="ust">
   <div class="dis">
     <div class="ic ust-sira">
@@ -2136,6 +2144,8 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   const ortanca = (a) => { const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
   const izlemeBekliyor = (ad, ne) => (dosyaDurumu(ad) === 'hata' ? ne + ' dosyası okunamadı.' : D.guncel && !(D.guncel.dosyalar || {})[ad] ? ne + ' verisi henüz yüklenmedi.' : ne + ' verisi yükleniyor…');
 
+  const gunAraligi = (a) => (!a ? gunMetin(null) : a[0] === a[1] ? gunMetin(a[1]) : gunMetin(a[0], a[0].slice(0, 4) === a[1].slice(0, 4)) + ' – ' + gunMetin(a[1]));
+
   function yakitOzet() {
     const ulke = dosya('akaryakit_ulke'), il = dosya('akaryakit_il');
     if (!ulke && !il) return null;
@@ -2152,7 +2162,10 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     const benzin = (il || []).filter((r) => r.yakit === 'Benzin' && !yok(r.ortanca)).sort((a, b) => a.ortanca - b.ortanca);
     o.otogaz = oto.length ? ortanca(oto) : null;
     o.otogazIl = oto.length;
-    o.ilTarih = (il || []).map((r) => r.tarih).filter(Boolean).sort().pop() || null;
+    // İl satırları kendi gününü taşır: son gün yarım kaldıysa bazı iller birkaç gün önceki fiyatla gelir
+    const aralik = (satirlar) => { const t = satirlar.map((r) => r.tarih).filter(Boolean).sort(); return t.length ? [t[0], t[t.length - 1]] : null; };
+    o.ilTarih = aralik(il || []);
+    o.otogazTarih = aralik((il || []).filter((r) => r.yakit === 'Otogaz' && !yok(r.ortanca)));
     if (benzin.length > 1) { o.pahali = sonEleman(benzin); o.ucuz = benzin[0]; }
     return o;
   }
@@ -2169,7 +2182,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
           alt: [gunMetin(x.tarih), x.d365 != null ? 'yıllık ' + B.isaretli(x.d365, 1) : null], spark: x.seri.slice(-90).map((r) => r.fiyat) });
       };
       kap.replaceChildren(yk('Benzin'), yk('Motorin'),
-        kpi({ kaynak: 'yakit', etiket: 'Otogaz, il ortancası', deger: B.sayi(o.otogaz), birim: 'TL/lt', alt: o.otogazIl ? o.otogazIl + ' il · ' + gunMetin(o.ilTarih) : 'Veri yok' }),
+        kpi({ kaynak: 'yakit', etiket: 'Otogaz, il ortancası', deger: B.sayi(o.otogaz), birim: 'TL/lt', alt: o.otogazIl ? o.otogazIl + ' il · ' + gunAraligi(o.otogazTarih) : 'Veri yok' }),
         kpi({ kaynak: 'yakit', etiket: 'Benzinde il farkı', deger: o.pahali ? B.sayi(o.pahali.ortanca - o.ucuz.ortanca) : '—', birim: 'TL/lt',
           alt: o.pahali ? 'En pahalı ' + o.pahali.il_adi + ' (' + B.sayi(o.pahali.ortanca) + '), en ucuz ' + o.ucuz.il_adi + ' (' + B.sayi(o.ucuz.ortanca) + ')' : 'Veri yok' }));
     }
@@ -2204,7 +2217,8 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     const ref = I.sira === 'il' ? 'benzin' : I.sira;
     const deg = [...m.values()].map((r) => r[ref]).filter((v) => !yok(v));
     const [alt, ust] = [Math.min(...deg), Math.max(...deg)];
-    $('#yakit-il-not').textContent = 'Firma ortancası, TL/litre · ' + gunMetin(o && o.ilTarih);
+    $('#yakit-il-not').textContent = 'Firma ortancası, TL/litre · ' + gunAraligi(o && o.ilTarih) +
+      (o && o.ilTarih && o.ilTarih[0] !== o.ilTarih[1] ? ' (son gün bazı illerde eksik; o iller en yakın günün fiyatıyla)' : '');
     t.replaceChildren(el('table', { class: 'veri' },
       el('thead', {}, el('tr', {}, el('th', { text: 'İl' }), el('th', { class: 'say', text: 'Benzin' }), el('th', { class: 'say', text: 'Motorin' }), el('th', { class: 'say', text: 'Otogaz' }), el('th', { class: 'say', text: 'Firma' }))),
       el('tbody', {}, satirlar.length ? satirlar.map((r) => el('tr', {},
@@ -3503,3 +3517,5 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   baslat();
 })();
 </script>
+</body>
+</html>

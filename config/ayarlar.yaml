@@ -65,3 +65,12 @@ epdk:
   sekiz_firma_azami_gun: 1500
   # İl trafik kodları ya da "hepsi" (81 il; İstanbul Anadolu 341, Avrupa 342 ayrı)
   iller: hepsi
+  # Alınamayan iller bu kadar dakika arayla yeniden denenir (EPDK zaman zaman dakikalarca 503 veriyor)
+  yeniden_bekleme_dk: [2, 5, 10]
+  # Bu kadar dakika dolunca yeni il sorgusu başlamaz (sürmekte olan sorgu birkaç dk daha sürebilir;
+  # GitHub adımının sınırı 100 dk)
+  azami_sure_dk: 75
+  # LPG servisi tarihle sorgulanır: son kaç gündeki eksik gün/iller sonradan doldurulur; bir çalışmada
+  # bu kadar HTTP isteğinden sonra yeni il sorulmaz
+  lpg_geri_gun: 30
+  lpg_geri_azami_istek: 250

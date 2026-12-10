@@ -13,10 +13,10 @@ güncellenen bir fiyat göstergesi ve deflatör elde etmek.
 | Ana gruplar, COICOP düzeyleri, özel göstergeler (B, C, D, E, mallar/hizmet…) | ✅ Var (özel göstergeler yaklaşık, bkz. aşağı) |
 | Market ürünleri → TÜİK maddesi eşleme kuralları | ✅ 164 madde, sepet ağırlığının %27,7'si (gıdanın tamamı) |
 | marketfiyati.org.tr toplayıcısı | ✅ 12.11.2026'da kullanıcı kararıyla açıldı; 3 şehir, istekler arası 2 sn, ilk gün toplanıyor |
-| Akaryakıt ve LPG fiyatları (EPDK) | ✅ 24.11.2026'dan beri her gün, 81 il; 8 firma ülke ortalaması 2023'ten. Endekse henüz girmiyor |
+| Akaryakıt ve LPG fiyatları (EPDK) | ✅ 24.11.2026'dan beri, 81 il (eksik günler: bkz. "Eksik iller"); 8 firma ülke ortalaması 2023'ten. Endekse henüz girmiyor |
 | İstanbul trafik hareketliliği (İBB) | ✅ 24.11.2026'dan beri her gün; saatlik seri Eylül 2024'ten, günlük arşiv 2015'ten |
 | Diğer kaynaklar (giyim, enerji, ulaştırma, hizmetler…) | ⏳ Yapılacak |
-| Zamanlama (her gün otomatik) | ✅ GitHub Actions, her gün 09:17 (bkz. "Günlük otomatik çalışma") |
+| Zamanlama (her gün otomatik) | ✅ GitHub Actions, her gün 09:00'dan sonraki ilk saatlik tetikleyicide (bkz. "Günlük otomatik çalışma") |
 | Pano ve Analiz Masası | ✅ Gerçek Web TÜFE verisi; resmi seriler TCMB EVDS bağlayıcısından canlı |
 
 **Kaynak notu.** İlk denemede (12.11.2026) saniyede ~2 istekle toplarken marketfiyati.org.tr
@@ -46,6 +46,28 @@ Web TÜFE, *PCE Metodolojisi ile Uyarlanması* teknik dokümanı (Mayıs 2026); 
 Henüz olmayanlar: mevsimsel madde giriş-çıkışı (ör. Kasım'da sepete giren nar, kivi),
 mevsimsellikten arındırma, F göstergesi, TÜİK alt sınıf değişimleriyle (TT02) karşılaştırma raporu.
 
+**Geçmiş değerler neden değişebilir.** `webtufe hesapla` her gün bütün seriyi ham veriden yeniden
+hesaplar. Ürünlerin hangi sepet maddesine girdiği (eşleşme) her hesapta ürünün **en son görülen**
+adına ve kategorisine göre yeniden belirlenir ve bu karar ürünün bütün geçmiş fiyatlarına uygulanır
+(`webtufe/endeks.py`, `ham_urunler`). Böylece marketfiyati bir ürünün adını değiştirdiğinde ürünün
+geçmişi başka bir maddeye geçebilir ya da kapsama girip çıkabilir. Örnek: "Tipitip 27 Gr" adı
+"Tipitip Sakız 27 Gr" olunca ürünün geçmişi şekerlemeden sakız maddesine geçti.
+
+- **Ölçek (10.12.2026):** 23.829 üründen 1.371'inin adı en az bir kez değişti. 71 ürünün maddesi,
+  hangi adın kullanıldığına göre farklı çıkıyor.
+- **Genel endekste etki:** ardışık hesaplar arasında genellikle 0,0001-0,002 puan, en çok 0,01 puan.
+- **Madde düzeyinde etki:** 3,4 puana kadar.
+- **Revizyon yaratmayanlar:** eksik günler, 7 günlük eşleşme penceresi, aykırı değer süzgeci ve baz
+  günü. 21 günlük sürümün hepsi, o güne kadarki ham veriyle birebir yeniden üretildi.
+- **Karar:** kullanıcı 10.12.2026'da yöntemi değiştirmemeyi seçti; bu küçük revizyonlar bilinçli
+  olarak kabul edildi.
+- **Belirli bir günün yayımlanan değeri:** o günün ham verisini ekleyen commit'te
+  (`git log --diff-filter=A -- data/ham/marketfiyati/tarih=…`) ve aynı günün sonraki kayıtlarındadır.
+  Commit başlığındaki tarih kaydın yapıldığı gündür, verinin günü değil (ör. 07.12 verisi
+  "Veri: 2026-12-08" başlıklı commit'te). Haftalık raporlar yazıldıkları günün değerlerini kullanır.
+- **Bütün geçmişi yeniden yazan değişiklikler:** `config/eslestirme_marketfiyati.yaml`, sepet ya da
+  `endeks` ayarları.
+
 ## Kurulum ve kullanım
 
 ```bash
@@ -67,8 +89,29 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
 ## Günlük otomatik çalışma
 
-GitHub Actions iş akışı `.github/workflows/gunluk.yml` her gün **09:17**'de (İstanbul) çalışır.
-GitHub zamanlanmış işleri yoğun saatlerde bir saate kadar geciktirebilir. İş sırasıyla şunları yapar:
+GitHub Actions iş akışı `.github/workflows/gunluk.yml` **her saat** tetiklenir. İlk iş ("karar",
+`scripts/gunluk_karar.py`) birkaç saniyede bakar ve saat 09:00'u geçtiyse (İstanbul) şu iki durumda
+toplamayı başlatır, yoksa çalışma hemen biter:
+
+- bugünün bütün şehirleri depoda yoksa;
+- bugünün EPDK il verisinde eksik il kaldıysa (aşağıda "Eksik iller").
+
+Böylece toplama, 09:00'dan sonra GitHub'ın ilk ulaştırdığı tetikleyiciyle başlar. Karar verilen gün
+toplama adımlarına `--tarih` olarak geçer: gece yarısını geçen bir çalışma veriyi ertesi güne yazmaz.
+
+Mac açıksa toplama daha erken de başlayabilir. Bu bilgisayardaki launchd görevi
+(`~/Library/LaunchAgents/local.webtufe.tetikle.plist`, depoda değil) her sabah 09:05'te
+`scripts/gunluk_tetikle.sh`'yi çalıştırır. Betik aynı kararı burada verir, gerekiyorsa iş akışını elle
+başlatır (`gh workflow run`); elle başlatılan çalışma GitHub'da gecikmeden başlar. Mac uykudaysa görev
+uyanınca çalışır, ama 09:00'dan önce ve 22:00'den sonra toplama başlatmaz (gece yarısına yakın
+başlatılan çalışma ertesi günü gece toplayabilirdi; o saatlerde GitHub'ın saatlik tetikleyicisi devralır).
+Kayıt `logs/tetikle.log`'a yazılır.
+
+Neden her saat: GitHub zamanlanmış işleri geciktirebiliyor. Kasım-Aralık 2026'da 09:17 için kurulan tek
+tetikleyici 1,5-20 saat geç başladı. Gece yarısını geçen çalışmalar o günü atlatıp veriyi ertesi güne
+yazdı; 01.12 ve 09.12 hiç toplanmadı.
+
+Toplama işi sırasıyla şunları yapar:
 
 1. Testleri çalıştırır.
 2. Yılın TÜİK sepeti yoksa indirmeyi dener (Ocak'ta yeni sepet için).
@@ -78,9 +121,22 @@ GitHub zamanlanmış işleri yoğun saatlerde bir saate kadar geciktirebilir. İ
    Endeks hesabı hata verse bile toplanan ham fiyatlar kaydedilir.
 
 - Toplama tamamlanamazsa iş "başarısız" görünür ve GitHub e-postayla bildirir.
-- Aynı gün ikinci kez çalışırsa toplanmış şehirleri atlar.
-- Elle çalıştırmak için GitHub'da **Actions → Günlük fiyat toplama → Run workflow**. `erisim_testi`
-  modu siteye yalnızca birkaç istek atıp erişimi dener, bir şey kaydetmez.
+- Aynı gün ikinci kez çalışırsa toplanmış şehirleri atlar. Bir şehir eksik kaldıysa sonraki
+  tetikleyici yalnızca eksik şehri toplar. Bir gün için en çok 3 deneme yapılır, iki deneme arasında
+  en az 2 saat olur (`data/ham/marketfiyati/tarih=…/durum.json`); kısa bir kesinti bütün hakları
+  yemez. Yalnızca EPDK eksikleri için başlayan çalışmada market adımı atlanır.
+- Daha önce başlamış ya da kuyrukta bekleyen bir çalışma varken gelen tetikleyici beklemeden biter.
+  5 saatten uzun süredir "sürüyor" görünen çalışma takılmış sayılır; GitHub'da elle iptal edilmeli.
+- Kayıt adımı, Mac'in aynı anda gönderdiği trafik verisiyle çakışırsa çekip yeniden dener (en çok
+  dört deneme).
+- Elle çalıştırmak için GitHub'da **Actions → Günlük fiyat toplama → Run workflow**. Elle başlatmada
+  09:00 sınırı yoktur. Bugün zaten toplandıysa, deneme hakları bittiyse ya da son market denemesinin
+  üzerinden 2 saat geçmediyse çalışmaz; `zorla` seçilirse yine çalışır (toplanmış şehirler yine
+  atlanır).
+- Başarısız bir çalışmayı ertesi gün yeniden başlatmak için **Re-run all jobs** kullanın.
+  **Re-run failed jobs** karar işinin dünkü tarihini kullanır; iş, bugünün fiyatları geçmiş güne
+  yazılmasın diye "Karar gününü denetle" adımında durur.
+  `erisim_testi` modu siteye yalnızca birkaç istek atıp erişimi dener, bir şey kaydetmez.
 - Herkese açık depolarda GitHub, 60 gün hiç etkinlik olmazsa zamanlanmış işleri kapatır. Günlük
   veri kayıtları etkinlik sayılır.
 
@@ -89,7 +145,9 @@ güncelleyemez. Claude uygulamasındaki zamanlanmış görev **"webtufe-pano-man
 11:30'da ve 15:30'da önce `scripts/git_guncelle.sh` ile GitHub'daki son veriyi alır (`git pull`
 kilitle çalışır; Mac uyandığında kaçırılan görevler aynı anda başlayabildiği için), `webtufe pano` ile
 sayfa dosyalarını üretir ve `scripts/pano_yukle.py durum` çıktısındaki dosyaları iki sayfaya yükler.
-Bir dosya, verisi en son yüklenenden daha yeniyse yüklenir; GitHub zamanlanmış toplamayı saatlerce
+Bir dosya, verisi en son yüklenenden daha yeniyse ya da aynı günün verisi yüklendikten sonra
+değiştiyse (eksik şehir ya da il gün içinde tamamlandı; içerik imzasıyla anlaşılır) yüklenir.
+GitHub zamanlanmış toplamayı saatlerce
 (Kasım 2026'da 8-11 saat) geciktirebildiği için "bugünün verisi" şartı yoktur:
 panoda ilgili veri kaynağını yeni dosyaya bağlar, Analiz Masası'nda `veri/guncel` belgesini yazar.
 `data/cikti/pano/` depoya kaydedilmez; yüklenen dosyaların kimlikleri yalnızca bu bilgisayarda,
@@ -121,13 +179,59 @@ toplamasından sonra çalıştırır; veri depoya kaydedilir ama **şimdilik Web
 | `data/ham/epdk/akaryakit_il/tarih=…/iller.parquet` | 81 ilde (İstanbul Anadolu 341, Avrupa 342 ayrı) her dağıtım firmasının her yakıt türü için geçerli bayi satış fiyatı ve fiyatın geçerlilik tarihi | Her gün alınan anlık görüntü |
 | `data/ham/epdk/lpg_il/tarih=…/iller.parquet` | 81 ilde LPG firmalarının otogaz, tüplü ve dökme LPG fiyatları | Her gün |
 | `data/ham/epdk/sekiz_firma.csv` | En yüksek işlem hacimli 8 firmanın ülke ortalaması bayi satış fiyatı (benzin, motorin, gazyağı, fuel oil, kalorifer yakıtı) | 1.1.2023'ten; eksik günler her çalışmada doldurulur |
+| `data/ham/epdk/<tur>_il/tarih=…/durum.json` | O gün hangi illerin boş döndüğü, hangilerinin alınamadığı, kaç çalışmada denendiği | Her gün |
+| `data/cikti/akaryakit/il_cikarim.parquet` | Toplanamamış günlerde akaryakıt il fiyatlarının (bütün yakıt türleri; panoda benzin ve motorin) **kesin çıkarımı** (`kaynak = cikarim`, hangi iki günden çıkarıldığıyla); özet `il_cikarim_ozet.csv` | Her çalışmada ham veriden baştan |
 
 - Fiyatlar, dağıtım şirketlerinin EPDK Bildirim Sistemi'ne yaptığı tavan/tavsiye bayi satış
   fiyatı beyanlarıdır; istasyondaki pompa fiyatına çok yakındır ama birebir aynı olmayabilir.
 - İl servisi, fiyat bildirmeyi bırakmış firmaların yıllar önceki son fiyatlarını da döndürür;
   geçerlilik tarihi bir yıldan eski satırlar kaydedilmez. Analizde yine de geçerlilik tarihine bakın.
-- Ayarlar `config/ayarlar.yaml` > `epdk`. İstekler arası 2 sn; servis art arda 5 kez hata verirse
-  toplama durur. Tüm iller yaklaşık 15 dakika sürer.
+- Ayarlar `config/ayarlar.yaml` > `epdk`. İstekler arası 2 sn; tüm iller yaklaşık 15 dakika sürer.
+
+**Eksik iller (Aralık 2026 düzeltmesi).** EPDK zaman zaman dakikalarca HTTP 503 veriyor. Eskiden
+toplayıcı yaklaşık 50 saniye sonra vazgeçiyordu. Yarım kalan günün dosyası "tamam" sayılıyor ve bir
+daha tamamlanmıyordu:
+
+- 28.11: akaryakıt 21/82 il, LPG hiç yok;
+- 29.11: akaryakıt ve LPG hiç yok;
+- 08.12: LPG 27/82 il.
+
+Gece yarısını geçen gecikmeli çalışmalar ise 01.12, 07.12 ve 09.12'yi hiç toplamadı. Şimdi:
+
+- Servis art arda 5 kez hata verirse o tur durur. Alınamayan iller aynı çalışmada 2, 5 ve 10 dakika
+  sonra yeniden denenir. Hata sayacı her ürün ve her tur için sıfırlanır.
+- 75 dakika dolunca (`azami_sure_dk`) yeni il sorgusu başlamaz. Sürmekte olan bir sorgu en çok
+  yaklaşık 5 dakika daha sürebilir; adımın GitHub sınırı 100 dakika.
+- Alınan iller her turdan sonra dosyaya yazılır. `durum.json` denemenin başında yazılır; çalışma
+  yarıda kesilse de deneme sayılır.
+- Günün dosyası ancak bütün iller alındıysa ya da boş döndüyse tamam sayılır. Eksik kalan illeri
+  sonraki çalışma yalnızca onları sorup dosyaya ekler. GitHub'daki karar adımı aynı gün bunun için
+  en çok 4 çalışma başlatır.
+- LPG servisi tarihle sorgulanabildiği için son 30 gündeki eksik gün ve iller kaynaktan birebir geri
+  doldurulur. Bir çalışmada 250 HTTP isteğinden (yeniden denemeler dahil) sonra yeni il sorulmaz. Bir günde hata
+  kalırsa daha eski günlere geçilir; servis tamamen durduysa bırakılır. `toplama_zamani` sorgunun
+  yapıldığı anı gösterir.
+- Akaryakıt il servisi (benzin, motorin ve diğer yakıtlar) yalnızca o anki fiyatı verir; geçmiş bir
+  gün sonradan sorgulanamaz. Bu yüzden `webtufe akaryakit --tarih` başka bir gün için akaryakıt il
+  verisi yazmaz. Gün çalışma sırasında değişirse (gece yarısı) sorgu bırakılır.
+- Toplanamamış günler için `webtufe/akaryakit.py` yalnızca **kesin** olanları türetir (kullanıcı
+  kararı 10.12.2026). Çıkarım bütün yakıt türleri için yapılır, ham veriye yazılmaz. Kural firma ×
+  yakıt türü bazında, o ilin eksik günden önceki ve sonraki en yakın görüntüsüne bakar. Fiyat
+  yalnızca iki durumda doldurulur:
+  - iki görüntü aynı bildirim tarihini ve aynı fiyatı gösteriyorsa;
+  - sonraki görüntüdeki fiyat değişikliği eksik günden önce bildirilmişse.
+
+  Değişiklik o gün ya da sonra bildirilmişse, bildirim iptal edilmişse, bildirim tarihi boşsa ya da
+  firma yalnızca bir tarafta varsa satır boş kalır. `il_tam` sütunu, o ilin o günkü bütün satırlarının
+  doldurulup doldurulmadığını gösterir.
+- **Kesinliğin sınırı:** iki görüntü arasında yapılıp sonradan iptal edilen bir bildirim
+  görülemez. 10.12.2026'da her ara gün tek tek çıkarılıp yeniden türetildi: 11 günde 67.447 satırın
+  514'ü (%0,76) yanlış çıktı, hepsi tek bir durumdan (08.12'de LUKOIL'in iptal edilen bildirimi).
+- Panodaki il tablosunda her il için son toplama gününe en yakın **ham** veri kullanılır (en çok
+  3 gün önceki). 30 gün önceki karşılaştırma her il için ayrı seçilir (hedef günden en çok 7 gün
+  önce). Pencerede hiç ham verisi olmayan ilde, bütün satırları kesin çıkarımla doldurulmuş en yakın
+  gün kullanılır. `tarih` ve `once_tarih` sütunları satırın kendi gününü gösterir; sayfa tarih
+  aralığını gösterir.
 - Opet de il ve ilçe bazında fiyat veriyor, ama kullanım koşulları içeriğin kopyalanmasını ve başka
   platformda yayımlanmasını yasakladığı için kullanılmadı (depo herkese açık).
 
