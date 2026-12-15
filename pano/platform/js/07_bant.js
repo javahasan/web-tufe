@@ -7,6 +7,8 @@
     const l = [];
     const ekle = (kaynak, ad, deger, degisim, yon) => { if (deger != null && deger !== '—') l.push({ kaynak, ad, deger, degisim, yon }); };
     const yonOf = (v, artisKotu) => (yok(v) || Math.abs(v) < 1e-9 ? 'notr' : (v > 0) === artisKotu ? 'yukari' : 'asagi');
+    // "Bugün"/"Günün" yerine verinin günü yazılır: sayfa her gün güncellenmeyebilir
+    const gunlu = (t, metin) => (t ? gunMetin(t, true) + ' ' + metin : metin.charAt(0).toLocaleUpperCase('tr') + metin.slice(1));
     // Web TÜFE
     const w = webVeri();
     if (w) {
@@ -14,9 +16,9 @@
       ekle('web', 'Web TÜFE, ' + gunMetin(w.ilk.tarih, true) + '’dan bu yana', B.isaretli(w.son.endeks - 100), null);
       const sd = (dosya('son_degisimler') || []).filter((r) => r.duzey === 'madde' && !yok(r.gunluk)).sort((a, b) => b.gunluk - a.gunluk);
       if (sd.length) {
-        ekle('web', 'Günün en çok artan maddesi: ' + sd[0].seri_adi, B.isaretli(sd[0].gunluk, 1), null, 'yukari');
+        ekle('web', gunlu(sd[0].tarih, 'en çok artan madde: ') + sd[0].seri_adi, B.isaretli(sd[0].gunluk, 1), null, 'yukari');
         const d = sonEleman(sd);
-        if (d.gunluk < 0) ekle('web', 'Günün en çok düşen maddesi: ' + d.seri_adi, B.isaretli(d.gunluk, 1), null, 'asagi');
+        if (d.gunluk < 0) ekle('web', gunlu(d.tarih, 'en çok düşen madde: ') + d.seri_adi, B.isaretli(d.gunluk, 1), null, 'asagi');
       }
     }
     // Resmi
@@ -53,12 +55,12 @@
     // Gerçek fiyatlardan manşetler (araya serpiştirilir)
     const g = [];
     (dosya('mansetler_gercek') || []).forEach((m) => {
-      if (m.anahtar === 'en_pahali') g.push({ kaynak: 'gercek', ad: 'Günün en pahalı ürünü: ' + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger) });
+      if (m.anahtar === 'en_pahali') g.push({ kaynak: 'gercek', ad: gunlu(m.tarih, 'en pahalı ürün: ') + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger) });
       else if (m.anahtar === 'zincir_farki') g.push({ kaynak: 'gercek', ad: 'Aynı ürün, farklı fiyat: ' + m.urun + ', ' + m.zincir + ' ' + B.tl(m.deger2) + ', ' + m.zincir2, deger: B.tl(m.deger3), degisim: 'fark ' + B.yuzde(m.deger, 0) });
       else if (m.anahtar === 'en_cok_zamlanan') g.push({ kaynak: 'gercek', ad: 'En çok zamlanan: ' + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger3), degisim: B.isaretli(m.deger, 1), yon: 'yukari' });
       else if (m.anahtar === 'en_cok_ucuzlayan') g.push({ kaynak: 'gercek', ad: 'En çok ucuzlayan: ' + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger3), degisim: B.isaretli(m.deger, 1), yon: 'asagi' });
       else if (m.anahtar === 'birim_fiyat' && g.filter((x) => x.birim).length < 3) g.push({ kaynak: 'gercek', birim: true, ad: m.urun + ' ' + m.birim + ' ortanca', deger: B.tl(m.deger), degisim: 'en ucuz ' + B.tl(m.deger2) });
-      else if (m.anahtar === 'gozlem') g.push({ kaynak: 'gercek', ad: 'Bugün toplanan fiyat', deger: F[0](m.deger), degisim: m.deger2 + ' zincir, ' + m.deger3 + ' şehir' });
+      else if (m.anahtar === 'gozlem') g.push({ kaynak: 'gercek', ad: gunlu(m.tarih, 'toplanan fiyat'), deger: F[0](m.deger), degisim: m.deger2 + ' zincir, ' + m.deger3 + ' şehir' });
     });
     const sonuc = [];
     for (let i = 0; i < Math.max(l.length, g.length * 2); i++) {
@@ -93,19 +95,46 @@
     e.currentTarget.textContent = durdu ? 'Sürdür' : 'Durdur';
   });
 
+  // Son toplama ya da son ölçüm bugünden (TR saati) bu kadar günden eskiyse çip sarı yanar ve
+  // "X gündür güncellenmedi" yazar (sayfa yalnızca yükleyen bilgisayar açıkken güncellenir).
+  const ESKI_GUN = 2;
+  const eskiMetin = (n) => n + ' gündür güncellenmedi';
   function durumCiz() {
-    const yaz = (id, sinif, metin) => { const c = $(id); c.className = 'durum ' + sinif; c.lastElementChild.textContent = metin; };
+    // Metin yalnızca değişince yazılır: çipler aria-live alanında, aynı durum tekrar tekrar okunmasın
+    const yaz = (id, sinif, metin) => {
+      const c = $(id), s = 'durum ' + sinif;
+      if (c.className !== s) c.className = s;
+      if (c.lastElementChild.textContent !== metin) c.lastElementChild.textContent = metin;
+    };
     const w = webVeri();
-    if (w) yaz('#durum-web', 'acik', 'Web TÜFE · son toplama ' + gunMetin(w.son.tarih, true));
-    else yaz('#durum-web', dosyaDurumu('gunluk') === 'hata' || (D.dbHazir && !D.cap.db) ? 'kapali' : '', D.dbHazir && !D.cap.db ? 'Web TÜFE okunamıyor' : 'Web TÜFE yükleniyor');
-    const evdsHazir = Object.values(D.evds).some((k) => k.durum === 'hazir');
-    yaz('#durum-evds', D.evdsBagli === false ? 'kapali' : evdsHazir ? 'acik' : '', D.evdsBagli === false ? 'EVDS bağlı değil' : evdsHazir ? 'EVDS bağlı' : 'EVDS bekleniyor');
+    if (w) {
+      const n = gunFarki(w.son.tarih);
+      yaz('#durum-web', n > ESKI_GUN ? 'uyari' : 'acik', 'Web TÜFE · son toplama ' + gunMetin(w.son.tarih, true) + (n > ESKI_GUN ? ' · ' + eskiMetin(n) : ''));
+    } else {
+      const d = dosyaDurumu('gunluk');
+      const [s, m] = D.dbHazir && !D.cap.db ? ['kapali', 'Web TÜFE okunamıyor'] : D.guncelHata ? ['kapali', 'Veriler okunamadı']
+        : d === 'hata' ? ['kapali', 'Web TÜFE okunamadı'] : d === 'yok' ? ['kapali', 'Web TÜFE yüklenmedi'] : d === 'hazir' ? ['kapali', 'Web TÜFE verisi yok'] : ['', 'Web TÜFE yükleniyor'];
+      yaz('#durum-web', s, m);
+    }
+    const ev = Object.values(D.evds);
+    const [es, em] = evdsYok() ? ['kapali', EVDS_IZLEYICI_COZER.has(evdsYokKodu()) ? 'EVDS bağlı değil' : 'EVDS kullanılamıyor'] : ev.some((k) => k.durum === 'hazir') ? ['acik', 'EVDS bağlı']
+      : ev.some((k) => k.durum === 'izin') ? ['uyari', 'EVDS izni bekleniyor']
+        : D.mcpHazir && ev.length && ev.every((k) => k.durum === 'hata' || k.durum === 'yok') ? ['kapali', 'EVDS okunamadı'] : ['', 'EVDS bekleniyor'];
+    yaz('#durum-evds', es, em);
     const sa = dosya('mobilite_saatlik'), ak = dosya('akaryakit_ulke'), el2 = dosya('elektrik_saatlik');
     const sonSaat = sonEleman((sa || []).map((r) => r.zaman).filter(Boolean).sort());
     const sonYakit = sonEleman((ak || []).map((r) => r.tarih).filter(Boolean).sort());
     const sonElektrik = sonEleman((el2 || []).map((r) => r.zaman).filter(Boolean).sort());
-    if (sa || ak || el2) yaz('#durum-izleme', 'acik', [sonYakit ? 'Akaryakıt ' + gunMetin(sonYakit, true) : null, sonSaat ? 'trafik ' + gunMetin(sonSaat, true) + ' ' + sonSaat.slice(11, 16) : null,
-      sonElektrik ? 'elektrik ' + sonElektrik.slice(11, 16) : null].filter(Boolean).join(' · '));
+    const parca = (ad, t, saatli) => {
+      if (!t) return null;
+      const n = gunFarki(t);
+      return { eski: n > ESKI_GUN, metin: ad + ' ' + gunMetin(t, true) + (saatli ? ' ' + String(t).slice(11, 16) : '') + (n > ESKI_GUN ? ' (' + eskiMetin(n) + ')' : '') };
+    };
+    const l = [parca('Akaryakıt', sonYakit), parca('trafik', sonSaat, true), parca('elektrik', sonElektrik, true)].filter(Boolean);
+    const izlemeDurum = ['mobilite_saatlik', 'akaryakit_ulke', 'elektrik_saatlik'].map(dosyaDurumu);
+    if (l.length) yaz('#durum-izleme', l.some((p) => p.eski) ? 'uyari' : 'acik', l.map((p) => p.metin).join(' · '));
+    else if (D.guncelHata || (D.dbHazir && !D.cap.db)) yaz('#durum-izleme', 'kapali', 'Akaryakıt, trafik ve elektrik okunamadı');
+    else if (izlemeDurum.every((d) => d !== 'yukleniyor')) yaz('#durum-izleme', 'kapali', izlemeDurum.includes('hata') ? 'Akaryakıt, trafik ve elektrik okunamadı' : 'Akaryakıt, trafik ve elektrik verisi yok');
     else yaz('#durum-izleme', '', 'Akaryakıt, trafik ve elektrik yükleniyor');
   }
   // EVDS izin şeridi: bir seri izin bekliyorsa ya da 12 saniyede hiçbir resmi seri gelmediyse görünür
@@ -113,7 +142,35 @@
     const ev = Object.values(D.evds);
     const izin = ev.some((k) => k.durum === 'izin');
     const sessiz = !!D.cap.mcp && D.evdsBagli !== false && !ev.some((k) => k.durum === 'hazir') && ev.some((k) => k.durum === 'yukleniyor' || k.durum === 'hata') && D.mcpZaman && Date.now() - D.mcpZaman > 12000;
-    $('#evds-izin').hidden = !(izin || sessiz);
+    $('#evds-izin').hidden = evdsYok() || !(izin || sessiz);
+    evdsYokCiz();
+  }
+  // EVDS kullanılamıyorsa resmi serileri kullanan sekmelerde (akaryakıt ve mobilite dışında) tek bir
+  // açıklama: neden ve, izleyici düzeltebiliyorsa, ne yapılacağı. Kutucuklar ve grafikler yalnızca kısa
+  // bir not gösterir. Bağlayıcı sonradan eklense de bu oturum kendiliğinden toparlanmaz; bu yüzden
+  // "sayfayı yenileyin" denir. Sayfa Claude dışında açıldıysa üstteki genel uyarı yeterlidir.
+  const EVDS_EKLE_IZIN = 'Resmi seriler için Claude’da TCMB’nin EVDS bağlayıcısını ekleyin ve bu sayfaya izin verin, sonra sayfayı yenileyin.';
+  function evdsYokAciklama(kod) {
+    if (kod === 'not_in_manifest') return [EVDS_BILDIRIM_NEDEN, EVDS_BILDIRIM_COZUM];
+    if (kod === 'mcp_yok') return ['bu sayfada bağlayıcı kullanımı kapalı ya da izin verilmedi.', EVDS_EKLE_IZIN];
+    if (kod === 'not_granted') return ['bu sayfaya bağlayıcı izni verilmedi (not_granted).', EVDS_EKLE_IZIN];
+    if (kod === 'server_not_connected') return ['EVDS bağlayıcısı Claude hesabınızda ekli ya da bağlı değil (server_not_connected).', EVDS_EKLE_IZIN];
+    if (kod === 'needs_reauth') return ['EVDS bağlayıcısının oturumu sona ermiş (needs_reauth).', 'Claude’da Ayarlar → Bağlayıcılar’dan EVDS’yi yeniden bağlayın, sonra sayfayı yenileyin.'];
+    // Kalanlar (blocked_by_policy, capability_disabled, server_not_found…) izleyicinin ayarıyla düzelmez
+    return ['EVDS bu görünümde kullanılamıyor' + (kod ? ' (' + kod + ')' : '') + '.', ''];
+  }
+  const EVDS_YOK = { imza: '' };
+  function evdsYokCiz() {
+    const s = $('#evds-yok');
+    const goster = claudeIcinde() && evdsYok() && D.sekme !== 'akaryakit-mobilite';
+    s.hidden = !goster;
+    if (!goster) return;
+    const [neden, cozum] = evdsYokAciklama(evdsYokKodu());
+    const imza = neden + cozum;
+    if (imza === EVDS_YOK.imza) return;
+    EVDS_YOK.imza = imza;
+    s.replaceChildren(el('b', { text: 'Resmi seriler (TCMB EVDS) gösterilemiyor: ' }), neden,
+      (cozum ? ' ' + cozum : '') + ' Web TÜFE, akaryakıt, hareketlilik ve elektrik bölümleri EVDS olmadan da çalışır.');
   }
   $('#evds-izin-dugme').addEventListener('click', async (e) => {
     const b = e.currentTarget, m = $('#evds-izin-metin');
@@ -121,6 +178,35 @@
     m.textContent = 'EVDS’ye bağlanılıyor; izin penceresi açılırsa onaylayın…';
     const hata = await evdsIzinIste();
     b.disabled = false;
-    m.textContent = hata ? 'Resmi seriler yüklenemedi (' + hata + '). Claude’da EVDS bağlayıcısının bağlı olduğunu kontrol edip yeniden deneyin.' : 'İzin verildi; resmi seriler yükleniyor…';
+    // Bağlayıcıyı denetleme önerisi yalnızca izleyicinin düzeltebileceği hatalarda
+    m.textContent = !hata ? 'İzin verildi; resmi seriler yükleniyor…'
+      : hata === 'not_in_manifest' ? 'EVDS bu sayfada kullanılamıyor: ' + EVDS_BILDIRIM_NEDEN + ' ' + EVDS_BILDIRIM_COZUM
+        : EVDS_IZLEYICI_COZER.has(hata) ? 'Resmi seriler yüklenemedi (' + hata + '). Claude’da EVDS bağlayıcısının bağlı olduğunu kontrol edip yeniden deneyin.'
+          : IZIN_KODU.has(hata) ? 'Onay verilmedi (' + hata + '). Resmi seriler için düğmeye yeniden basıp açılan pencerede onaylayın.'
+            : 'Resmi seriler yüklenemedi (' + hata + '). Biraz sonra yeniden deneyin.';
   });
-  herDaim.push(bantCiz, durumCiz, evdsIzinCiz);
+
+  // ================================================================ yöntem ve sınırlar notu (alt bilgi)
+  // Notun sabit kısmı govde.html'de; baz günü, sepet yılı, kapsam ve kısmi baz uyarısı veriden doldurulur.
+  function yontemCiz() {
+    const yazMetin = (id, metin) => { const e = $(id); if (e && metin && e.textContent !== metin) e.textContent = metin; };
+    const w = webVeri(), sb = sepetBilgisi();
+    if (w) yazMetin('#yontem-baz', gunMetin(w.ilk.tarih));
+    if (sb) {
+      yazMetin('#yontem-sepet', sepetAdi(sb) + ' ağırlıkları' + (sb.geriDusme ? ' (' + sb.veriYili + ' ağırlıkları henüz yayımlanmadı; o yılın günleri ağırlıklar gelince yeniden hesaplanır)' : ''));
+      if (sb.kapsam != null) yazMetin('#yontem-kapsam', '%' + F[1](sb.kapsam));
+    }
+    // Kısmi baz: önceki ayın yalnızca birkaç günü toplanmışken hesaplanan aylık ya da yıllık değişim
+    const ay = dosya('aylik');
+    if (ay && ay.length && ('aylik_kismi' in ay[0] || 'yillik_kismi' in ay[0])) {
+      const genel = ay.filter((r) => r.seri_kodu === 'TUFE');
+      const gun = (a) => { const r = genel.find((x) => x.ay === a); return r && !yok(r.gun) ? r.gun : null; };
+      const l = [];
+      genel.forEach((r) => {
+        if (kismiMi(r.aylik_kismi)) { const g = gun(ayEkle(r.ay, -1)); l.push(ayMetin(r.ay) + ' aylık değişimi' + (g ? ' (önceki ay yalnızca ' + g + ' toplama günü)' : '')); }
+        if (kismiMi(r.yillik_kismi)) { const g = gun(ayEkle(r.ay, -12)); l.push(ayMetin(r.ay) + ' yıllık değişimi' + (g ? ' (bir yıl önceki ay yalnızca ' + g + ' toplama günü)' : '')); }
+      });
+      if (l.length) yazMetin('#yontem-kismi', l.join(', ') + ' kısmi baza dayanır. Değer korunur ama gösterildiği her yerde “kısmi baz” diye işaretlenir.');
+    }
+  }
+  herDaim.push(bantCiz, durumCiz, evdsIzinCiz, yontemCiz);

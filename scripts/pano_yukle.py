@@ -1,21 +1,25 @@
-"""Web TÜFE Platformu'na (Analiz Masası adresi) günlük dosya yüklemesi için yardımcı.
+"""Web TÜFE Platformu'na günlük dosya yüklemesi için yardımcı.
 
-Zamanlanmış Claude görevi ("webtufe-pano-mansetleri") bunu kullanır:
+Zamanlanmış Claude görevi ("webtufe-pano-mansetleri-2") bunu kullanır; haftalık görev
+("webtufe-haftalik-gorunum-2") yalnızca `webtufe pano` çıktısını okur, bu betiği kullanmaz.
 
   .venv/bin/python scripts/pano_yukle.py durum
       Hangi dosyalar yüklenmeye hazır? JSON yazar: hazir, neden, dosyalar[...]
   .venv/bin/python scripts/pano_yukle.py kaydet <hedef> <yeni_varlik_id> <tarih>
-      Yüklenen dosyanın kimliğini ve tarihini kaydeder (hedef ör. "pano:gunluk").
+      Yüklenen dosyanın kimliğini ve tarihini kaydeder (hedef ör. "analiz:gunluk").
   .venv/bin/python scripts/pano_yukle.py analiz-belgesi <cikti.json>
-      Analiz Masası'nın "veri/guncel" belgesini kayıtlı varlık kimliklerinden yazar.
+      Platformun "veri/guncel" belgesini kayıtlı varlık kimliklerinden yazar.
   .venv/bin/python scripts/pano_yukle.py hazirla <klasör>
       Yüklenmeye hazır dosyaları <klasör>'e kopyalar (önce oradaki .csv'leri siler) ve "durum"
       çıktısına her dosya için "yukleme_dosyasi" yolunu ekler. Claude'un yükleme aracı yalnızca
       oturumun kendi klasöründeki dosyaları kabul ettiği için zamanlanmış görev dosyaları kendi
       klasöründeki bu ayrı alt klasörden yükler.
 
-Hedefler "analiz:<dosya adı>" biçimindedir; dosyaların adresleri platformun "veri/guncel"
-belgesinde tutulur. (Eski "pano:" kayıtları pano_durum.json'da kalabilir; artık kullanılmaz.)
+Hedefler "analiz:<dosya adı>" biçimindedir (önek, platformun eski adı "Analiz Masası"ndan kalma;
+pano_durum.json kayıtları bu adlarla tutulduğu için değiştirilmedi). Dosyaların adresleri
+platformun "veri/guncel" belgesinde tutulur. (Eski "pano:" kayıtları pano_durum.json'da kalabilir;
+artık kullanılmaz.) HEDEFLER yalnızca sayfanın okuduğu dosyaları içerir; tests/test_platform.py
+bunu sayfanın betikleriyle karşılaştırır.
 
 Bir dosya, verisi o hedefe en son yüklenen veriden daha yeniyse ya da aynı günün verisi yüklendikten
 sonra değiştiyse (içerik imzası; eksik şehir/il gün içinde tamamlanınca) hazırdır. (GitHub zamanlanmış
@@ -42,22 +46,19 @@ CIKTI = KOK / "data" / "cikti"
 PANO_DIZIN = CIKTI / "pano"
 DURUM = CIKTI / "pano_durum.json"
 HAM = KOK / "data" / "ham" / "marketfiyati"
-PANO = "https://claude.ai/artifact/EBnsgW9YWx84vQTiunF39Z"
-# 10.12.2026: platform yeni claude.ai hesabında yeniden yayımlandı (eski adres M8R7pxhtN7ZyJqceRbzt8X
-# eski hesapta kaldı). Yükleme kayıtları (pano_durum.json) o gün sıfırlandı.
+# Web TÜFE Platformu. 10.12.2026'da yeni claude.ai hesabında yeniden yayımlandı; yükleme kayıtları
+# (pano_durum.json) o gün sıfırlandı. Eski hesaptaki sayfalar ve eski pano artık yok.
 ANALIZ = "https://claude.ai/artifact/3nZvE45PD4xhdVcAg51PgU"
 
 # hedef -> (artifact, dosya)
-# 25.11.2026'dan beri tüm sekmeler (enflasyon, kişisel enflasyon, makro, akaryakıt ve mobilite,
-# ekonomik analiz, soru penceresi) Analiz Masası adresindeki "Web TÜFE Platformu" sayfasındadır;
-# eski "Web Fiyat Endeksi" panosu (Data türü) artık güncellenmez.
+# Bütün sekmeler (enflasyon, kişisel enflasyon, makro, akaryakıt ve mobilite, ekonomik analiz, soru
+# penceresi) tek sayfadadır. gozlem.csv ve mobilite_gunluk.csv `webtufe pano` ile hâlâ üretilir ama
+# sayfa onları okumadığı için yüklenmez (15.12.2026).
 HEDEFLER = {
     "analiz:mansetler_gercek": (ANALIZ, CIKTI / "mansetler_gercek.csv"),
-    "analiz:gozlem": (ANALIZ, PANO_DIZIN / "gozlem.csv"),
     "analiz:akaryakit_ulke": (ANALIZ, PANO_DIZIN / "akaryakit_ulke.csv"),
     "analiz:akaryakit_il": (ANALIZ, PANO_DIZIN / "akaryakit_il.csv"),
     "analiz:mobilite_saatlik": (ANALIZ, PANO_DIZIN / "mobilite_saatlik.csv"),
-    "analiz:mobilite_gunluk": (ANALIZ, PANO_DIZIN / "mobilite_gunluk.csv"),
     "analiz:elektrik_saatlik": (ANALIZ, PANO_DIZIN / "elektrik_saatlik.csv"),
     "analiz:elektrik_gunluk": (ANALIZ, PANO_DIZIN / "elektrik_gunluk.csv"),
     "analiz:elektrik_haftalik": (ANALIZ, PANO_DIZIN / "elektrik_haftalik.csv"),
@@ -77,7 +78,6 @@ SURUM = {
     "aylik.csv": ("gunluk.csv", "tarih"),
     "agirliklar.csv": ("gunluk.csv", "tarih"),
     "mobilite_saatlik.csv": ("mobilite_saatlik.csv", "zaman"),
-    "mobilite_gunluk.csv": ("mobilite_saatlik.csv", "zaman"),
     "mobilite_haftalik.csv": ("mobilite_saatlik.csv", "zaman"),
     "mobilite_pencereler.csv": ("mobilite_saatlik.csv", "zaman"),
     "elektrik_saatlik.csv": ("elektrik_saatlik.csv", "zaman"),
@@ -123,8 +123,7 @@ def durum() -> dict:
     bugun = _bugun()
     kayit = _kayitlar()["veri_setleri"]
     gunler = sorted(p.name.split("=", 1)[1] for p in HAM.glob("tarih=*") if any(p.glob("*.parquet")))
-    sonuc = {"bugun": bugun, "son_toplama": gunler[-1] if gunler else None, "pano": PANO, "analiz": ANALIZ,
-             "dosyalar": []}
+    sonuc = {"bugun": bugun, "son_toplama": gunler[-1] if gunler else None, "analiz": ANALIZ, "dosyalar": []}
     for hedef, (artifact, yol) in HEDEFLER.items():
         tarih = _dosya_tarihi(yol)
         imza = _imza(yol)
@@ -166,8 +165,8 @@ def hazirla(klasor: str) -> dict:
 
 
 def kaydet(hedef: str, varlik_id: str, tarih: str) -> dict:
-    if ":" not in hedef:
-        hedef = "pano:" + hedef
+    if ":" not in hedef:                   # önek verilmediyse platformun hedefi
+        hedef = "analiz:" + hedef
     if hedef not in HEDEFLER:
         raise SystemExit(f"Bilinmeyen hedef: {hedef}")
     k = _kayitlar()
@@ -180,7 +179,8 @@ def kaydet(hedef: str, varlik_id: str, tarih: str) -> dict:
 
 
 def analiz_belgesi(cikti: str) -> dict:
-    """Analiz Masası'nın veri/guncel belgesi: her dosyanın en son yüklenen varlığı."""
+    """Platformun veri/guncel belgesi: her dosyanın en son yüklenen varlığı (yalnızca HEDEFLER'dekiler;
+    listeden çıkarılan dosyaların eski kayıtları belgeye girmez)."""
     kayit = _kayitlar()["veri_setleri"]
     dosyalar, tarihler = {}, []
     for hedef in HEDEFLER:

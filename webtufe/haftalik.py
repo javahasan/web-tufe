@@ -1,4 +1,4 @@
-"""Analiz Masası'ndaki haftalık görünüm için Web TÜFE verisi.
+"""Web TÜFE Platformu'ndaki haftalık görünüm için Web TÜFE verisi.
 
 Haftalık rapor her pazartesi zamanlanmış Claude göreviyle yazılır. Görev yorum metnini kendisi
 yazar, ama rapordaki sayılar ve grafik verisi bu modülün ürettiği "veriler"den gelir. Böylece
@@ -6,7 +6,7 @@ grafikler modele yazdırılmış sayılardan değil, hesaplanmış veriden çizi
 EVDS) görev tarafından ayrı veri kimlikleriyle ve "resmi" kaynak etiketiyle eklenir; Web TÜFE
 ile aynı seride birleştirilmez.
 
-Çıktı biçimi Analiz Masası'nın rapor paketidir:
+Çıktı biçimi Web TÜFE Platformu'nun rapor paketidir:
   {hafta, baslangic, bitis, olusturma, istatistik, veriler: {w1: {kaynak, baslik, aciklama, sorgu,
    satir_sayisi, satirlar}, ...}, rapor: null}
 """
@@ -92,6 +92,12 @@ def haftalik_veri(pano: Path | None = None, bugun: date | None = None, ust: int 
         "artan_madde_sayisi": int((d["deger"] > 0).sum()), "dusen_madde_sayisi": int((d["deger"] < 0).sum()),
         "degismeyen_madde_sayisi": int((d["deger"] == 0).sum()),
     }
+    # Ağırlıkları kullanılan TÜİK sepetinin yılı (pano/gunluk.csv'de varsa). Ocak'ta yeni yılın sepeti
+    # gelene kadar önceki yılınki kullanılır; rapor bunu söyleyebilsin.
+    if "sepet_yili" in gunluk.columns:
+        sy = gunluk.loc[gunluk["tarih"] == bitis, "sepet_yili"].dropna()
+        if len(sy):
+            istatistik["sepet_yili"] = int(sy.max())
     return {"hafta": f"{yil}-W{hafta:02d}", "baslangic": baslangic, "bitis": bitis,
             "olusturma": int(datetime.now().timestamp() * 1000), "istatistik": istatistik,
             "veriler": veriler, "rapor": None}

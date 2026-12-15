@@ -1,4 +1,4 @@
-.venv/
+.venv*/
 __pycache__/
 *.egg-info/
 .pytest_cache/
@@ -12,8 +12,10 @@ data/ham/**/*.tmp
 # Pano dosyaları her gün `webtufe pano` ile yeniden üretilir
 data/cikti/pano/
 .claude/
-pano/test/gercek_test.html
-pano/test/analiz_test.html
-pano/test/gercek_test_akaryakit.html
 pano/test/platform_test.html
 pano/test/platform_veri/
+# Yerel gizli bilgiler ve kişisel ayarlar (ör. EPİAŞ şifresi bir .env'e yazılırsa) depoya girmesin
+.env
+.env.*
+*.local
+build/

@@ -33,6 +33,10 @@
   const gunEkle = (t, n) => new Date(Date.parse(String(t).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const ayEkle = (ay, n) => { const d = new Date(Date.UTC(+ay.slice(0, 4), +ay.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
   const bugunTR = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
+  // Bir tarihin (ya da "YYYY-AA-GG SS:DD" zamanının günü) bugünden (TR) kaç gün önce olduğu
+  const gunFarki = (t) => (t ? Math.round((Date.parse(bugunTR()) - Date.parse(String(t).slice(0, 10))) / 864e5) : null);
+  // Kısmi baz bayrağı CSV'den "True"/"False" metni olarak gelir (aylik_kismi, yillik_kismi)
+  const kismiMi = (v) => v === true || v === 1 || /^(true|1|evet)$/i.test(String(v == null ? '' : v).trim());
   const zamanMetin = (ms) => { try { return new Date(ms).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } };
   const kucuk = (s) => String(s || '').toLocaleLowerCase('tr');
   const $ = (s, r = document) => r.querySelector(s);
@@ -58,8 +62,9 @@
   const D = {
     // Her yetenek kendi hazır bayrağıyla gelir; biri diğerini beklemez (veriler EVDS'yi beklemesin)
     cap: { db: null, user: null, sample: null, downloads: null, mcp: null }, dbHazir: false, mcpHazir: false, sampleHazir: false, uid: null,
-    guncel: null, dosya: {}, evds: {}, evdsBagli: null, sekme: 'enflasyon', surum: 0,
+    guncel: null, guncelHata: null, dosya: {}, evds: {}, evdsBagli: null, sekme: 'enflasyon', surum: 0,
   };
+  const claudeIcinde = () => !!(window.claude && typeof window.claude.use === 'function');
   let cizimBekliyor = false;
   const cizimler = {};          // sekme -> çizim işlevi
   const herDaim = [];            // her yenilemede çalışan çizimler (bant, durum çipleri)
@@ -74,7 +79,7 @@
       yapildi = true;
       cizimBekliyor = false;
       const fn = cizimler[D.sekme];
-      try { if (fn) fn(); } catch (e) { console.error(e); tani('cizim-hata', D.sekme + ' ' + e.message); }
+      try { if (fn) fn(); } catch (e) { console.error(e); }
       herDaim.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
     };
     requestAnimationFrame(ciz);
@@ -104,26 +109,38 @@
     if (k.url === url && (k.durum === 'hazir' || k.durum === 'yukleniyor')) return k;
     k.url = url; k.durum = k.satirlar ? 'hazir' : 'yukleniyor';
     fetch(String(url)).then((y) => { if (!y.ok) throw new Error(ad + ' okunamadı (' + y.status + ')'); return y.text(); })
-      .then((metin) => { if (k.url !== url) return; k.satirlar = csvOku(metin); k.durum = 'hazir'; tani('dosya', ad + ' ' + k.satirlar.length); yenidenCiz(); })
-      .catch((e) => { console.warn(e); tani('dosya-hata', ad + ' ' + (e && e.message)); if (k.url === url) { k.durum = 'hata'; yenidenCiz(); } });
+      .then((metin) => { if (k.url !== url) return; k.satirlar = csvOku(metin); k.durum = 'hazir'; yenidenCiz(); })
+      .catch((e) => { console.warn(e); if (k.url === url) { k.durum = 'hata'; yenidenCiz(); } });
     return k;
   }
   // Satırları döndürür; dosya hazır değilse null
   const dosya = (ad) => { const k = D.dosya[ad] || dosyaYukle(ad); return k.durum === 'hazir' || (k.satirlar && k.durum === 'yukleniyor') ? k.satirlar : null; };
-  const dosyaDurumu = (ad) => (D.dosya[ad] ? D.dosya[ad].durum : (D.guncel ? 'yok' : 'yukleniyor'));
+  // veri/guncel belgesi gelmeden önce her dosya "yükleniyor"dur; geldikten sonra belgede adı yoksa "yok"
+  const dosyaDurumu = (ad) => (!D.guncel ? 'yukleniyor' : D.dosya[ad] ? D.dosya[ad].durum : 'yok');
+  // Yükleme iskeleti (kutucuklardaki hareketli çubuk) yalnızca bu doğruyken gösterilir; okunamadı ya da
+  // yüklenmedi gibi kesin durumlarda iskelet değil "—" ve nedeni yazılır.
+  const dosyaYukleniyor = (...adlar) => !veriHataMetni() && adlar.some((ad) => dosyaDurumu(ad) === 'yukleniyor');
 
   function guncelDinle() {
-    if (!D.cap.db) { yenidenCiz(); return; }
-    let sure = setTimeout(() => { if (!D.guncel) { tani('guncel-sessiz'); D.guncel = { dosyalar: {} }; yenidenCiz(); } }, 10000);
+    if (!D.cap.db) { D.guncel = { dosyalar: {} }; yenidenCiz(); return; }
+    // Belge 10 saniyede gelmezse ya da okunamazsa bu bir hatadır: sayfa sonsuza dek "yükleniyor" demez.
+    // Belge sonradan gelirse hata kalkar.
+    const sure = setTimeout(() => { if (!D.guncel) { D.guncelHata = 'zaman aşımı'; D.guncel = { dosyalar: {} }; yenidenCiz(); } }, 10000);
     D.cap.db.doc('veri/guncel').onSnapshot((snap) => {
       clearTimeout(sure);
-      tani('guncel', snap.exists ? 'var' : 'yok');
+      D.guncelHata = null;
       // Veritabanından gelen nesneler salt okunurdur; değiştirmek yerine kopyası alınır
       const v = snap.exists ? (snap.data() || {}) : {};
       D.guncel = { ...v, dosyalar: { ...(v.dosyalar || {}) } };
       Object.keys(D.guncel.dosyalar).forEach((ad) => { if (!TEMBEL_DOSYA.has(ad) || D.dosya[ad]) dosyaYukle(ad); });
       yenidenCiz();
-    }, (e) => { clearTimeout(sure); console.warn(e); tani('guncel-hata', (e && e.code) + ' ' + (e && e.message)); D.guncel = { dosyalar: {} }; yenidenCiz(); });
+    }, (e) => { clearTimeout(sure); console.warn(e); D.guncelHata = (e && e.code) || 'okuma hatası'; D.guncel = { dosyalar: {} }; yenidenCiz(); });
+  }
+  // Veriler hiç okunamıyorsa nedeni; okunabiliyorsa null. Bütün bölümler aynı metni gösterir.
+  function veriHataMetni() {
+    if (D.dbHazir && !D.cap.db) return claudeIcinde() ? 'Veriler okunamıyor: bu görünümde sayfanın veritabanı kullanılamıyor (Claude’da oturum açık olmalı).' : 'Veriler yalnızca sayfa Claude içinde açıldığında okunur.';
+    if (D.guncelHata) return 'Veriler okunamadı (' + D.guncelHata + '). Sayfayı yenileyip yeniden deneyin.';
+    return null;
   }
 
   // Bir serinin satırlarını tarihe göre gruplar: Map(kod -> satırlar)
@@ -252,14 +269,13 @@
       k.durum = 'hazir'; k.hata = null;
       k.zaman = (sonuc && sonuc.cache && sonuc.cache.storedAt) || Date.now();
       if (D.evdsBagli !== true) D.evdsBagli = true;
-      tani('evds-veri', id + (sonuc && sonuc.cache ? ' önbellek' : ''));
-    } catch (e) { k.durum = 'hata'; k.hata = e.message; tani('evds-cozum', id + ' ' + e.message); }
+    } catch (e) { k.durum = 'hata'; k.hata = e.message; }
   }
   function evdsIzle(id, bitti) {
     const k = D.evds[id];
     if (D.evdsBagli === false) { k.durum = 'yok'; bitti(); yenidenCiz(); return; }
     const girdi = k.girdi = evdsGirdi(id);
-    const sure = setTimeout(() => { tani('evds-sessiz', id); bitti(); yenidenCiz(); }, 20000);   // yanıtsız istek sırayı tıkamasın
+    const sure = setTimeout(() => { bitti(); yenidenCiz(); }, 20000);   // yanıtsız istek sırayı tıkamasın
     try {
       k.birak = D.cap.mcp.watchTool(EVDS_SUNUCU, 'get_series_data', girdi, (ev) => {
         clearTimeout(sure);
@@ -267,7 +283,6 @@
         if (ev.type === 'data') evdsVeri(id, ev.result);
         else {
           const h = ev.error || {}, kod = h.code;
-          tani('evds-hata', id + ' ' + kod + ' ' + (h.message || ''));
           if (IZIN_KODU.has(kod)) { if (!(k.satirlar && k.satirlar.length)) k.durum = 'izin'; }
           else if (YETKI_HATASI.has(kod)) { k.durum = 'yok'; k.satirlar = []; k.hata = kod; if (kod !== 'not_in_manifest') D.evdsBagli = false; }
           else {
@@ -281,13 +296,12 @@
         }
         yenidenCiz();
       }, { cache: EVDS_ONBELLEK });
-    } catch (e) { clearTimeout(sure); bitti(); k.durum = 'hata'; k.hata = e.message; tani('evds-kayit', id + ' ' + e.message); }
+    } catch (e) { clearTimeout(sure); bitti(); k.durum = 'hata'; k.hata = e.message; }
   }
   // İzin isteyen düğme: izleme çağrıları izin penceresi açamaz; kullanıcının basmasıyla yapılan tek
   // bir çağrı pencereyi açar. İzin verilince bekleyen bütün seriler sıraya yeniden girer.
   async function evdsIzinIste() {
     const bekleyen = Object.keys(D.evds).find((id) => D.evds[id].durum !== 'hazir') || 'tufe_y';
-    tani('evds-izin-dugmesi', bekleyen);
     try {
       const sonuc = await D.cap.mcp.callTool(EVDS_SUNUCU, 'get_series_data', evdsGirdi(bekleyen), { cache: EVDS_ONBELLEK });
       if (!D.evds[bekleyen]) D.evds[bekleyen] = { durum: 'bekliyor', satirlar: [] };
@@ -296,7 +310,6 @@
       evdsYenidenBaslat();
       return null;
     } catch (e) {
-      tani('evds-izin-hata', (e && e.code) + ' ' + (e && e.message));
       return (e && e.code) || 'hata';
     } finally { yenidenCiz(); }
   }
@@ -318,28 +331,32 @@
   }
   const evdsSatir = (id) => { const k = evds(id); return k.durum === 'hazir' ? k.satirlar : null; };
   function evdsYetenekHazir() { Object.keys(D.evds).forEach((id) => { if (D.evds[id].durum === 'bekliyor') evdsBaslat(id); }); }
-  // EVDS kutusunun boş durum metni
+  // EVDS bu sayfada kullanılamıyor mu: yetenek yok (izin verilmedi ya da Claude dışında), bağlayıcı
+  // bağlı değil ya da biten bütün istekler yetki hatasıyla düştü (not_in_manifest dahil). O zaman
+  // "bekleniyor" denmez; sayfanın üstünde tek bir açıklama şeridi görünür (07_bant.js).
+  function evdsYok() {
+    if (D.evdsBagli === false || (D.mcpHazir && !D.cap.mcp)) return true;
+    if (D.evdsBagli === true) return false;
+    const l = Object.values(D.evds);
+    return l.some((k) => k.durum === 'yok') && !l.some((k) => k.durum === 'hazir' || k.durum === 'izin' || k.durum === 'hata');
+  }
+  // EVDS kullanılamıyorsa nedeni: yetki hatasının kodu ya da 'mcp_yok' (bağlayıcı yeteneği hiç gelmedi)
+  const evdsYokKodu = () => (D.mcpHazir && !D.cap.mcp ? 'mcp_yok' : (Object.values(D.evds).find((k) => k.durum === 'yok' && k.hata) || {}).hata || null);
+  // İzleyicinin kendisinin düzeltebileceği durumlar: bağlayıcıyı ekler, yeniden bağlar ya da sayfaya izin
+  // verir. "Bağlayıcıyı ekleyin, izin verin, yenileyin" önerisi yalnızca bunlarda verilir; not_in_manifest
+  // ayrı metin alır (bağlayıcıyı eklemek onu düzeltmez, öneri izleyiciyi boşuna uğraştırırdı).
+  const EVDS_IZLEYICI_COZER = new Set(['mcp_yok', 'server_not_connected', 'not_granted', 'needs_reauth']);
+  // not_in_manifest iki durumda gelir ve kod ikisini ayırmaz: sayfanın yetenek bildiriminde EVDS yoktur ya
+  // da izleyici bu sayfa için EVDS'yi kapatmış (ilk izin sorusunu reddetmek de bunu yapar). İkisi birden
+  // söylenir; ilkini izleyici sayfanın izin ayarlarından düzeltir, ikincisini yalnızca sayfa sahibi.
+  // İzin yeniden açılınca açık oturum her zaman kendiliğinden toparlanmaz; bu yüzden yenileme de önerilir.
+  const EVDS_BILDIRIM_NEDEN = 'sayfanın EVDS izni tanımlı değil ya da bu sayfa için EVDS’yi kapattınız.';
+  const EVDS_BILDIRIM_COZUM = 'Kapattıysanız sayfanın izin ayarlarından yeniden açın; değilse sayfa sahibinin yetenek bildirimini güncellemesi gerekir. İzni açtıktan sonra gerekirse sayfayı yenileyin.';
+  // EVDS kutusunun boş durum metni (kısa; nedeni ve çözümü üstteki şeritte)
   function evdsBosMetin(id) {
     const k = evds(id);
-    if (k.durum === 'yok') return D.cap.mcp ? 'EVDS bağlantısı yok. Claude’da TCMB’nin EVDS bağlayıcısını bağlayıp bu sayfaya izin verin.' : 'Resmi seriler yalnızca Claude içinde açıldığında okunur.';
+    if (k.durum === 'yok') return claudeIcinde() ? 'EVDS bu sayfada kullanılamıyor; sayfanın üstündeki nota bakın.' : 'Resmi seriler yalnızca sayfa Claude içinde açıldığında okunur.';
     if (k.durum === 'izin') return 'EVDS izni bekleniyor: sayfanın üstündeki “Resmi serileri yükle” düğmesine basın.';
     if (k.durum === 'hata') return 'EVDS’den okunamadı: ' + (k.hata || 'bilinmeyen hata');
     return 'EVDS’den okunuyor…';
   }
-
-  // ---------------------------------------------------------------- tanı kaydı
-  // Açılıştaki adımların zamanı ve hata kodları, yalnızca izleyicinin kendi kayıt alanına
-  // (data/users/<kimlik>/tani) yazılır; yükleme sorunlarını uzaktan görmek içindir.
-  const TANI = { t0: Date.now(), olay: [] };
-  function tani(ad, ek) { if (TANI.olay.length < 250) TANI.olay.push([Date.now() - TANI.t0, ad, ek == null ? null : String(ek).slice(0, 240)]); }
-  window.addEventListener('error', (e) => tani('js-hata', (e.message || '') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
-  window.addEventListener('unhandledrejection', (e) => { const r = e.reason || {}; tani('soz-hata', (r.code || '') + ' ' + (r.message || String(r))); });
-  function taniKaydet(neden) {
-    if (!D.cap.db || !D.uid) return;
-    const durumlar = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.durum + (v.hata ? ':' + String(v.hata).slice(0, 80) : '')]));
-    const belge = { tur: 'tani', neden, surum: 'platform-7', zaman: Date.now(), sure_ms: Date.now() - TANI.t0, sekme: D.sekme, gorunur: document.visibilityState,
-      dbHazir: D.dbHazir, mcpHazir: D.mcpHazir, mcpVar: !!D.cap.mcp, sampleVar: !!D.cap.sample, evdsBagli: D.evdsBagli, guncel: D.guncel ? Object.keys(D.guncel.dosyalar || {}).length : null,
-      dosyalar: durumlar(D.dosya), evds: durumlar(D.evds), olay: TANI.olay };
-    try { D.cap.db.doc('data/users/' + D.uid + '/tani').set(belge).catch(() => {}); } catch (e) { /* kayıt isteğe bağlı */ }
-  }
-  [10000, 40000].forEach((ms) => setTimeout(() => taniKaydet(ms / 1000 + ' sn'), ms));

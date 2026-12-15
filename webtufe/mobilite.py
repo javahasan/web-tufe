@@ -20,10 +20,15 @@ mevsim etkisi düşer; geriye kalan değişim daha çok isteğe bağlı hareketl
 
 Sınırlar: indeks tıkanıklıktır, araç sayısı değil; zirve saatlerde tavana yaklaşır. Yağmur ve kar
 tıkanıklığı artırıp isteğe bağlı yolculuğu azaltır; hava düzeltmesi henüz yok. Yalnızca İstanbul.
+
+Takvim bakımı: config/takvim.yaml'daki `takvim_son_gun`den sonraki günlerin okul durumu bilinmez;
+bu günler baz olamaz ve yıllık karşılaştırmalar boşalır. Son güne TAKVIM_UYARI_GUN kala `hesapla`
+UYARI yazar; `webtufe bakim` de aynı denetimi yapar.
 """
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -33,8 +38,14 @@ import yaml
 
 from .ayarlar import CIKTI, CONFIG, HAM
 
+log = logging.getLogger(__name__)
+
 SAATLIK = HAM / "ibb_trafik" / "saatlik.csv"
 CIKIS = CIKTI / "mobilite"
+# takvim_son_gun'e bu kadar gün kala uyarılır (MEB yeni yılın takvimini genelde yaz başında açıklar)
+TAKVIM_UYARI_GUN = 60
+# Her yıl aynı tarihteki resmi tatiller (ay, gün); takvim uzatılırken unutulmasın diye denetlenir
+SABIT_TATILLER = [(1, 1), (4, 23), (5, 1), (5, 19), (7, 15), (8, 30), (10, 29)]
 
 # ad -> (gün tipleri, ilk saat, son saat (dahil), tür, açıklama)
 PENCERELER = {
@@ -82,6 +93,43 @@ def takvim_yukle(yol: Path | None = None) -> Takvim:
     okul = [(g(a), g(b)) for a, b in h.get("okul_tatili", [])]
     return Takvim(resmi_tatil={g(x) for x in h.get("resmi_tatil", [])}, yarim_gun={g(x) for x in h.get("yarim_gun", [])},
                   okul_tatili=okul, ilk_gun=g(h.get("takvim_ilk_gun", "2024-09-09")), son_gun=g(h["takvim_son_gun"]))
+
+
+def sabit_tatil_eksikleri(takvim: Takvim) -> list[date]:
+    """Takvim aralığında olup resmi_tatil listesinde bulunmayan sabit tarihli tatiller."""
+    eksik = []
+    for yil in range(takvim.ilk_gun.year, takvim.son_gun.year + 1):
+        for ay, gun in SABIT_TATILLER:
+            g = date(yil, ay, gun)
+            if takvim.ilk_gun <= g <= takvim.son_gun and g not in takvim.resmi_tatil:
+                eksik.append(g)
+    return eksik
+
+
+def takvim_denetimi(takvim: Takvim, bugun: date | None = None) -> list[tuple[bool, str]]:
+    """Tarihe bağlı takvim bakımı: [(dikkat gerekiyor mu, kısa metin)]."""
+    bugun = bugun or date.today()
+    kalan = (takvim.son_gun - bugun).days
+    son = takvim.son_gun.strftime("%d.%m.%Y")
+    if kalan < 0:
+        k = [(True, f"Okul takvimi bitti (son gün {son}, {-kalan} gün önce); trafik ve elektrik yıllık "
+                    "karşılaştırmaları boş. MEB takvimini config/takvim.yaml'a ekleyin.")]
+    elif kalan <= TAKVIM_UYARI_GUN:
+        k = [(True, f"Okul takvimi bitiyor (son gün {son}, {kalan} gün kaldı). MEB yeni yıl takvimini ve "
+                    "resmi tatilleri config/takvim.yaml'a ekleyin.")]
+    else:
+        k = [(False, f"Okul takvimi tanımlı (son gün {son}, {kalan} gün var).")]
+    eksik = sabit_tatil_eksikleri(takvim)
+    if eksik:
+        k.append((True, "Takvimde eksik sabit resmi tatiller: " + ", ".join(g.isoformat() for g in eksik)))
+    return k
+
+
+def takvim_uyar(takvim: Takvim, bugun: date | None = None) -> None:
+    """Takvim bakımı gerekiyorsa UYARI yazar (mobilite ve elektrik hesabında)."""
+    for dikkat, metin in takvim_denetimi(takvim, bugun):
+        if dikkat:
+            log.warning(metin)
 
 
 def gun_bilgisi(gunler: list[date], takvim: Takvim) -> pd.DataFrame:
@@ -221,9 +269,11 @@ def bayram_ekle(h: pd.DataFrame, p: pd.DataFrame, takvim: Takvim, pencere: str) 
     return o.sort_values("hafta_basi").reset_index(drop=True)
 
 
-def hesapla(saatlik_yol: Path | None = None, cikis: Path | None = None, takvim: Takvim | None = None) -> dict:
+def hesapla(saatlik_yol: Path | None = None, cikis: Path | None = None, takvim: Takvim | None = None,
+            bugun: date | None = None) -> dict:
     saatlik = pd.read_csv(saatlik_yol or SAATLIK, dtype={"zaman": str})
     takvim = takvim or takvim_yukle()
+    takvim_uyar(takvim, bugun)
     gunler_list = sorted(pd.to_datetime(saatlik["zaman"]).dt.date.unique())
     gunler = gun_bilgisi(gunler_list, takvim)
     p = bazlari_ekle(pencere_degerleri(saatlik, gunler), gunler)

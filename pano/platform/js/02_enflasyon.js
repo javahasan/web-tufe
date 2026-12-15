@@ -18,11 +18,58 @@
     if (!genel.length) return null;
     return { seriler, genel, son: sonEleman(genel), ilk: genel[0], gunler: genel.map((r) => r.tarih) };
   }
-  const webBekliyorMetin = () => (dosyaDurumu('gunluk') === 'hata' ? 'Web TÜFE dosyası okunamadı.' : !D.cap.db && D.dbHazir ? 'Web TÜFE verisi yalnızca Claude içinde açıldığında okunur.' : 'Web TÜFE verisi yükleniyor…');
+  // Web TÜFE bölümünün boş durum metni; `ad` eksik olan dosya (verilmezse günlük endeks dosyası).
+  // Dosya yüklenmemişse ya da okunamadıysa bunu söyler, sonsuza dek "yükleniyor" demez.
+  const webBekliyorMetin = (ad) => {
+    const h = veriHataMetni();
+    if (h) return h;
+    const d = dosyaDurumu(ad || 'gunluk');
+    if (d === 'hata') return 'Web TÜFE dosyası okunamadı. Sayfayı yenileyip yeniden deneyin.';
+    if (d === 'yok') return 'Web TÜFE dosyası bu sayfaya henüz yüklenmedi.';
+    if (d === 'hazir' && !ad) return 'Web TÜFE dosyasında genel endeks yok.';
+    return 'Web TÜFE verisi yükleniyor…';
+  };
+
+  // Sepet yılı ve kapsam veriden gelir (sabit yıl ya da oran yazılmaz). Kapsam: market eşleme kuralı
+  // olan maddelerin TÜİK ağırlığı / bütün sepetin ağırlığı (agirliklar.csv). gunluk.csv'de sepet_yili
+  // varsa son günün kullandığı sepet odur; son günün yılı sepet yılından büyükse o yılın TÜİK
+  // ağırlıkları henüz yoktur ve önceki yılın sepeti kullanılıyordur (görünür uyarı; ağırlıklar
+  // gelince o yılın günleri yeniden hesaplanır).
+  function sepetBilgisi() {
+    const ag = dosya('agirliklar');
+    if (!ag || !ag.length) return null;
+    const top = d3.sum(ag, (r) => r.agirlik || 0);
+    const kurali = d3.sum(ag.filter((r) => r.market_kurali === 'evet'), (r) => r.agirlik || 0);
+    const yillar = ag.map((r) => r.yil).filter((v) => !yok(v));
+    const w = webVeri();
+    const yil = w && !yok(w.son.sepet_yili) ? w.son.sepet_yili : yillar.length ? d3.max(yillar) : null;
+    const veriYili = w ? Number(String(w.son.tarih).slice(0, 4)) : null;
+    return { yil, kapsam: top > 0 ? kurali / top * 100 : null, veriYili, geriDusme: !!(yil && veriYili && veriYili > yil) };
+  }
+  const sepetAdi = (sb) => 'TÜİK ' + (sb && sb.yil ? sb.yil + ' ' : '') + 'sepet';
+  function webGirisCiz(w) {
+    const sb = sepetBilgisi();
+    const metin = 'İstanbul (Anadolu), Ankara ve İzmir’de 7 market zincirinden her gün toplanan raf fiyatları; ' + sepetAdi(sb) + ' ağırlıklarıyla.'
+      + (sb && sb.kapsam != null ? ' İzlenen maddelerin sepetteki payı %' + F[1](sb.kapsam) + '.' : '')
+      + ' Baz: ilk toplama günü' + (w ? ' (' + gunMetin(w.ilk.tarih) + ')' : '') + ' = 100.';
+    const g = $('#web-giris');
+    if (g.textContent !== metin) g.textContent = metin;
+    const u = $('#web-sepet-uyari');
+    u.hidden = !(sb && sb.geriDusme);
+    if (!u.hidden) {
+      const m = sb.veriYili + ' için TÜİK sepet ağırlıkları henüz yok; ' + sb.veriYili + ' günleri ' + sb.yil + ' sepetiyle hesaplanıyor. TÜİK ' + sb.veriYili + ' ağırlıklarını yayımlayınca bu günler yeniden hesaplanır ve değerler değişebilir.';
+      if (u.lastChild == null || u.lastChild.textContent !== m) u.replaceChildren(el('b', { text: 'Uyarı: önceki yılın sepeti. ' }), m);
+    }
+  }
 
   function webKpiCiz(w) {
     const kap = $('#web-kpi');
-    if (!w) { kap.replaceChildren(...['Genel endeks', 'Önceki toplamaya göre', 'B göstergesi', 'Kapsam'].map((e) => kpi({ kaynak: 'web', etiket: e, bekliyor: true, altBekliyor: webBekliyorMetin() }))); return; }
+    if (!w) {
+      // İskelet yalnızca dosya gerçekten yüklenirken; okunamadı, yüklenmedi ya da genel endeks yoksa "—" ve nedeni
+      const bekliyor = dosyaYukleniyor('gunluk'), metin = webBekliyorMetin();
+      kap.replaceChildren(...['Genel endeks', 'Önceki toplamaya göre', 'B göstergesi', 'Kapsam'].map((e) => kpi({ kaynak: 'web', etiket: e, bekliyor, deger: '—', alt: metin, altBekliyor: metin })));
+      return;
+    }
     const { son, genel, ilk } = w;
     const onceki = genel.length > 1 ? genel[genel.length - 2] : null;
     const bSeri = w.seriler.get('TUFE_B') || [];
@@ -35,7 +82,7 @@
       kpi({ kaynak: 'web', etiket: 'Önceki toplamaya göre', deger: B.isaretli(son.gunluk_degisim), sinif: yonSinif(son.gunluk_degisim, false),
         alt: onceki ? gunMetin(onceki.tarih, true) + ' → ' + gunMetin(son.tarih, true) : 'İlk toplama günü', spark: genel.map((r) => r.gunluk_degisim).filter((v) => !yok(v)) }),
       kpi({ kaynak: 'web', etiket: 'B göstergesi, başlangıçtan', deger: bSon ? B.isaretli(bSon.endeks - 100) : '—', alt: bSon ? 'İşlenmemiş gıda, enerji, alkol, tütün ve altın hariç · kapsam %' + F[1](bSon.kapsam) : 'Veri yok', spark: bSeri.map((r) => r.endeks) }),
-      kpi({ kaynak: 'web', etiket: 'Kapsam', deger: '%' + F[1](son.kapsam), alt: (maddeSayisi ? maddeSayisi + ' madde · ' : '') + 'TÜİK sepet ağırlığının fiyatı izlenen payı' }),
+      kpi({ kaynak: 'web', etiket: 'Kapsam', deger: '%' + F[1](son.kapsam), alt: (maddeSayisi ? maddeSayisi + ' madde · ' : '') + sepetAdi(sepetBilgisi()) + ' ağırlığının fiyatı izlenen payı' }),
     );
   }
 
@@ -64,14 +111,18 @@
       referanslar: [{ y: 100, ad: 'Baz = 100', sag: true }], ipBicim: (v) => B.sayi(v, 2), yBicim: (v) => B.sayi(v, 1),
     });
     const bosluk = [];
-    for (let i = 1; i < w.gunler.length; i++) { const a = Date.parse(w.gunler[i - 1]), b = Date.parse(w.gunler[i]); if ((b - a) / 864e5 > 1) bosluk.push(gunMetin(gunEkle(w.gunler[i - 1], 1), true) + '–' + gunMetin(gunEkle(w.gunler[i], -1), true)); }
-    $('#web-seyir-not').textContent = bosluk.length ? 'Toplama yapılmayan günler (' + bosluk.join(', ') + ') çizgiyle birleştirilir.' : '';
+    for (let i = 1; i < w.gunler.length; i++) {
+      const a = gunEkle(w.gunler[i - 1], 1), b = gunEkle(w.gunler[i], -1);
+      if (a <= b) bosluk.push(a === b ? gunMetin(a, true) : gunMetin(a, true) + '–' + gunMetin(b, true));   // tek gün "2 Ara–2 Ara" yazılmasın
+    }
+    // "Toplama yapılmayan" değil: 2 ve 10 Aralık'ta toplama yapıldı ama kaynak yenilenmemişti (Yöntem notu)
+    $('#web-seyir-not').textContent = bosluk.length ? 'Market fiyatı alınamayan günler (' + bosluk.join(', ') + ') çizgiyle birleştirilir.' : '';
   }
 
   function webYayginlikCiz(w) {
     const kap = $('#web-yayginlik-icerik');
     const sd = dosya('son_degisimler'), mi = dosya('madde_endeksleri'), ag = dosya('agirliklar');
-    if (!w || !sd) { bosYaz(kap, webBekliyorMetin()); return; }
+    if (!w || !sd) { bosYaz(kap, webBekliyorMetin(w ? 'son_degisimler' : null)); return; }
     const maddeler = sd.filter((r) => r.duzey === 'madde' && !yok(r.gunluk));
     if (!maddeler.length) { bosYaz(kap, 'Karşılaştırma için en az iki toplama günü gerekiyor.'); return; }
     const agirlik = {};
@@ -128,14 +179,14 @@
     let satirlar = [], aciklama;
     if (E.donem === 'gunluk') {
       const sd = dosya('son_degisimler');
-      if (!sd) { bosYaz(kap, webBekliyorMetin()); return; }
+      if (!sd) { bosYaz(kap, webBekliyorMetin('son_degisimler')); return; }
       const l = sd.filter((r) => r.duzey === 'madde' && !yok(r.gunluk));
       satirlar = l.map((r) => ({ ad: r.seri_adi, deger: r.gunluk }));
       const t = (l[0] || {}).tarih;
       aciklama = 'Önceki toplamaya göre' + (t ? ' (' + gunMetin(t) + ')' : '') + ', madde endeksi % değişim';
     } else {
       const mi = dosya('madde_endeksleri');
-      if (!mi) { bosYaz(kap, webBekliyorMetin()); return; }
+      if (!mi) { bosYaz(kap, webBekliyorMetin('madde_endeksleri')); return; }
       const m = seriGrupla(mi.filter((r) => !yok(r.endeks)), 'seri_kodu', 'tarih');
       satirlar = [...m.values()].filter((l) => l.length > 1).map((l) => ({ ad: sonEleman(l).seri_adi, deger: sonEleman(l).endeks - 100 }));
       aciklama = 'İlk toplama gününden bu yana madde endeksi % değişim';
@@ -218,6 +269,7 @@
 
   cizimler.enflasyon = () => {
     const w = webVeri();
+    webGirisCiz(w);
     webKpiCiz(w);
     webSeyirCiz(w);
     webYayginlikCiz(w);

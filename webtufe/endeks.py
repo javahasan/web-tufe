@@ -6,15 +6,22 @@
    hesaplanır (önceki gözlem en fazla `eslesme_penceresi_gun` gün önce olmalı).
    Aykırı oranlar atılır. Madde içi günlük değişim, oranların GEOMETRİK
    ortalamasıdır (zincirleme Jevons). Madde endeksi bu değişimle günlük güncellenir.
+   Kaynakta eşleşme penceresinden uzun kesinti olursa aradaki fiyat değişimleri
+   endekse yansımaz; `hesapla` bunu UYARI olarak yazar (yöntem değişmez).
 3. Üst düzey: Laspeyres. Ağırlıklar TÜİK sepetinden gelir ve yıl içinde sabittir.
    Her Ocak'ta yeni ağırlıklara geçilir; bağlantı günü önceki yılın son günüdür
    (Web TÜFE: "Aralık ayının son günü önce yeni yılın ağırlıklarıyla hesaplanır").
+   Yeni yılın sepeti henüz yoksa (TÜİK Şubat başında yayımlar) önceki yılınki
+   kullanılır: bu UYARI olarak yazılır ve günlük çıktının `sepet_yili` sütununda
+   görünür. Yeni sepet gelince o yılın günleri yeni ağırlıklarla yeniden hesaplanır.
    Kapsanmayan veya o gün verisi olmayan maddelerin ağırlığı, kapsanan maddelere
    orantılı dağıtılır (Web TÜFE: "ağırlıklar 100'e tamamlanmıştır"). Yıl içinde
    kapsama giren madde, girdiği güne kadar dahil olduğu serinin seyrini izlemiş
    sayılır; böylece seri kırılmaz.
 4. Aylık endeks: ayın ilk 24 gününün geometrik ortalaması (Web TÜFE); ayın 24'ü
-   geçince kesinleşir.
+   geçince kesinleşir. Bu pencerenin `ay_asgari_gun_orani`ndan az günü gözlenen ay
+   "kısmi" sayılır; ona dayanan değişimler `aylik_kismi` / `yillik_kismi` ile
+   işaretlenir ("kısmi baz"; değer silinmez).
 """
 
 from __future__ import annotations
@@ -138,11 +145,13 @@ def madde_endeksleri(ozet: pd.DataFrame, ayar: EndeksAyarlari):
 # --------------------------------------------------------------------------- #
 
 def _yil_agirliklari(sepetler: dict[int, pd.Series], yil: int, maddeler: list[str]) -> np.ndarray:
-    yillar = sorted(sepetler)
-    uygun = [y for y in yillar if y <= yil]
-    secilen = uygun[-1] if uygun else yillar[0]
+    secilen = _secilen_yil(sepetler, yil)
     if secilen != yil:
-        log.debug("%d için %d sepeti kullanılıyor", yil, secilen)
+        # Sessiz geçilmez (K5): o yılın ağırlıkları değil, başka yılın sepeti kullanılıyor.
+        # toplulastir bunu her yıl için bir kez çağırır; uyarı da yıl çifti başına bir kez çıkar.
+        ek = (f" TÜİK {yil} ağırlıklarını yayımlayınca `webtufe sepet --yil {yil}` çalıştırın; "
+              f"{yil} günleri yeni ağırlıklarla yeniden hesaplanır.") if secilen < yil else ""
+        log.warning("%d yılı için TÜİK sepeti yok; %d sepetinin ağırlıkları kullanılıyor.%s", yil, secilen, ek)
     w = sepetler[secilen]
     return np.array([float(w.get(m, 0.0)) for m in maddeler])
 
@@ -229,6 +238,7 @@ def toplulastir(tarihler: pd.DatetimeIndex, maddeler: list[str], I: np.ndarray, 
 
 
 def _secilen_yil(sepetler: dict, yil: int) -> int:
+    """`yil` için kullanılan sepet yılı: o yılınki, yoksa ondan önceki en son sepet."""
     uygun = [y for y in sorted(sepetler) if y <= yil]
     return uygun[-1] if uygun else sorted(sepetler)[0]
 
@@ -266,6 +276,13 @@ def aylik(gunluk: pd.DataFrame, ayar: EndeksAyarlari) -> pd.DataFrame:
     a.loc[onceki_ay != a["ay"] - 1, "aylik_degisim"] = np.nan
     onceki_yil = a.groupby("seri_kodu")["ay"].shift(12)
     a.loc[onceki_yil != a["ay"] - 12, "yillik_degisim"] = np.nan
+    # Kısmi ay: pencerenin (1..aylik_son_gun) yeterince günü gözlenmemiş. Ör. toplamanın başladığı
+    # Kasım 2026'da 24 günün 9'u var; ortalaması ayın sonuna kayık olduğu için ona göre değişim sapar.
+    # Değer silinmez, "kısmi baz" diye işaretlenir (K6).
+    pencere = np.minimum(ayar.aylik_son_gun, a["ay"].dt.days_in_month)
+    a["kismi"] = a["gun"] < ayar.ay_asgari_gun_orani * pencere
+    a["aylik_kismi"] = a["aylik_degisim"].notna() & a.groupby("seri_kodu")["kismi"].shift(1).eq(True)
+    a["yillik_kismi"] = a["yillik_degisim"].notna() & a.groupby("seri_kodu")["kismi"].shift(12).eq(True)
     # Ay, son gün (24'ü) geçildiğinde kesinleşir
     kesinlesme = a["ay"].dt.start_time + pd.Timedelta(days=ayar.aylik_son_gun - 1)
     a["kesin"] = son_veri >= kesinlesme
@@ -283,6 +300,10 @@ def hesapla(ham_desen: str, esleme: pd.DataFrame, sepetler: dict[int, pd.DataFra
     if ozet.empty:
         raise ValueError("Eşleşen gözlem yok; önce `webtufe topla` çalıştırın.")
     tarihler, maddeler, I, aktif = madde_endeksleri(ozet, ayar)
+    for once, sonra in kaynak_kesintileri(tarihler, ayar.eslesme_penceresi_gun):
+        log.warning("Kaynakta uzun kesinti: %s ile %s arası %d gün (eşleşme penceresi %d gün). Bu aralıktaki "
+                    "fiyat değişimleri endekse yansımadı.", once.date(), sonra.date(), (sonra - once).days,
+                    ayar.eslesme_penceresi_gun)
     agirlik = {y: s.set_index("madde_kodu")["agirlik"] for y, s in sepetler.items()}
     A, kapsam = toplulastir(tarihler, maddeler, I, aktif, agirlik, seriler, ayar)
 
@@ -296,9 +317,22 @@ def hesapla(ham_desen: str, esleme: pd.DataFrame, sepetler: dict[int, pd.DataFra
     meta = pd.DataFrame([{"seri_kodu": s.kod, "seri_adi": s.ad, "duzey": s.duzey} for s in seriler])
     gunluk = gunluk.merge(meta, on="seri_kodu")
     gunluk["gunluk_degisim"] = gunluk.sort_values("tarih").groupby("seri_kodu")["endeks"].pct_change() * 100
+    # O gün ağırlıkları kullanılan TÜİK sepetinin yılı (yeni yılın sepeti gelene kadar önceki yıl)
+    sepet_yili = {y: _secilen_yil(agirlik, y) for y in set(tarihler.year)}
+    gunluk["sepet_yili"] = gunluk["tarih"].dt.year.map(sepet_yili).astype("int64")
 
     ay = aylik(gunluk[["tarih", "seri_kodu", "endeks"]], ayar).merge(meta, on="seri_kodu")
     return {"gunluk": gunluk, "aylik": ay, "madde_ozet": ozet}
+
+
+def kaynak_kesintileri(tarihler: pd.DatetimeIndex, pencere_gun: int) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Ardışık iki toplama günü arasında eşleşme penceresinden uzun aralıklar: [(önceki gün, sonraki gün)].
+
+    Bu aralıkta hiçbir fiyat önceki fiyatıyla eşleşemez; aradaki değişimler kaybolur.
+    """
+    t = pd.DatetimeIndex(sorted(tarihler))
+    fark = t[1:] - t[:-1]
+    return [(t[k], t[k + 1]) for k in np.flatnonzero(fark > pd.Timedelta(days=pencere_gun))]
 
 
 def kaydet(sonuc: dict[str, pd.DataFrame], dizin: Path) -> None:

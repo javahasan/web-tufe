@@ -5,6 +5,7 @@ import pytest
 
 from webtufe.eslestirme import esle, kurallari_yukle
 from webtufe.metin import katla
+from webtufe.tuik import sepet_oku, sepet_yillari
 
 
 @pytest.fixture(scope="module")
@@ -83,10 +84,16 @@ def test_eslesmeyen_bos_kalir(kurallar):
     assert df["madde_kodu"].iloc[0] is None
 
 
-def test_kurallardaki_maddeler_sepette_var(kurallar):
-    sepet = pd.read_csv("data/referans/sepet_2026.csv", dtype={"madde_kodu": str})
-    eksik = {k.madde for k in kurallar} - set(sepet["madde_kodu"])
-    assert not eksik, f"Sepette olmayan madde kodları: {eksik}"
+def test_kural_kodlari_bir_sepette_var(kurallar):
+    # Yazım hatası koruması: her kural kodu depodaki sepetlerden en az birinde bulunmalı. En son
+    # sepette olmayan kodlar burada denetlenmez: GitHub işi testleri hesaptan önce çalıştırır ve
+    # yeni yılın sepeti bir kural maddesini çıkarınca endeks her gün dururdu. O durum
+    # `webtufe bakim` ve `webtufe sepet-karsilastir`ta DİKKAT olarak raporlanır (test_sepet_gecisi.py).
+    yillar = sepet_yillari()
+    assert yillar, "data/referans'ta sepet yok"
+    sepetteki = set().union(*(set(sepet_oku(y)["madde_kodu"]) for y in yillar))
+    eksik = {k.madde for k in kurallar} - sepetteki
+    assert not eksik, f"Hiçbir sepette ({yillar}) olmayan madde kodları: {sorted(eksik)}"
 
 
 def test_turkce_katlama():

@@ -1,21 +1,26 @@
 """Komut satırı: webtufe <komut>
 
-  sepet     TÜİK sepetini ve ağırlıklarını indir (data/referans/sepet_<yıl>.csv)
+  sepet     TÜİK sepetini ve ağırlıklarını indir (data/referans/sepet_<yıl>.csv); ardından
+            önceki yılın sepetiyle karşılaştırmayı yazdırır
+  sepet-karsilastir  İki yılın sepet farkı (ağ gerektirmez; yıl geçişi denetimi)
   topla     Bugünün fiyatlarını topla (data/ham/marketfiyati/tarih=.../)
   esle      Ham ürünleri TÜİK maddelerine eşle, eşleşme raporu yaz
   hesapla   Günlük ve aylık endeksleri hesapla (data/cikti/)
   rapor     Son durumu özetle
   mansetler Gerçek fiyatlardan günün manşetleri
-  pano      Pano ve Analiz Masası dosyaları (data/cikti/pano/)
-  haftalik  Analiz Masası'nın haftalık görünümü için Web TÜFE verisi (JSON)
+  pano      Web TÜFE Platformu dosyaları (data/cikti/pano/)
+  haftalik  Web TÜFE Platformu'nun haftalık görünümü için veri (JSON)
   akaryakit EPDK akaryakıt ve LPG fiyatlarını topla (data/ham/epdk/)
   mobilite  İstanbul trafik indeksi: topla (data/ham/ibb_trafik/) ya da hesapla (data/cikti/mobilite/)
   elektrik  EPİAŞ saatlik tüketim: topla (data/ham/epias/) ya da hesapla (data/cikti/elektrik/)
+  bakim     Tarihe bağlı bakım işleri (ağ gerektirmez). Çıkış kodu: 0 sorun yok, 3 dikkat
+            (stdout'un ilk satırı başlıktır), başka kod hata.
 """
 
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from pathlib import Path
 import logging
 import sys
@@ -25,6 +30,8 @@ import pandas as pd
 from .ayarlar import CIKTI, HAM, REFERANS, ayarlari_yukle
 
 KAYNAK = "marketfiyati"
+BAKIM_DIKKAT = 3   # `webtufe bakim` çıkış kodu: dikkat isteyen iş var (Mac tetikleyicisi bunu okur)
+log = logging.getLogger(__name__)
 
 
 def _ham_desen() -> str:
@@ -32,14 +39,16 @@ def _ham_desen() -> str:
 
 
 def _sepetler() -> dict[int, pd.DataFrame]:
-    sepetler = {}
-    for yol in sorted(REFERANS.glob("sepet_*.csv")):
-        yil = int(yol.stem.split("_")[1])
-        sepetler[yil] = pd.read_csv(yol, dtype={c: str for c in
-                                                ["madde_kodu", "alt_sinif_kodu", "sinif_kodu", "grup_kodu", "ana_grup_kodu"]})
+    from .tuik import sepet_oku, sepet_yillari
+    sepetler = {yil: sepet_oku(yil) for yil in sepet_yillari()}
     if not sepetler:
-        raise SystemExit("Sepet bulunamadı. Önce: webtufe sepet --yil 2026")
+        raise SystemExit(f"Sepet bulunamadı. Önce: webtufe sepet --yil {date.today().year}")
     return sepetler
+
+
+def _kural_kodlari() -> set[str]:
+    from .eslestirme import kurallari_yukle
+    return {k.madde for k in kurallari_yukle(KAYNAK)}
 
 
 def _esleme():
@@ -56,6 +65,36 @@ def komut_sepet(a):
     from .tuik import sepeti_kaydet
     s = sepeti_kaydet(a.yil)
     print(f"{a.yil} sepeti: {len(s)} madde, {s['alt_sinif_kodu'].nunique()} alt sınıf -> {REFERANS / f'sepet_{a.yil}.csv'}")
+    # Yıl geçişi denetimi. Sepet yazıldı; karşılaştırma hatası indirmeyi başarısız göstermesin
+    # (iş akışı çıkış kodu sıfır değilse "yayımlanmamış" der).
+    try:
+        _karsilastirmayi_yaz(a.yil)
+    except (Exception, SystemExit) as e:   # noqa: BLE001
+        log.warning("Sepet karşılaştırması yapılamadı: %s", e)
+
+
+def _karsilastirmayi_yaz(yil: int, onceki: int | None = None) -> None:
+    from .tuik import karsilastirma_metni, sepet_karsilastir, sepet_oku, sepet_yillari
+    yillar = sepet_yillari()
+    if yil not in yillar:
+        raise SystemExit(f"{REFERANS / f'sepet_{yil}.csv'} yok. Önce: webtufe sepet --yil {yil}")
+    if onceki is None:
+        onceki = max((y for y in yillar if y < yil), default=None)
+        if onceki is None:
+            print(f"\n{yil} sepetinden önceki bir yılın sepeti yok; karşılaştırma yapılmadı.")
+            return
+    elif onceki not in yillar:
+        raise SystemExit(f"{REFERANS / f'sepet_{onceki}.csv'} yok.")
+    k = sepet_karsilastir(sepet_oku(onceki), sepet_oku(yil), _kural_kodlari())
+    print("\n" + karsilastirma_metni(k))
+
+
+def komut_sepet_karsilastir(a):
+    from .tuik import sepet_yillari
+    yillar = sepet_yillari()
+    if not yillar:
+        raise SystemExit(f"Sepet bulunamadı. Önce: webtufe sepet --yil {date.today().year}")
+    _karsilastirmayi_yaz(a.yil or yillar[-1], a.onceki)
 
 
 def komut_topla(a):
@@ -226,7 +265,11 @@ def komut_rapor(a):
     g = pd.read_parquet(yol)
     ay = pd.read_csv(CIKTI / "aylik.csv", dtype={"seri_kodu": str})
     son = g["tarih"].max()
-    print(f"\n=== Web TÜFE · son veri günü {pd.Timestamp(son).date()} · {g['tarih'].nunique()} gün ===")
+    sepet = ""
+    if "sepet_yili" in g.columns:   # eski çıktılarda yok
+        sy, yil = int(g.loc[g["tarih"] == son, "sepet_yili"].iloc[0]), pd.Timestamp(son).year
+        sepet = f" · TÜİK {sy} sepeti" + (f" (UYARI: {yil} sepeti yok)" if sy != yil else "")
+    print(f"\n=== Web TÜFE · son veri günü {pd.Timestamp(son).date()} · {g['tarih'].nunique()} gün{sepet} ===")
     s = g[(g["tarih"] == son) & g["duzey"].isin(["genel", "ana_grup", "ozel"])].copy()
     s["sira"] = s["duzey"].map({"genel": 0, "ana_grup": 1, "ozel": 2})
     s = s.sort_values(["sira", "seri_kodu"])
@@ -242,6 +285,10 @@ def komut_rapor(a):
         r = t.iloc[0]
         durum = "kesin" if r["kesin"] else "geçici"
         aylik = "henüz yok (önceki ay verisi gerekli)" if pd.isna(r["aylik_degisim"]) else f"%{r['aylik_degisim']:.2f}"
+        if "aylik_kismi" in t.columns and str(r["aylik_kismi"]) == "True":
+            onceki = str(pd.Period(son_ay, "M") - 1)
+            n = ay.loc[(ay["ay"] == onceki) & (ay["seri_kodu"] == "TUFE"), "gun"]
+            aylik += f" · kısmi baz: {onceki} ortalaması yalnızca {int(n.iloc[0])} günden" if len(n) else " · kısmi baz"
         print(f"\n{son_ay} aylık değişim ({durum}, {int(r['gun'])} gün): {aylik}")
 
     m = g[(g["duzey"] == "madde")].sort_values("tarih")
@@ -258,14 +305,39 @@ def komut_rapor(a):
             print(f"  {ad[k][:45]:<46}{v:+7.2f}%")
 
 
+def bakim_kalemleri(bugun: date, takvim_yolu: Path | None = None, referans: Path | None = None,
+                    kural_kodlari: set[str] | None = None) -> list[tuple[bool, str]]:
+    """Tarihe bağlı bakım işleri: [(dikkat gerekiyor mu, kısa metin)]. Ağ ve EVDS gerektirmez."""
+    from .mobilite import takvim_denetimi, takvim_yukle
+    from .tuik import sepet_denetimi
+    kural_kodlari = _kural_kodlari() if kural_kodlari is None else kural_kodlari
+    return takvim_denetimi(takvim_yukle(takvim_yolu), bugun) + sepet_denetimi(bugun, referans, kural_kodlari)
+
+
+def komut_bakim(a):
+    kalemler = bakim_kalemleri(date.fromisoformat(a.bugun) if a.bugun else date.today())
+    dikkat = [m for d, m in kalemler if d]
+    # İlk satır başlık: tetikleyici bildirimde bunu gösterir
+    print(f"Web TÜFE bakım: {len(dikkat)} iş dikkat istiyor" if dikkat else "Web TÜFE bakım: sorun yok")
+    for d, m in kalemler:
+        print(f"{'DİKKAT' if d else 'tamam'}: {m}")
+    if dikkat:
+        raise SystemExit(BAKIM_DIKKAT)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="webtufe", description="Web'den toplanan fiyatlarla günlük TÜFE")
     p.add_argument("-v", "--ayrintili-log", action="store_true")
     alt = p.add_subparsers(dest="komut", required=True)
 
     s = alt.add_parser("sepet", help="TÜİK sepetini indir")
-    s.add_argument("--yil", type=int, default=2026)
+    s.add_argument("--yil", type=int, default=date.today().year)
     s.set_defaults(f=komut_sepet)
+
+    s = alt.add_parser("sepet-karsilastir", help="iki yılın TÜİK sepetini karşılaştır (ağ gerektirmez)")
+    s.add_argument("--yil", type=int, help="yeni yıl (varsayılan: en son sepet)")
+    s.add_argument("--onceki", type=int, help="karşılaştırılacak yıl (varsayılan: ondan önceki en son sepet)")
+    s.set_defaults(f=komut_sepet_karsilastir)
 
     s = alt.add_parser("topla", help="fiyatları topla")
     s.add_argument("--tarih", help="YYYY-AA-GG (varsayılan bugün)")
@@ -288,7 +360,7 @@ def main(argv=None):
     s.add_argument("--tarih", help="YYYY-AA-GG (varsayılan son toplama günü)")
     s.set_defaults(f=komut_mansetler)
 
-    s = alt.add_parser("pano", help="pano ve Analiz Masası dosyaları")
+    s = alt.add_parser("pano", help="Web TÜFE Platformu dosyaları")
     s.set_defaults(f=komut_pano)
 
     s = alt.add_parser("akaryakit", help="EPDK akaryakıt ve LPG fiyatları")
@@ -309,6 +381,10 @@ def main(argv=None):
     s = alt.add_parser("elektrik", help="EPİAŞ saatlik elektrik tüketimi ve göstergeleri")
     s.add_argument("islem", choices=["topla", "hesapla"])
     s.set_defaults(f=komut_elektrik)
+
+    s = alt.add_parser("bakim", help="tarihe bağlı bakım işleri (çıkış kodu 0 sorun yok, 3 dikkat)")
+    s.add_argument("--bugun", help="YYYY-AA-GG (deneme için; varsayılan bugün)")
+    s.set_defaults(f=komut_bakim)
 
     s = alt.add_parser("haftalik", help="haftalık görünüm verisi")
     s.add_argument("--cikti", required=True, help="yazılacak JSON dosyası")

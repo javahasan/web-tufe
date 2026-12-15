@@ -1,8 +1,10 @@
 [project]
 name = "webtufe"
-version = "0.1.0"
+version = "1.0.0"
 description = "Web'den toplanan fiyatlarla günlük tüketici fiyat endeksi (Web TÜFE yöntemi)"
 requires-python = ">=3.11"
+license = "MIT"
+# Yalnızca alt sınırlar; GitHub'daki günlük işin kurduğu tam sürümler constraints.txt'de
 dependencies = [
     "requests>=2.31",
     "pandas>=2.2",
@@ -18,7 +20,9 @@ dev = ["pytest>=8"]
 webtufe = "webtufe.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+# Derleme arka ucu da sabit (pip -c yalıtılmış derleme ortamına uygulanmaz); constraints.txt ile
+# birlikte güncellenir. license = "MIT" (SPDX metni) en az setuptools 77 ister.
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

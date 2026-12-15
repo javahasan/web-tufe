@@ -70,8 +70,12 @@
           const m = [...seriAdlari().values()], q = kucuk(arama), gun = webGunleri();
           const secilen = q ? m.filter((s) => kucuk(s.ad).includes(q) || String(s.kod).startsWith(q)) : m.filter((s) => s.duzey !== 'madde');
           const g = T('gunluk').filter((r) => r.seri_kodu === 'TUFE');
+          const sb = sepetBilgisi();
           return { kaynak: 'Web TÜFE (bu projenin market fiyatlarından günlük endeksi; resmi TÜFE değildir)',
-            kapsam: { baz: gun[0] + ' = 100', ilk_gun: gun[0], son_gun: sonEleman(gun), toplama_gunu_sayisi: gun.length, toplama_gunleri: gun.slice(-40), sepet_agirligindaki_pay_yuzde: g.length ? sonEleman(g).kapsam : null, sehirler: 'İstanbul (Anadolu), Ankara, İzmir', kaynak_site: 'marketfiyati.org.tr' },
+            kapsam: { baz: gun.length ? gun[0] + ' = 100' : null, ilk_gun: gun[0], son_gun: sonEleman(gun), toplama_gunu_sayisi: gun.length, toplama_gunleri: gun.slice(-40), sepet_agirligindaki_pay_yuzde: g.length ? sonEleman(g).kapsam : null,
+              sepet_yili: sb ? sb.yil : null, eslesen_maddelerin_sepet_payi_yuzde: sb && sb.kapsam != null ? Math.round(sb.kapsam * 10) / 10 : null,
+              sepet_notu: sb && sb.geriDusme ? sb.veriYili + ' için TÜİK ağırlıkları henüz yok; ' + sb.veriYili + ' günleri ' + sb.yil + ' sepetiyle hesaplanıyor ve ağırlıklar gelince yeniden hesaplanacak.' : undefined,
+              sehirler: 'İstanbul (Anadolu), Ankara, İzmir', kaynak_site: 'marketfiyati.org.tr' },
             seriler: secilen.slice(0, 60), not: secilen.length > 60 ? (secilen.length - 60) + ' seri daha var; aramayı daralt.' : undefined };
         } },
       { name: 'web_tufe_endeks', description: 'Web TÜFE seri ya da madde kodlarının günlük endeksini (ilk toplama günü = 100) ve önceki toplamaya göre değişimini döndürür. Sonuçtaki veri_kimligi grafikte kullanılır.',
@@ -88,15 +92,19 @@
           const s = seyrelt(satirlar, AZAMI_DONEN);
           return { veri_kimligi: id, sutunlar: ['tarih', 'kod', 'ad', 'endeks', 'gunluk_degisim'], ozet: seriOzeti(satirlar, 'kod', 'tarih', 'endeks'), satirlar: s.satirlar, seyreltildi: s.seyreltildi || undefined };
         } },
-      { name: 'web_tufe_aylik', description: 'Web TÜFE aylık endeksini (ayın ilk 24 gününün geometrik ortalaması), aylık ve yıllık değişimi ve ayın kesin ya da geçici olduğunu döndürür. Aylık değişim için iki ay, yıllık için on üç ay veri gerekir.',
+      { name: 'web_tufe_aylik', description: 'Web TÜFE aylık endeksini (ayın ilk 24 gününün geometrik ortalaması), aylık ve yıllık değişimi ve ayın kesin ya da geçici olduğunu döndürür. Aylık değişim için iki ay, yıllık için on üç ay veri gerekir. Karşılaştırılan ayın yalnızca birkaç günü toplanmışsa (ör. Aralık 2026 aylık değişimi: Kasım’ın yalnızca 9 günü) değişim "kısmi baz" diye işaretlenir (aylik_kismi_baz, yillik_kismi_baz = true); bu değerleri yanıtta ve grafikte her zaman "kısmi baz" diye belirt.',
         inputSchema: { type: 'object', properties: { kodlar: { type: 'array', items: { type: 'string' } } }, required: ['kodlar'] },
         execute: ({ kodlar }) => {
           const k = new Set(kodListesi(kodlar));
-          const satirlar = T('aylik').filter((r) => k.has(r.seri_kodu)).map((r) => ({ ay: r.ay, kod: r.seri_kodu, ad: r.seri_adi, endeks: r.endeks, aylik_degisim: r.aylik_degisim, yillik_degisim: r.yillik_degisim, durum: r.kesin, gun: r.gun }));
+          const ay = T('aylik'), bayrakVar = ay.length > 0 && ('aylik_kismi' in ay[0] || 'yillik_kismi' in ay[0]);
+          const satirlar = ay.filter((r) => k.has(r.seri_kodu)).map((r) => ({ ay: r.ay, kod: r.seri_kodu, ad: r.seri_adi, endeks: r.endeks, aylik_degisim: r.aylik_degisim, yillik_degisim: r.yillik_degisim, durum: r.kesin, gun: r.gun,
+            ...(bayrakVar ? { aylik_kismi_baz: kismiMi(r.aylik_kismi), yillik_kismi_baz: kismiMi(r.yillik_kismi) } : {}) }));
           if (!satirlar.length) throw new Error('Bu kodlar için aylık veri yok.');
-          const id = kaydaEkle('web', 'Web TÜFE aylık endeks', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_aylik', kodlar: [...k] });
+          const kismi = satirlar.some((r) => r.aylik_kismi_baz || r.yillik_kismi_baz);
+          const id = kaydaEkle('web', 'Web TÜFE aylık endeks', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_aylik', kodlar: [...k] }, kismi ? 'kısmi baz işaretli değişimler önceki dönemin eksik verisine dayanır' : '');
           adim('Web TÜFE aylık endeksi okundu', 'web');
-          return { veri_kimligi: id, satirlar: seyrelt(satirlar, AZAMI_DONEN).satirlar };
+          return { veri_kimligi: id, satirlar: seyrelt(satirlar, AZAMI_DONEN).satirlar,
+            not: kismi ? 'aylik_kismi_baz ya da yillik_kismi_baz true olan değişim, karşılaştırılan ayın yalnızca birkaç toplama gününe dayanır (kısmi baz). Değeri kullanabilirsin ama metinde ve grafik başlığında "kısmi baz" diye belirt.' : undefined };
         } },
       { name: 'web_tufe_fiyat', description: 'Madde kodları için her toplama gününde raf fiyatlarının ortanca birim fiyatını (TL/Kg, TL/Lt ya da TL/Adet) döndürür. zincir_kirilimi=true ise zincir zincir verir. Ortanca ürün karmasıyla değişir; enflasyon için endeksi kullan.',
         inputSchema: { type: 'object', properties: { madde_kodlari: { type: 'array', items: { type: 'string' } }, zincir_kirilimi: { type: 'boolean' }, baslangic: { type: 'string' }, bitis: { type: 'string' } }, required: ['madde_kodlari'] },
@@ -110,7 +118,7 @@
           adim('Market fiyatları okundu' + (zk ? ' (zincir bazında)' : ''), 'web');
           return { veri_kimligi: id, satirlar: seyrelt(satirlar, AZAMI_DONEN).satirlar };
         } },
-      { name: 'web_tufe_hareketler', description: 'En çok artan ya da düşen Web TÜFE kalemlerini sıralar. olcu: "baslangictan" (ilk toplama gününden bu yana), "son_gun" (önceki toplamaya göre), "aylik". duzey: "madde" ya da "grup".',
+      { name: 'web_tufe_hareketler', description: 'En çok artan ya da düşen Web TÜFE kalemlerini sıralar. olcu: "baslangictan" (ilk toplama gününden bu yana), "son_gun" (önceki toplamaya göre), "aylik" (son ayın aylık değişimi; önceki ayın yalnızca birkaç günü toplanmışsa satırlarda kismi_baz=true olur ve yanıtta "kısmi baz" diye belirtilmelidir). duzey: "madde" ya da "grup".',
         inputSchema: { type: 'object', properties: { olcu: { type: 'string', enum: ['baslangictan', 'son_gun', 'aylik'] }, yon: { type: 'string', enum: ['artan', 'dusen'] }, duzey: { type: 'string', enum: ['madde', 'grup'] }, n: { type: 'integer', minimum: 1, maximum: 25 } }, required: ['olcu', 'yon'] },
         execute: ({ olcu, yon, duzey, n }) => {
           const adet = Math.max(1, Math.min(25, Number(n) || 10)), dz = duzey === 'grup' ? 'grup' : 'madde';
@@ -121,14 +129,16 @@
               .map((r) => ({ kod: r.seri_kodu, ad: r.ad, deger: r.degisim_yuzde, ilk_tarih: r.ilk_tarih, son_tarih: r.son_tarih }));
           } else {
             const alan = olcu === 'aylik' ? 'aylik' : 'gunluk';
-            satirlar = T('son_degisimler').filter((r) => r.duzey === dz && r[alan] != null).map((r) => ({ kod: r.seri_kodu, ad: r.seri_adi, deger: r[alan], tarih: r.tarih }));
+            satirlar = T('son_degisimler').filter((r) => r.duzey === dz && r[alan] != null).map((r) => ({ kod: r.seri_kodu, ad: r.seri_adi, deger: r[alan], tarih: r.tarih,
+              ...(alan === 'aylik' ? { ay: r.ay, ...(kismiMi(r.aylik_kismi) ? { kismi_baz: true } : {}) } : {}) }));
           }
           satirlar.sort((a, b) => (yon === 'dusen' ? a.deger - b.deger : b.deger - a.deger));
           satirlar = satirlar.slice(0, adet);
           if (!satirlar.length) throw new Error('Bu ölçü için henüz yeterli veri yok.');
-          const id = kaydaEkle('web', 'Web TÜFE: en çok ' + (yon === 'dusen' ? 'düşen' : 'artan') + ' kalemler (' + olcu + ')', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_hareketler', olcu, yon, duzey: dz, n: adet }, 'deger: yüzde değişim');
+          const kismi = satirlar.some((r) => r.kismi_baz);
+          const id = kaydaEkle('web', 'Web TÜFE: en çok ' + (yon === 'dusen' ? 'düşen' : 'artan') + ' kalemler (' + olcu + (kismi ? ', kısmi baz' : '') + ')', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_hareketler', olcu, yon, duzey: dz, n: adet }, 'deger: yüzde değişim' + (kismi ? '; kısmi baz: önceki ayın yalnızca birkaç günü' : ''));
           adim('Web TÜFE hareketleri sıralandı', 'web');
-          return { veri_kimligi: id, satirlar };
+          return { veri_kimligi: id, satirlar, not: kismi ? 'Bu aylık değişimler önceki ayın yalnızca birkaç toplama gününe dayanır (kısmi baz); yanıtta "kısmi baz" diye belirt.' : undefined };
         } },
     ];
   }
@@ -145,7 +155,7 @@
   }
   const kisalt = (s, n) => (s.length > n ? s.slice(0, n) + '\n…(kısaltıldı)' : s);
   function evdsAraclari() {
-    if (D.evdsBagli === false || !D.cap.mcp) return [];
+    if (evdsYok() || !D.cap.mcp) return [];
     return [
       { name: 'evds_kesfet', description: 'TCMB EVDS’de resmi seri arar. adim="kategoriler" kategori ağacını; adim="veri_gruplari" bir kategorinin veri gruplarını (kategori_id, anahtar_kelimeler); adim="seriler" bir veri grubunun serilerini (veri_grubu, anahtar_kelimeler) döndürür. Sık kullanılan kodlar istemde verildi; yetiyorsa bu aracı kullanma.',
         inputSchema: { type: 'object', properties: { adim: { type: 'string', enum: ['kategoriler', 'veri_gruplari', 'seriler'] }, kategori_id: { type: 'integer' }, veri_grubu: { type: 'string' }, anahtar_kelimeler: { type: 'string' } }, required: ['adim'] },
@@ -302,13 +312,15 @@
 
   const SEKME_ADI = { enflasyon: 'Enflasyon Takibi', kisisel: 'Kişisel Enflasyon', makro: 'Makro Göstergeler', 'akaryakit-mobilite': 'Akaryakıt ve Mobilite', analiz: 'Ekonomik Analiz' };
   function istem(soru, mod) {
-    const bugun = bugunTR(), gun = webGunleri(), kisa = mod !== 'whitepaper', evdsAcik = D.evdsBagli !== false && !!D.cap.mcp;
+    const bugun = bugunTR(), gun = webGunleri(), kisa = mod !== 'whitepaper', evdsAcik = !evdsYok() && !!D.cap.mcp, sb = sepetBilgisi();
     const onceki = K.gecmis.slice(-2).map((g) => '- Soru: ' + g.soru + ' → Yanıt: ' + g.baslik + '. ' + g.ozet).join('\n');
     return [
-      'Bir Türk bankasının ekonomi ekibi için çalışan bir analistsin. Aşağıdaki soruyu araçlarla veri okuyarak yanıtla. Bugün ' + bugun + '. Türkçe yaz. Kullanıcı şu an platformun "' + (SEKME_ADI[D.sekme] || '') + '" sekmesinde.',
+      'Türkiye’de fiyatları ve enflasyonu izleyen bir ekonomi analistisin. Aşağıdaki soruyu araçlarla veri okuyarak yanıtla. Bugün ' + bugun + '. Türkçe yaz. Kullanıcı şu an platformun "' + (SEKME_ADI[D.sekme] || '') + '" sekmesinde.',
       '',
       'VERİ KAYNAKLARI — BİRBİRİNE ASLA KARIŞTIRILMAZ:',
-      '1) Web TÜFE: bu projenin marketfiyati.org.tr’den İstanbul (Anadolu), Ankara ve İzmir’de her gün topladığı market fiyatlarından hesapladığı günlük endeks. Baz: ilk toplama günü (' + (gun[0] || '2026-11-12') + ') = 100. Toplama günü sayısı: ' + gun.length + '. Kapsam TÜİK sepetinin market ürünleri (çoğu gıda). Resmi TÜFE değildir; her zaman "Web TÜFE" diye an.',
+      '1) Web TÜFE: bu projenin marketfiyati.org.tr’den İstanbul (Anadolu), Ankara ve İzmir’de her gün topladığı market fiyatlarından hesapladığı günlük endeks. Baz: ilk toplama günü (' + (gun[0] || '2026-11-12') + ') = 100. Toplama günü sayısı: ' + gun.length + '. Kapsam TÜİK sepetinin market ürünleri (çoğu gıda)'
+        + (sb ? '; ağırlıklar ' + sepetAdi(sb) + 'ten' + (sb.kapsam != null ? ', izlenen maddelerin sepetteki payı %' + F[1](sb.kapsam) : '') + (sb.geriDusme ? '; ' + sb.veriYili + ' ağırlıkları henüz yok, bu yılın günleri önceki yılın sepetiyle hesaplanıyor ve sonradan yeniden hesaplanacak (bunu sınır olarak belirt)' : '') : '')
+        + '. Aylık ya da yıllık değişimde araç sonucu "kısmi baz" işaretliyse (karşılaştırılan ayın yalnızca birkaç günü toplanmış) değeri "kısmi baz" diye belirt. Resmi TÜFE değildir; her zaman "Web TÜFE" diye an.',
       '2) Resmi seriler: TCMB EVDS (TÜİK TÜFE ve çekirdek göstergeler, beklenti anketleri, güven endeksleri, kur, faiz, kartlı harcama, mevduat). ' + (evdsAcik
         ? 'EVDS araçları açık. Sık kullanılan kodlar: ' + EVDS_BILINEN.map(([k, a]) => k + ' = ' + a).join('; ') + '. Aylık TÜFE için yıllık değişim formul "3", aylık değişim formul "1". Başka seri gerekirse evds_kesfet ile ara.'
         : 'Bu oturumda EVDS bağlı değil; resmi veri kullanma, gerekirse bunu sınır olarak belirt.'),
@@ -348,7 +360,7 @@
       el('h3', { text: 'Verilere soru sorun' }),
       el('p', { style: { margin: 0 }, text: 'Web TÜFE, resmi seriler (EVDS), akaryakıt, İstanbul hareketliliği ve elektrik tüketiminden veri okuyarak grafikli yanıt hazırlar. Yanıtlar yalnızca size görünür ve kayıtlı yanıtlarda saklanır.' }),
       el('div', { class: 'ornekler' }, ORNEKLER.map((o) => el('button', { type: 'button', class: 'ornek', text: o.metin,
-        disabled: (o.evds && D.evdsBagli === false) || (o.trafik && !trafikVar()) || (o.yakit && !yakitVar()) || (o.elektrik && !elektrikVar()),
+        disabled: (o.evds && evdsYok()) || (o.trafik && !trafikVar()) || (o.yakit && !yakitVar()) || (o.elektrik && !elektrikVar()),
         onclick: () => { $('#sohbet-soru').value = o.metin; $('#sohbet-soru').focus(); } })))));
   }
   function sohbetAc() {

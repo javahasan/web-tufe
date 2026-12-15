@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from webtufe.ayarlar import EndeksAyarlari
-from webtufe.endeks import aylik, madde_endeksleri, madde_gunluk_ozet, toplulastir
+from webtufe.endeks import aylik, hesapla, kaynak_kesintileri, madde_endeksleri, madde_gunluk_ozet, toplulastir
 from webtufe.gostergeler import Seri
 
 
@@ -135,3 +135,93 @@ def test_aylik_ilk_24_gun_geometrik_ortalama():
     assert oca["endeks"] == pytest.approx(100.0)
     assert sub["aylik_degisim"] == pytest.approx(10.0)
     assert bool(oca["kesin"]) and bool(sub["kesin"])
+
+
+# --------------------------------------------------------------------------- #
+# Yıl geçişi (K5), kısmi ay (K6) ve uzun kesinti uyarısı
+# --------------------------------------------------------------------------- #
+
+def test_onceki_yil_sepeti_kullanilinca_yil_basina_bir_uyari(caplog):
+    ayar = EndeksAyarlari()
+    tarihler = pd.DatetimeIndex(["2026-12-31", "2027-01-01", "2027-01-02"])
+    I = np.array([[100.0], [110.0], [121.0]])
+    aktif = np.ones_like(I, dtype=bool)
+    with caplog.at_level("WARNING", logger="webtufe.endeks"):
+        A, _ = toplulastir(tarihler, ["a"], I, aktif, {2026: pd.Series({"a": 1.0})}, [_seri("T", ["a"])], ayar)
+    uyarilar = [r for r in caplog.records if r.levelname == "WARNING"]
+    assert len(uyarilar) == 1
+    assert "2027 yılı için TÜİK sepeti yok; 2026 sepetinin" in uyarilar[0].getMessage()
+    assert A[2, 0] == pytest.approx(121.0)            # yöntem aynı: yalnızca uyarı
+
+
+def _kucuk_sepet(yil, agirlik):
+    return pd.DataFrame({"yil": yil, "madde_kodu": list(agirlik), "agirlik": list(agirlik.values())})
+
+
+def test_hesapla_sepet_yili_sutunu(tmp_path, caplog):
+    ayar = EndeksAyarlari()
+    desen = _ham_yaz(tmp_path, [(t, "a", "z1", "u1", f) for t, f in
+                                [("2026-12-30", 10.0), ("2026-12-31", 11.0), ("2027-01-01", 12.0), ("2027-01-02", 12.0)]])
+    esleme = pd.DataFrame({"urun_id": ["u1"], "madde_kodu": ["m1"]})
+    seriler = [_seri("T", ["m1"])]
+    s26 = _kucuk_sepet(2026, {"m1": 100.0})
+    with caplog.at_level("WARNING", logger="webtufe.endeks"):
+        g = hesapla(desen, esleme, {2026: s26}, seriler, ayar)["gunluk"]
+    assert g["sepet_yili"].dtype == "int64"
+    assert g["sepet_yili"].tolist() == [2026] * 4      # 2027 sepeti yok: önceki yılınki, görünür biçimde
+    assert any("2027 yılı için TÜİK sepeti yok" in r.getMessage() for r in caplog.records)
+
+    g = hesapla(desen, esleme, {2026: s26, 2027: _kucuk_sepet(2027, {"m1": 100.0})}, seriler, ayar)["gunluk"]
+    assert g.sort_values("tarih")["sepet_yili"].tolist() == [2026, 2026, 2027, 2027]
+    # yeni sütun sona eklenir; var olan sütunlar ve sıraları değişmez
+    assert list(g.columns) == ["tarih", "seri_kodu", "endeks", "kapsam", "seri_adi", "duzey", "gunluk_degisim",
+                               "sepet_yili"]
+
+
+def _gunluk(gunler, deger=100.0):
+    return pd.DataFrame({"tarih": pd.DatetimeIndex(gunler), "seri_kodu": "T", "endeks": deger})
+
+
+def test_kasim_2026_kismi_baz_aralik_isaretlenir():
+    ayar = EndeksAyarlari()
+    # Gerçek veri gibi: Kasım 2026'da 9 gün (12'si ve 17-24), Aralık'ta 2 ve 10 hariç 1-24 (kaynak
+    # güncellenmeden toplanan 02.12 ve 10.12 kayıtları gerçek kaynak günlerine, 01.12 ve 09.12'ye taşındı)
+    kasim = ["2026-11-12"] + [f"2026-11-{d}" for d in range(17, 25)]
+    aralik = [f"2026-12-{d:02d}" for d in range(1, 25) if d not in (2, 10)]
+    a = aylik(_gunluk(kasim + aralik), ayar).set_index("ay")
+    assert a.loc["2026-11", "gun"] == 9 and bool(a.loc["2026-11", "kismi"])
+    assert not bool(a.loc["2026-11", "aylik_kismi"])               # Kasım'ın aylık değişimi yok
+    assert not bool(a.loc["2026-12", "kismi"])                     # 24 günün 22'si
+    assert bool(a.loc["2026-12", "aylik_kismi"])                   # baz Kasım kısmi
+    assert not bool(a.loc["2026-12", "yillik_kismi"])
+    assert a.loc["2026-12", "aylik_degisim"] == pytest.approx(0.0)  # değer silinmez
+
+
+def test_yillik_kismi_baz_ve_esik():
+    ayar = EndeksAyarlari()     # 0.6 x 24 = 14,4 -> en az 15 gün
+    gunler = [f"2026-11-{d}" for d in range(17, 25)]                # 8 gün: kısmi
+    gunler += [str(t.date()) for t in pd.date_range("2026-12-01", "2027-12-31") if t.day <= 24]
+    g = _gunluk(gunler)
+    g = g[~((g["tarih"].dt.to_period("M") == "2027-02") & (g["tarih"].dt.day > 15))]   # Şubat 2027: 15 gün
+    g = g[~((g["tarih"].dt.to_period("M") == "2027-03") & (g["tarih"].dt.day > 14))]   # Mart 2027: 14 gün
+    a = aylik(g, ayar).set_index("ay")
+    assert bool(a.loc["2027-11", "yillik_kismi"]) and not bool(a.loc["2027-12", "yillik_kismi"])
+    assert not bool(a.loc["2027-02", "kismi"]) and bool(a.loc["2027-03", "kismi"])
+    assert bool(a.loc["2027-04", "aylik_kismi"]) and not bool(a.loc["2027-03", "aylik_kismi"])
+    # eşik ayarlanabilir
+    a = aylik(g, EndeksAyarlari(ay_asgari_gun_orani=0.3)).set_index("ay")
+    assert not a["kismi"].any()
+
+
+def test_uzun_kaynak_kesintisi_uyarilir(tmp_path, caplog):
+    ayar = EndeksAyarlari(eslesme_penceresi_gun=7)
+    tarihler = pd.DatetimeIndex(["2026-12-01", "2026-12-02", "2026-12-09", "2026-12-18"])
+    # 2 -> 9 Aralık 7 gün: eşleşir; 9 -> 18 Aralık 9 gün: eşleşmez
+    assert kaynak_kesintileri(tarihler, 7) == [(pd.Timestamp("2026-12-09"), pd.Timestamp("2026-12-18"))]
+    desen = _ham_yaz(tmp_path, [(str(t.date()), "a", "z1", "u1", f) for t, f in zip(tarihler, [10.0, 10.0, 10.0, 15.0])])
+    with caplog.at_level("WARNING", logger="webtufe.endeks"):
+        g = hesapla(desen, pd.DataFrame({"urun_id": ["u1"], "madde_kodu": ["m1"]}),
+                    {2026: _kucuk_sepet(2026, {"m1": 100.0})}, [_seri("T", ["m1"])], ayar)["gunluk"]
+    uyarilar = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(uyarilar) == 1 and "2026-12-09 ile 2026-12-18 arası 9 gün" in uyarilar[0]
+    assert g["endeks"].iloc[-1] == pytest.approx(100.0)   # yöntem değişmedi: %50 artış kayboluyor
