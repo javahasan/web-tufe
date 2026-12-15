@@ -1,20 +1,23 @@
-"""Pano ve Analiz Masası için dosyalar.
+"""Web TÜFE Platformu için dosyalar.
 
 Endeks çıktılarından (gunluk.parquet, aylik.csv, madde_gunluk_gozlem.csv) ve ham fiyatlardan
 üretilir. Gerçek veride `webtufe pano` bunları data/cikti/pano/ altına yazar; dosyalar her gün
 yeniden üretildiği için depoya kaydedilmez. Sentetik deneme verisi de aynı biçimi kullanır.
 
-  gunluk.csv            genel, ana grup ve özel göstergelerin günlük endeksi
-  aylik.csv             aylık endeks ve değişimler (ayın 24'ünde kesinleşir)
+  gunluk.csv            genel, ana grup ve özel göstergelerin günlük endeksi (endeks çıktısında
+                        varsa o günün sepet yılı: sepet_yili)
+  aylik.csv             aylık endeks ve değişimler (ayın 24'ünde kesinleşir; endeks çıktısında
+                        varsa kısmi baz bayrakları: aylik_kismi, yillik_kismi)
   son_degisimler.csv    madde ve harcama gruplarının son günlük, aylık ve yıllık değişimi
   gozlem.csv            her gün endekse giren, eşleşen ve aykırı diye atılan gözlem sayısı
-  agirliklar.csv        TÜİK sepeti ve maddenin market eşleme kuralı olup olmadığı
+                        (platform okumaz; yalnızca yerel inceleme için)
+  agirliklar.csv        TÜİK sepeti, sepetin yılı (yil) ve maddenin market eşleme kuralı olup olmadığı
   madde_endeksleri.csv  madde düzeyinde günlük endeks (yalnızca gerçek veri)
   madde_fiyatlari.csv   her gün her madde için ortanca birim fiyat; tüm zincirler ve son
                         günlerde zincir zincir (yalnızca gerçek veri)
 
 Bu dosyalardaki her şey Web TÜFE'dir (bu projenin topladığı fiyatlar). Resmi TÜFE ve diğer
-resmi seriler buraya karışmaz; panoya ayrı kaynak olarak (EVDS) bağlanır.
+resmi seriler buraya karışmaz; platforma ayrı kaynak olarak (EVDS) bağlanır.
 """
 
 from __future__ import annotations
@@ -30,10 +33,21 @@ log = logging.getLogger(__name__)
 
 # Zincir zincir fiyatlar yalnızca son bu kadar toplama günü için yazılır (dosya boyutu).
 ZINCIR_GUN = 28
+# Endeks çıktısında bulunursa olduğu gibi geçirilen sütunlar (eski çıktılarda yoklar)
+GUNLUK_EK = ["sepet_yili"]
+KISMI = ["aylik_kismi", "yillik_kismi"]
 
 
-def pano_yaz(sonuc: dict, sepet: pd.DataFrame, pano: Path, kurallar: set[str]) -> list[Path]:
-    """`sonuc`: {"gunluk", "aylik", "madde_ozet"} (endeks.hesapla çıktısı ya da dosyalardan)."""
+def _bayrak(s: pd.Series) -> pd.Series:
+    """Kısmi baz bayrağı: True/"true"/1/"evet" doğru, boş ya da başka her şey yanlış."""
+    return s.map(lambda v: str(v).strip().lower() in {"true", "1", "1.0", "evet", "kısmi", "kismi"})
+
+
+def pano_yaz(sonuc: dict, sepet: pd.DataFrame, pano: Path, kurallar: set[str], yil: int | None = None) -> list[Path]:
+    """`sonuc`: {"gunluk", "aylik", "madde_ozet"} (endeks.hesapla çıktısı ya da dosyalardan).
+
+    `yil`: agirliklar.csv'ye yazılan sepetin yılı; verilmezse sepetin "yil" sütunundan alınır.
+    Platform sepet yılını ve kapsamı bu dosyadan gösterir (sabit "TÜİK 2026" metni yok)."""
     pano.mkdir(parents=True, exist_ok=True)
     tum = sonuc["gunluk"].copy()
     tum["tarih"] = pd.to_datetime(tum["tarih"])
@@ -49,7 +63,10 @@ def pano_yaz(sonuc: dict, sepet: pd.DataFrame, pano: Path, kurallar: set[str]) -
         g[c] = pd.to_numeric(g[c], errors="coerce").round(3)
     g["kapsam"] = (g["kapsam"] * 100).round(1)
     g = g.sort_values(["seri_kodu", "tarih"])
-    g[["tarih", "seri_kodu", "seri_adi", "duzey", "endeks", "gunluk_degisim", "yillik_degisim", "kapsam"]].to_csv(
+    ek = [c for c in GUNLUK_EK if c in g.columns]
+    if "sepet_yili" in ek:
+        g["sepet_yili"] = pd.to_numeric(g["sepet_yili"], errors="coerce").astype("Int64")
+    g[["tarih", "seri_kodu", "seri_adi", "duzey", "endeks", "gunluk_degisim", "yillik_degisim", "kapsam"] + ek].to_csv(
         pano / "gunluk.csv", index=False)
 
     a = sonuc["aylik"]
@@ -57,7 +74,11 @@ def pano_yaz(sonuc: dict, sepet: pd.DataFrame, pano: Path, kurallar: set[str]) -
     for c in ["endeks", "aylik_degisim", "yillik_degisim"]:
         a[c] = pd.to_numeric(a[c], errors="coerce").round(3)
     a["kesin"] = np.where(a["kesin"].astype(bool), "kesin", "geçici")
-    a[["ay", "seri_kodu", "seri_adi", "duzey", "endeks", "aylik_degisim", "yillik_degisim", "kesin", "gun"]].to_csv(
+    # Kısmi baz (ör. Aralık 2026: Kasım'ın yalnızca 9 günü): değer korunur, bayrak sayfaya taşınır
+    kismi = [c for c in KISMI if c in a.columns]
+    for c in kismi:
+        a[c] = _bayrak(a[c])
+    a[["ay", "seri_kodu", "seri_adi", "duzey", "endeks", "aylik_degisim", "yillik_degisim", "kesin", "gun"] + kismi].to_csv(
         pano / "aylik.csv", index=False)
 
     # Madde ve harcama grupları için son gün / son ay değişimleri (fiyat hareketleri)
@@ -65,7 +86,7 @@ def pano_yaz(sonuc: dict, sepet: pd.DataFrame, pano: Path, kurallar: set[str]) -
     sg = tum[(tum["tarih"] == son_tarih) & tum["duzey"].isin(["madde", "grup"])][
         ["seri_kodu", "seri_adi", "duzey", "gunluk_degisim"]]
     son_ay = a["ay"].max()
-    sa = a[(a["ay"] == son_ay) & a["duzey"].isin(["madde", "grup"])][["seri_kodu", "aylik_degisim", "yillik_degisim"]]
+    sa = a[(a["ay"] == son_ay) & a["duzey"].isin(["madde", "grup"])][["seri_kodu", "aylik_degisim", "yillik_degisim"] + kismi]
     sd = sg.merge(sa, on="seri_kodu", how="left")
     sd["ana_grup_kodu"] = sd["seri_kodu"].str[:2]
     sd["tarih"] = son_tarih.strftime("%Y-%m-%d")
@@ -73,7 +94,9 @@ def pano_yaz(sonuc: dict, sepet: pd.DataFrame, pano: Path, kurallar: set[str]) -
     sd = sd.rename(columns={"gunluk_degisim": "gunluk", "aylik_degisim": "aylik", "yillik_degisim": "yillik"})
     for c in ["gunluk", "aylik", "yillik"]:
         sd[c] = pd.to_numeric(sd[c], errors="coerce").round(3)
-    sd.sort_values("seri_kodu")[["seri_kodu", "seri_adi", "duzey", "ana_grup_kodu", "tarih", "ay", "gunluk", "aylik", "yillik"]].to_csv(
+    for c in kismi:
+        sd[c] = _bayrak(sd[c])          # birleştirmede eşi olmayan satır boş kalır: kısmi değil
+    sd.sort_values("seri_kodu")[["seri_kodu", "seri_adi", "duzey", "ana_grup_kodu", "tarih", "ay", "gunluk", "aylik", "yillik"] + kismi].to_csv(
         pano / "son_degisimler.csv", index=False)
 
     o = sonuc["madde_ozet"].groupby("tarih")[["n_birim", "n_eslesen", "n_aykiri"]].sum().reset_index()
@@ -85,6 +108,10 @@ def pano_yaz(sonuc: dict, sepet: pd.DataFrame, pano: Path, kurallar: set[str]) -
                "ana_grup_kodu", "ana_grup_adi", "agirlik"]].copy()
     s["agirlik"] = s["agirlik"].round(5)
     s["market_kurali"] = np.where(s["madde_kodu"].isin(kurallar), "evet", "hayır")
+    if yil is None and "yil" in sepet.columns:
+        en_son = pd.to_numeric(sepet["yil"], errors="coerce").max()
+        yil = int(en_son) if pd.notna(en_son) else None
+    s["yil"] = pd.array([yil] * len(s), dtype="Int64")
     s.to_csv(pano / "agirliklar.csv", index=False)
     return [pano / f for f in ["gunluk.csv", "aylik.csv", "son_degisimler.csv", "gozlem.csv", "agirliklar.csv"]]
 
@@ -151,7 +178,8 @@ MOBILITE_SUTUNLAR = {
     "mobilite_gunluk.csv": ["tarih", "gun_tipi", "pencere", "tur", "deger", "yillik_degisim", "kisa_sapma", "temiz",
                             "okul_tatili", "resmi_tatil"],
 }
-# Analiz Masası için günlük pencerelerin tamamı (panodaki mobilite_gunluk yalnızca son 120 gün)
+# Platformun soru penceresi için günlük pencerelerin tamamı (mobilite_gunluk yalnızca son 120 gün;
+# platform onu okumaz, yalnızca yerel inceleme için üretilir)
 MOBILITE_SUTUNLAR["mobilite_pencereler.csv"] = MOBILITE_SUTUNLAR["mobilite_gunluk.csv"]
 AKARYAKIT_SUTUNLAR = {
     "akaryakit_ulke.csv": ["tarih", "yakit", "fiyat"],

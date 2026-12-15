@@ -111,8 +111,9 @@ button, select, textarea, input { font: inherit; color: inherit; }
 .marka-isaret svg { display: block; }
 .marka h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.005em; line-height: 1.2; }
 .marka p { margin: 1px 0 0; color: var(--marka-muted); font-size: 13px; }
-.durumlar { display: flex; flex-wrap: wrap; gap: 6px; }
-.durum { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); color: var(--marka-ink); white-space: nowrap; }
+/* Çipler dar ekranda satır kırar: eskime uyarısı eklenince metin uzar ve 375 px'te taşmamalı */
+.durumlar { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
+.durum { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.4; padding: 3px 9px; border-radius: 13px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); color: var(--marka-ink); white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
 .durum i { width: 7px; height: 7px; border-radius: 50%; background: var(--marka-muted); flex: none; }
 .durum.acik i { background: #5fd39a; }
 .durum.uyari i { background: #f0b44c; }
@@ -417,6 +418,10 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 
 .alt-bilgi { color: var(--muted); font-size: 12.5px; padding-block: 0 110px; }
 .alt-bilgi p { margin: 0 0 6px; max-width: 110ch; }
+.yontem { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; max-width: 110ch; }
+.yontem summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.yontem ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; }
+.yontem a { color: var(--accent); }
 .evds-izin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .uyari-serit { background: var(--warn-soft); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; font-size: 13.5px; margin-bottom: 16px; }
 
@@ -453,7 +458,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       <div class="durumlar" aria-live="polite">
         <span class="durum" id="durum-web"><i></i><span>Web TÜFE yükleniyor</span></span>
         <span class="durum kapali" id="durum-evds"><i></i><span>EVDS bekleniyor</span></span>
-        <span class="durum" id="durum-izleme"><i></i><span>Akaryakıt ve trafik yükleniyor</span></span>
+        <span class="durum" id="durum-izleme"><i></i><span>Akaryakıt, trafik ve elektrik yükleniyor</span></span>
       </div>
     </div>
   </div>
@@ -487,6 +492,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       <span id="evds-izin-metin">Resmi seriler (TCMB EVDS) henüz yüklenmedi; bu sayfanın EVDS’yi kullanması için izin gerekebilir.</span>
       <button type="button" class="dugme" id="evds-izin-dugme">Resmi serileri yükle</button>
     </div>
+    <p class="uyari-serit" id="evds-yok" role="status" hidden></p>
 
     <!-- ============================================================ ENFLASYON -->
     <section class="sayfa" id="enflasyon" aria-labelledby="b-enflasyon" hidden>
@@ -500,7 +506,8 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       <div class="blok" id="web-blok">
         <div class="blok-bas">
           <h3><span class="rozet web">Web TÜFE · bu proje · günlük</span> Market fiyatlarından günlük endeks</h3>
-          <p id="web-giris">İstanbul (Anadolu), Ankara ve İzmir’de 7 market zincirinden her gün toplanan raf fiyatları; TÜİK 2026 sepet ağırlıklarıyla. Baz: ilk toplama günü = 100.</p>
+          <p id="web-giris">İstanbul (Anadolu), Ankara ve İzmir’de 7 market zincirinden her gün toplanan raf fiyatları; TÜİK sepet ağırlıklarıyla. Baz: ilk toplama günü = 100.</p>
+          <p class="uyari-not" id="web-sepet-uyari" hidden></p>
         </div>
         <div class="kpi-izgara" id="web-kpi"></div>
         <div class="izgara">
@@ -681,7 +688,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       <div class="sayfa-bas">
         <div>
           <h2 id="b-izleme">Akaryakıt ve Mobilite</h2>
-          <p>EPDK’nın bayi satış fiyatlarından akaryakıt, İBB trafik indeksinden İstanbul hareketliliği, EPİAŞ’tan Türkiye’nin saatlik elektrik tüketimi. Üçü de her gün güncellenir; trafik ve elektrik aynı saat düzeninde karşılaştırılır.</p>
+          <p>EPDK’nın bayi satış fiyatlarından akaryakıt, İBB trafik indeksinden İstanbul hareketliliği, EPİAŞ’tan Türkiye’nin saatlik elektrik tüketimi. Sayfa, verileri yükleyen bilgisayar (Mac) açık olduğu günlerde güncellenir; kaçırılan günler sonradan dolar. Trafik ve elektrik aynı saat düzeninde karşılaştırılır.</p>
         </div>
       </div>
 
@@ -813,7 +820,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
             <label for="hafta-listesi" class="gorsel-gizli">Hafta</label>
             <select class="secim" id="hafta-listesi"></select>
           </div>
-          <p>Her pazartesi Web TÜFE’nin haftalık seyri ve resmi göstergelerle hazırlanan kısa değerlendirme.</p>
+          <p>Her pazartesi Web TÜFE’nin haftalık seyriyle, EVDS bağlıysa resmi göstergelerle de hazırlanan kısa değerlendirme.</p>
         </div>
         <article class="kart" id="haftalik-icerik">
           <p class="bos-durum">Haftalık görünüm yükleniyor…</p>
@@ -825,13 +832,28 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 
 <footer class="dis alt-bilgi">
   <div class="ic">
-    <p>Web TÜFE bu projenin marketfiyati.org.tr fiyatlarından hesapladığı deneysel bir endekstir; TÜİK’in resmi TÜFE’si değildir ve onunla birleştirilmez. Resmi seriler TCMB EVDS’den okunur; TCMB yalnızca veri sağlayıcıdır. Akaryakıt fiyatları EPDK’nın web servislerinden, hareketlilik göstergeleri İBB’nin İstanbul trafik indeksinden (İBB Açık Veri Lisansı), elektrik tüketimi EPİAŞ Şeffaflık Platformu’ndan bu projede derlenir.</p>
+    <p>Web TÜFE bu projenin marketfiyati.org.tr fiyatlarından hesapladığı deneysel bir endekstir; TÜİK’in resmi TÜFE’si değildir ve onunla birleştirilmez. webtufe.com ile bağlantısı yoktur: onun yayımlanmış yönteminden uyarlanmış bağımsız bir hesaplamadır. Resmi seriler TCMB EVDS’den okunur; TCMB yalnızca veri sağlayıcıdır. Akaryakıt fiyatları EPDK’nın web servislerinden, hareketlilik göstergeleri İBB’nin İstanbul trafik indeksinden (İBB Açık Veri Lisansı), elektrik tüketimi EPİAŞ Şeffaflık Platformu’ndan bu projede derlenir.</p>
     <p>Soru penceresindeki yanıtlar ve haftalık görünüm yapay zekâ tarafından üretilir; yanıltıcı olabilir ve yatırım tavsiyesi değildir.</p>
+    <details class="yontem" id="yontem">
+      <summary>Yöntem ve sınırlar</summary>
+      <ul>
+        <li><b>Baz ve sepet.</b> Web TÜFE’nin bazı ilk toplama günüdür (<span id="yontem-baz">12 Kas 2026</span> = 100). Ağırlıklar <span id="yontem-sepet">TÜİK sepet ağırlıkları</span>; market fiyatlarıyla eşleşen maddelerin sepetteki payı <span id="yontem-kapsam">(veri yüklenince gösterilir)</span>. Sepetin geri kalanı izlenmez; Web TÜFE çoğunlukla gıda ve market ürünlerini kapsar.</li>
+        <li><b>Yeni yıl.</b> TÜİK yeni yılın ağırlıklarını yayımlayana kadar önceki yılın sepeti kullanılır ve Enflasyon Takibi sekmesinde uyarı gösterilir; yeni ağırlıklar gelince o yılın günleri yeniden hesaplanır.</li>
+        <li><b>Aylık değişim.</b> Aylık endeks ayın ilk 24 gününün geometrik ortalamasıdır ve ayın 24’ünde kesinleşir. <span id="yontem-kismi">Aralık 2026 aylık değişimi, yalnızca 9 gün içeren Kasım ortalamasına (kısmi baz) dayanır.</span></li>
+        <li><b>Revizyon.</b> Bütün seri her gün ham fiyatlardan yeniden hesaplanır. Ürünler sitedeki en son adlarına göre maddelerle eşleştirildiği için adı değişen bir ürünün geçmişi başka bir maddeye geçebilir; bu yüzden geçmiş günlerin değerleri sonraki hesaplarda biraz değişebilir (genel endekste genellikle 0,01 puandan az, madde düzeyinde daha fazla).</li>
+        <!-- Market boşlukları tek yerde: yeni bir market boşluğu ya da kısmi gün yalnızca bu span içinde
+             düzenlenir (README'deki "Veri boşlukları" tablosuyla birlikte). Akaryakıt cümlesi dışarıdadır. -->
+        <li><b>Bilinen boşluklar.</b> <span id="yontem-market-bosluk">Market fiyatı alınamayan günler: 13–16 Kasım, 2 Aralık ve 10 Aralık 2026. 13–16 Kasım’da otomatik toplama henüz kurulmamıştı (12 Kasım elle toplandı). 2 ve 10 Aralık eksiktir: 1 ve 9 Aralık çalışmaları gece yarısından sonra, kaynak yenilenmeden yapıldı; kayıtlar kaynağın gerçek günlerine (1 ve 9 Aralık) taşındı, kaynağın 2 ve 10 Aralık fiyatları alınamadı. Bu günler endekste yoktur ve grafiklerde çizgiyle birleştirilir. 18 Kasım İstanbul kaydından kaynağın 17 Kasım fiyatlarını taşıyan satırlar (%14,6) çıkarıldı; 15 Aralık İstanbul kaydı aynı gün yeniden toplandı. 16 Aralık 2026’dan itibaren toplama, kaynağın günlük yenilenmesini bekler; yenileme toplama sırasında gelirse eski çıkan sorgular hemen yeniden sorulur.</span> Akaryakıt il fiyatlarında eksik günler: 28 Kasım (kısmi), 29 Kasım, 1, 7 ve 9 Aralık 2026.</li>
+        <li><b>Güncelleme.</b> Veriler, yükleyen bilgisayar (Mac) açık olduğu günlerde sayfaya gelir; kaçırılan günler sonradan dolar. Üstteki durum çipleri son verinin gününü gösterir ve veri 2 günden eskiyse sarı yanar.</li>
+        <li><b>Bağımsızlık.</b> Bu sayfanın webtufe.com ile bağlantısı yoktur. Web TÜFE, webtufe.com’un yayımlanmış yönteminden uyarlanmış bağımsız ve deneysel bir hesaplamadır; TÜİK’in resmi TÜFE’si değildir.</li>
+        <li><b>Kaynak kodu.</b> Hesaplama ve bu sayfanın kodu herkese açık: <a href="https://github.com/javahasan/web-tufe" target="_blank" rel="noopener noreferrer">github.com/javahasan/web-tufe</a>. Kod MIT lisanslıdır; veriler her kaynağın kendi koşullarına tabidir.</li>
+      </ul>
+    </details>
   </div>
 </footer>
 
 <!-- ============================================================ SORU PENCERESİ -->
-<button type="button" class="sohbet-dugme" id="sohbet-ac" aria-controls="sohbet" aria-expanded="false">
+<button type="button" class="sohbet-dugme" id="sohbet-ac" aria-label="Soru sor" aria-controls="sohbet" aria-expanded="false">
   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.5 8.5h7M6.5 11h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
   <span>Soru sor</span>
 </button>
@@ -904,6 +926,10 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   const gunEkle = (t, n) => new Date(Date.parse(String(t).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const ayEkle = (ay, n) => { const d = new Date(Date.UTC(+ay.slice(0, 4), +ay.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
   const bugunTR = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
+  // Bir tarihin (ya da "YYYY-AA-GG SS:DD" zamanının günü) bugünden (TR) kaç gün önce olduğu
+  const gunFarki = (t) => (t ? Math.round((Date.parse(bugunTR()) - Date.parse(String(t).slice(0, 10))) / 864e5) : null);
+  // Kısmi baz bayrağı CSV'den "True"/"False" metni olarak gelir (aylik_kismi, yillik_kismi)
+  const kismiMi = (v) => v === true || v === 1 || /^(true|1|evet)$/i.test(String(v == null ? '' : v).trim());
   const zamanMetin = (ms) => { try { return new Date(ms).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } };
   const kucuk = (s) => String(s || '').toLocaleLowerCase('tr');
   const $ = (s, r = document) => r.querySelector(s);
@@ -929,8 +955,9 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   const D = {
     // Her yetenek kendi hazır bayrağıyla gelir; biri diğerini beklemez (veriler EVDS'yi beklemesin)
     cap: { db: null, user: null, sample: null, downloads: null, mcp: null }, dbHazir: false, mcpHazir: false, sampleHazir: false, uid: null,
-    guncel: null, dosya: {}, evds: {}, evdsBagli: null, sekme: 'enflasyon', surum: 0,
+    guncel: null, guncelHata: null, dosya: {}, evds: {}, evdsBagli: null, sekme: 'enflasyon', surum: 0,
   };
+  const claudeIcinde = () => !!(window.claude && typeof window.claude.use === 'function');
   let cizimBekliyor = false;
   const cizimler = {};          // sekme -> çizim işlevi
   const herDaim = [];            // her yenilemede çalışan çizimler (bant, durum çipleri)
@@ -945,7 +972,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       yapildi = true;
       cizimBekliyor = false;
       const fn = cizimler[D.sekme];
-      try { if (fn) fn(); } catch (e) { console.error(e); tani('cizim-hata', D.sekme + ' ' + e.message); }
+      try { if (fn) fn(); } catch (e) { console.error(e); }
       herDaim.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
     };
     requestAnimationFrame(ciz);
@@ -975,26 +1002,38 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     if (k.url === url && (k.durum === 'hazir' || k.durum === 'yukleniyor')) return k;
     k.url = url; k.durum = k.satirlar ? 'hazir' : 'yukleniyor';
     fetch(String(url)).then((y) => { if (!y.ok) throw new Error(ad + ' okunamadı (' + y.status + ')'); return y.text(); })
-      .then((metin) => { if (k.url !== url) return; k.satirlar = csvOku(metin); k.durum = 'hazir'; tani('dosya', ad + ' ' + k.satirlar.length); yenidenCiz(); })
-      .catch((e) => { console.warn(e); tani('dosya-hata', ad + ' ' + (e && e.message)); if (k.url === url) { k.durum = 'hata'; yenidenCiz(); } });
+      .then((metin) => { if (k.url !== url) return; k.satirlar = csvOku(metin); k.durum = 'hazir'; yenidenCiz(); })
+      .catch((e) => { console.warn(e); if (k.url === url) { k.durum = 'hata'; yenidenCiz(); } });
     return k;
   }
   // Satırları döndürür; dosya hazır değilse null
   const dosya = (ad) => { const k = D.dosya[ad] || dosyaYukle(ad); return k.durum === 'hazir' || (k.satirlar && k.durum === 'yukleniyor') ? k.satirlar : null; };
-  const dosyaDurumu = (ad) => (D.dosya[ad] ? D.dosya[ad].durum : (D.guncel ? 'yok' : 'yukleniyor'));
+  // veri/guncel belgesi gelmeden önce her dosya "yükleniyor"dur; geldikten sonra belgede adı yoksa "yok"
+  const dosyaDurumu = (ad) => (!D.guncel ? 'yukleniyor' : D.dosya[ad] ? D.dosya[ad].durum : 'yok');
+  // Yükleme iskeleti (kutucuklardaki hareketli çubuk) yalnızca bu doğruyken gösterilir; okunamadı ya da
+  // yüklenmedi gibi kesin durumlarda iskelet değil "—" ve nedeni yazılır.
+  const dosyaYukleniyor = (...adlar) => !veriHataMetni() && adlar.some((ad) => dosyaDurumu(ad) === 'yukleniyor');
 
   function guncelDinle() {
-    if (!D.cap.db) { yenidenCiz(); return; }
-    let sure = setTimeout(() => { if (!D.guncel) { tani('guncel-sessiz'); D.guncel = { dosyalar: {} }; yenidenCiz(); } }, 10000);
+    if (!D.cap.db) { D.guncel = { dosyalar: {} }; yenidenCiz(); return; }
+    // Belge 10 saniyede gelmezse ya da okunamazsa bu bir hatadır: sayfa sonsuza dek "yükleniyor" demez.
+    // Belge sonradan gelirse hata kalkar.
+    const sure = setTimeout(() => { if (!D.guncel) { D.guncelHata = 'zaman aşımı'; D.guncel = { dosyalar: {} }; yenidenCiz(); } }, 10000);
     D.cap.db.doc('veri/guncel').onSnapshot((snap) => {
       clearTimeout(sure);
-      tani('guncel', snap.exists ? 'var' : 'yok');
+      D.guncelHata = null;
       // Veritabanından gelen nesneler salt okunurdur; değiştirmek yerine kopyası alınır
       const v = snap.exists ? (snap.data() || {}) : {};
       D.guncel = { ...v, dosyalar: { ...(v.dosyalar || {}) } };
       Object.keys(D.guncel.dosyalar).forEach((ad) => { if (!TEMBEL_DOSYA.has(ad) || D.dosya[ad]) dosyaYukle(ad); });
       yenidenCiz();
-    }, (e) => { clearTimeout(sure); console.warn(e); tani('guncel-hata', (e && e.code) + ' ' + (e && e.message)); D.guncel = { dosyalar: {} }; yenidenCiz(); });
+    }, (e) => { clearTimeout(sure); console.warn(e); D.guncelHata = (e && e.code) || 'okuma hatası'; D.guncel = { dosyalar: {} }; yenidenCiz(); });
+  }
+  // Veriler hiç okunamıyorsa nedeni; okunabiliyorsa null. Bütün bölümler aynı metni gösterir.
+  function veriHataMetni() {
+    if (D.dbHazir && !D.cap.db) return claudeIcinde() ? 'Veriler okunamıyor: bu görünümde sayfanın veritabanı kullanılamıyor (Claude’da oturum açık olmalı).' : 'Veriler yalnızca sayfa Claude içinde açıldığında okunur.';
+    if (D.guncelHata) return 'Veriler okunamadı (' + D.guncelHata + '). Sayfayı yenileyip yeniden deneyin.';
+    return null;
   }
 
   // Bir serinin satırlarını tarihe göre gruplar: Map(kod -> satırlar)
@@ -1123,14 +1162,13 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       k.durum = 'hazir'; k.hata = null;
       k.zaman = (sonuc && sonuc.cache && sonuc.cache.storedAt) || Date.now();
       if (D.evdsBagli !== true) D.evdsBagli = true;
-      tani('evds-veri', id + (sonuc && sonuc.cache ? ' önbellek' : ''));
-    } catch (e) { k.durum = 'hata'; k.hata = e.message; tani('evds-cozum', id + ' ' + e.message); }
+    } catch (e) { k.durum = 'hata'; k.hata = e.message; }
   }
   function evdsIzle(id, bitti) {
     const k = D.evds[id];
     if (D.evdsBagli === false) { k.durum = 'yok'; bitti(); yenidenCiz(); return; }
     const girdi = k.girdi = evdsGirdi(id);
-    const sure = setTimeout(() => { tani('evds-sessiz', id); bitti(); yenidenCiz(); }, 20000);   // yanıtsız istek sırayı tıkamasın
+    const sure = setTimeout(() => { bitti(); yenidenCiz(); }, 20000);   // yanıtsız istek sırayı tıkamasın
     try {
       k.birak = D.cap.mcp.watchTool(EVDS_SUNUCU, 'get_series_data', girdi, (ev) => {
         clearTimeout(sure);
@@ -1138,7 +1176,6 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
         if (ev.type === 'data') evdsVeri(id, ev.result);
         else {
           const h = ev.error || {}, kod = h.code;
-          tani('evds-hata', id + ' ' + kod + ' ' + (h.message || ''));
           if (IZIN_KODU.has(kod)) { if (!(k.satirlar && k.satirlar.length)) k.durum = 'izin'; }
           else if (YETKI_HATASI.has(kod)) { k.durum = 'yok'; k.satirlar = []; k.hata = kod; if (kod !== 'not_in_manifest') D.evdsBagli = false; }
           else {
@@ -1152,13 +1189,12 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
         }
         yenidenCiz();
       }, { cache: EVDS_ONBELLEK });
-    } catch (e) { clearTimeout(sure); bitti(); k.durum = 'hata'; k.hata = e.message; tani('evds-kayit', id + ' ' + e.message); }
+    } catch (e) { clearTimeout(sure); bitti(); k.durum = 'hata'; k.hata = e.message; }
   }
   // İzin isteyen düğme: izleme çağrıları izin penceresi açamaz; kullanıcının basmasıyla yapılan tek
   // bir çağrı pencereyi açar. İzin verilince bekleyen bütün seriler sıraya yeniden girer.
   async function evdsIzinIste() {
     const bekleyen = Object.keys(D.evds).find((id) => D.evds[id].durum !== 'hazir') || 'tufe_y';
-    tani('evds-izin-dugmesi', bekleyen);
     try {
       const sonuc = await D.cap.mcp.callTool(EVDS_SUNUCU, 'get_series_data', evdsGirdi(bekleyen), { cache: EVDS_ONBELLEK });
       if (!D.evds[bekleyen]) D.evds[bekleyen] = { durum: 'bekliyor', satirlar: [] };
@@ -1167,7 +1203,6 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       evdsYenidenBaslat();
       return null;
     } catch (e) {
-      tani('evds-izin-hata', (e && e.code) + ' ' + (e && e.message));
       return (e && e.code) || 'hata';
     } finally { yenidenCiz(); }
   }
@@ -1189,31 +1224,35 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   }
   const evdsSatir = (id) => { const k = evds(id); return k.durum === 'hazir' ? k.satirlar : null; };
   function evdsYetenekHazir() { Object.keys(D.evds).forEach((id) => { if (D.evds[id].durum === 'bekliyor') evdsBaslat(id); }); }
-  // EVDS kutusunun boş durum metni
+  // EVDS bu sayfada kullanılamıyor mu: yetenek yok (izin verilmedi ya da Claude dışında), bağlayıcı
+  // bağlı değil ya da biten bütün istekler yetki hatasıyla düştü (not_in_manifest dahil). O zaman
+  // "bekleniyor" denmez; sayfanın üstünde tek bir açıklama şeridi görünür (07_bant.js).
+  function evdsYok() {
+    if (D.evdsBagli === false || (D.mcpHazir && !D.cap.mcp)) return true;
+    if (D.evdsBagli === true) return false;
+    const l = Object.values(D.evds);
+    return l.some((k) => k.durum === 'yok') && !l.some((k) => k.durum === 'hazir' || k.durum === 'izin' || k.durum === 'hata');
+  }
+  // EVDS kullanılamıyorsa nedeni: yetki hatasının kodu ya da 'mcp_yok' (bağlayıcı yeteneği hiç gelmedi)
+  const evdsYokKodu = () => (D.mcpHazir && !D.cap.mcp ? 'mcp_yok' : (Object.values(D.evds).find((k) => k.durum === 'yok' && k.hata) || {}).hata || null);
+  // İzleyicinin kendisinin düzeltebileceği durumlar: bağlayıcıyı ekler, yeniden bağlar ya da sayfaya izin
+  // verir. "Bağlayıcıyı ekleyin, izin verin, yenileyin" önerisi yalnızca bunlarda verilir; not_in_manifest
+  // ayrı metin alır (bağlayıcıyı eklemek onu düzeltmez, öneri izleyiciyi boşuna uğraştırırdı).
+  const EVDS_IZLEYICI_COZER = new Set(['mcp_yok', 'server_not_connected', 'not_granted', 'needs_reauth']);
+  // not_in_manifest iki durumda gelir ve kod ikisini ayırmaz: sayfanın yetenek bildiriminde EVDS yoktur ya
+  // da izleyici bu sayfa için EVDS'yi kapatmış (ilk izin sorusunu reddetmek de bunu yapar). İkisi birden
+  // söylenir; ilkini izleyici sayfanın izin ayarlarından düzeltir, ikincisini yalnızca sayfa sahibi.
+  // İzin yeniden açılınca açık oturum her zaman kendiliğinden toparlanmaz; bu yüzden yenileme de önerilir.
+  const EVDS_BILDIRIM_NEDEN = 'sayfanın EVDS izni tanımlı değil ya da bu sayfa için EVDS’yi kapattınız.';
+  const EVDS_BILDIRIM_COZUM = 'Kapattıysanız sayfanın izin ayarlarından yeniden açın; değilse sayfa sahibinin yetenek bildirimini güncellemesi gerekir. İzni açtıktan sonra gerekirse sayfayı yenileyin.';
+  // EVDS kutusunun boş durum metni (kısa; nedeni ve çözümü üstteki şeritte)
   function evdsBosMetin(id) {
     const k = evds(id);
-    if (k.durum === 'yok') return D.cap.mcp ? 'EVDS bağlantısı yok. Claude’da TCMB’nin EVDS bağlayıcısını bağlayıp bu sayfaya izin verin.' : 'Resmi seriler yalnızca Claude içinde açıldığında okunur.';
+    if (k.durum === 'yok') return claudeIcinde() ? 'EVDS bu sayfada kullanılamıyor; sayfanın üstündeki nota bakın.' : 'Resmi seriler yalnızca sayfa Claude içinde açıldığında okunur.';
     if (k.durum === 'izin') return 'EVDS izni bekleniyor: sayfanın üstündeki “Resmi serileri yükle” düğmesine basın.';
     if (k.durum === 'hata') return 'EVDS’den okunamadı: ' + (k.hata || 'bilinmeyen hata');
     return 'EVDS’den okunuyor…';
   }
-
-  // ---------------------------------------------------------------- tanı kaydı
-  // Açılıştaki adımların zamanı ve hata kodları, yalnızca izleyicinin kendi kayıt alanına
-  // (data/users/<kimlik>/tani) yazılır; yükleme sorunlarını uzaktan görmek içindir.
-  const TANI = { t0: Date.now(), olay: [] };
-  function tani(ad, ek) { if (TANI.olay.length < 250) TANI.olay.push([Date.now() - TANI.t0, ad, ek == null ? null : String(ek).slice(0, 240)]); }
-  window.addEventListener('error', (e) => tani('js-hata', (e.message || '') + ' @' + (e.lineno || '') + ':' + (e.colno || '')));
-  window.addEventListener('unhandledrejection', (e) => { const r = e.reason || {}; tani('soz-hata', (r.code || '') + ' ' + (r.message || String(r))); });
-  function taniKaydet(neden) {
-    if (!D.cap.db || !D.uid) return;
-    const durumlar = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.durum + (v.hata ? ':' + String(v.hata).slice(0, 80) : '')]));
-    const belge = { tur: 'tani', neden, surum: 'platform-7', zaman: Date.now(), sure_ms: Date.now() - TANI.t0, sekme: D.sekme, gorunur: document.visibilityState,
-      dbHazir: D.dbHazir, mcpHazir: D.mcpHazir, mcpVar: !!D.cap.mcp, sampleVar: !!D.cap.sample, evdsBagli: D.evdsBagli, guncel: D.guncel ? Object.keys(D.guncel.dosyalar || {}).length : null,
-      dosyalar: durumlar(D.dosya), evds: durumlar(D.evds), olay: TANI.olay };
-    try { D.cap.db.doc('data/users/' + D.uid + '/tani').set(belge).catch(() => {}); } catch (e) { /* kayıt isteğe bağlı */ }
-  }
-  [10000, 40000].forEach((ms) => setTimeout(() => taniKaydet(ms / 1000 + ' sn'), ms));
 
   // ================================================================ grafikler
   // Tüm grafikler kabın o anki genişliğine göre çizilir; renkler CSS değişkeni olarak verilir
@@ -1546,11 +1585,58 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     if (!genel.length) return null;
     return { seriler, genel, son: sonEleman(genel), ilk: genel[0], gunler: genel.map((r) => r.tarih) };
   }
-  const webBekliyorMetin = () => (dosyaDurumu('gunluk') === 'hata' ? 'Web TÜFE dosyası okunamadı.' : !D.cap.db && D.dbHazir ? 'Web TÜFE verisi yalnızca Claude içinde açıldığında okunur.' : 'Web TÜFE verisi yükleniyor…');
+  // Web TÜFE bölümünün boş durum metni; `ad` eksik olan dosya (verilmezse günlük endeks dosyası).
+  // Dosya yüklenmemişse ya da okunamadıysa bunu söyler, sonsuza dek "yükleniyor" demez.
+  const webBekliyorMetin = (ad) => {
+    const h = veriHataMetni();
+    if (h) return h;
+    const d = dosyaDurumu(ad || 'gunluk');
+    if (d === 'hata') return 'Web TÜFE dosyası okunamadı. Sayfayı yenileyip yeniden deneyin.';
+    if (d === 'yok') return 'Web TÜFE dosyası bu sayfaya henüz yüklenmedi.';
+    if (d === 'hazir' && !ad) return 'Web TÜFE dosyasında genel endeks yok.';
+    return 'Web TÜFE verisi yükleniyor…';
+  };
+
+  // Sepet yılı ve kapsam veriden gelir (sabit yıl ya da oran yazılmaz). Kapsam: market eşleme kuralı
+  // olan maddelerin TÜİK ağırlığı / bütün sepetin ağırlığı (agirliklar.csv). gunluk.csv'de sepet_yili
+  // varsa son günün kullandığı sepet odur; son günün yılı sepet yılından büyükse o yılın TÜİK
+  // ağırlıkları henüz yoktur ve önceki yılın sepeti kullanılıyordur (görünür uyarı; ağırlıklar
+  // gelince o yılın günleri yeniden hesaplanır).
+  function sepetBilgisi() {
+    const ag = dosya('agirliklar');
+    if (!ag || !ag.length) return null;
+    const top = d3.sum(ag, (r) => r.agirlik || 0);
+    const kurali = d3.sum(ag.filter((r) => r.market_kurali === 'evet'), (r) => r.agirlik || 0);
+    const yillar = ag.map((r) => r.yil).filter((v) => !yok(v));
+    const w = webVeri();
+    const yil = w && !yok(w.son.sepet_yili) ? w.son.sepet_yili : yillar.length ? d3.max(yillar) : null;
+    const veriYili = w ? Number(String(w.son.tarih).slice(0, 4)) : null;
+    return { yil, kapsam: top > 0 ? kurali / top * 100 : null, veriYili, geriDusme: !!(yil && veriYili && veriYili > yil) };
+  }
+  const sepetAdi = (sb) => 'TÜİK ' + (sb && sb.yil ? sb.yil + ' ' : '') + 'sepet';
+  function webGirisCiz(w) {
+    const sb = sepetBilgisi();
+    const metin = 'İstanbul (Anadolu), Ankara ve İzmir’de 7 market zincirinden her gün toplanan raf fiyatları; ' + sepetAdi(sb) + ' ağırlıklarıyla.'
+      + (sb && sb.kapsam != null ? ' İzlenen maddelerin sepetteki payı %' + F[1](sb.kapsam) + '.' : '')
+      + ' Baz: ilk toplama günü' + (w ? ' (' + gunMetin(w.ilk.tarih) + ')' : '') + ' = 100.';
+    const g = $('#web-giris');
+    if (g.textContent !== metin) g.textContent = metin;
+    const u = $('#web-sepet-uyari');
+    u.hidden = !(sb && sb.geriDusme);
+    if (!u.hidden) {
+      const m = sb.veriYili + ' için TÜİK sepet ağırlıkları henüz yok; ' + sb.veriYili + ' günleri ' + sb.yil + ' sepetiyle hesaplanıyor. TÜİK ' + sb.veriYili + ' ağırlıklarını yayımlayınca bu günler yeniden hesaplanır ve değerler değişebilir.';
+      if (u.lastChild == null || u.lastChild.textContent !== m) u.replaceChildren(el('b', { text: 'Uyarı: önceki yılın sepeti. ' }), m);
+    }
+  }
 
   function webKpiCiz(w) {
     const kap = $('#web-kpi');
-    if (!w) { kap.replaceChildren(...['Genel endeks', 'Önceki toplamaya göre', 'B göstergesi', 'Kapsam'].map((e) => kpi({ kaynak: 'web', etiket: e, bekliyor: true, altBekliyor: webBekliyorMetin() }))); return; }
+    if (!w) {
+      // İskelet yalnızca dosya gerçekten yüklenirken; okunamadı, yüklenmedi ya da genel endeks yoksa "—" ve nedeni
+      const bekliyor = dosyaYukleniyor('gunluk'), metin = webBekliyorMetin();
+      kap.replaceChildren(...['Genel endeks', 'Önceki toplamaya göre', 'B göstergesi', 'Kapsam'].map((e) => kpi({ kaynak: 'web', etiket: e, bekliyor, deger: '—', alt: metin, altBekliyor: metin })));
+      return;
+    }
     const { son, genel, ilk } = w;
     const onceki = genel.length > 1 ? genel[genel.length - 2] : null;
     const bSeri = w.seriler.get('TUFE_B') || [];
@@ -1563,7 +1649,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       kpi({ kaynak: 'web', etiket: 'Önceki toplamaya göre', deger: B.isaretli(son.gunluk_degisim), sinif: yonSinif(son.gunluk_degisim, false),
         alt: onceki ? gunMetin(onceki.tarih, true) + ' → ' + gunMetin(son.tarih, true) : 'İlk toplama günü', spark: genel.map((r) => r.gunluk_degisim).filter((v) => !yok(v)) }),
       kpi({ kaynak: 'web', etiket: 'B göstergesi, başlangıçtan', deger: bSon ? B.isaretli(bSon.endeks - 100) : '—', alt: bSon ? 'İşlenmemiş gıda, enerji, alkol, tütün ve altın hariç · kapsam %' + F[1](bSon.kapsam) : 'Veri yok', spark: bSeri.map((r) => r.endeks) }),
-      kpi({ kaynak: 'web', etiket: 'Kapsam', deger: '%' + F[1](son.kapsam), alt: (maddeSayisi ? maddeSayisi + ' madde · ' : '') + 'TÜİK sepet ağırlığının fiyatı izlenen payı' }),
+      kpi({ kaynak: 'web', etiket: 'Kapsam', deger: '%' + F[1](son.kapsam), alt: (maddeSayisi ? maddeSayisi + ' madde · ' : '') + sepetAdi(sepetBilgisi()) + ' ağırlığının fiyatı izlenen payı' }),
     );
   }
 
@@ -1592,14 +1678,18 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       referanslar: [{ y: 100, ad: 'Baz = 100', sag: true }], ipBicim: (v) => B.sayi(v, 2), yBicim: (v) => B.sayi(v, 1),
     });
     const bosluk = [];
-    for (let i = 1; i < w.gunler.length; i++) { const a = Date.parse(w.gunler[i - 1]), b = Date.parse(w.gunler[i]); if ((b - a) / 864e5 > 1) bosluk.push(gunMetin(gunEkle(w.gunler[i - 1], 1), true) + '–' + gunMetin(gunEkle(w.gunler[i], -1), true)); }
-    $('#web-seyir-not').textContent = bosluk.length ? 'Toplama yapılmayan günler (' + bosluk.join(', ') + ') çizgiyle birleştirilir.' : '';
+    for (let i = 1; i < w.gunler.length; i++) {
+      const a = gunEkle(w.gunler[i - 1], 1), b = gunEkle(w.gunler[i], -1);
+      if (a <= b) bosluk.push(a === b ? gunMetin(a, true) : gunMetin(a, true) + '–' + gunMetin(b, true));   // tek gün "2 Ara–2 Ara" yazılmasın
+    }
+    // "Toplama yapılmayan" değil: 2 ve 10 Aralık'ta toplama yapıldı ama kaynak yenilenmemişti (Yöntem notu)
+    $('#web-seyir-not').textContent = bosluk.length ? 'Market fiyatı alınamayan günler (' + bosluk.join(', ') + ') çizgiyle birleştirilir.' : '';
   }
 
   function webYayginlikCiz(w) {
     const kap = $('#web-yayginlik-icerik');
     const sd = dosya('son_degisimler'), mi = dosya('madde_endeksleri'), ag = dosya('agirliklar');
-    if (!w || !sd) { bosYaz(kap, webBekliyorMetin()); return; }
+    if (!w || !sd) { bosYaz(kap, webBekliyorMetin(w ? 'son_degisimler' : null)); return; }
     const maddeler = sd.filter((r) => r.duzey === 'madde' && !yok(r.gunluk));
     if (!maddeler.length) { bosYaz(kap, 'Karşılaştırma için en az iki toplama günü gerekiyor.'); return; }
     const agirlik = {};
@@ -1656,14 +1746,14 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     let satirlar = [], aciklama;
     if (E.donem === 'gunluk') {
       const sd = dosya('son_degisimler');
-      if (!sd) { bosYaz(kap, webBekliyorMetin()); return; }
+      if (!sd) { bosYaz(kap, webBekliyorMetin('son_degisimler')); return; }
       const l = sd.filter((r) => r.duzey === 'madde' && !yok(r.gunluk));
       satirlar = l.map((r) => ({ ad: r.seri_adi, deger: r.gunluk }));
       const t = (l[0] || {}).tarih;
       aciklama = 'Önceki toplamaya göre' + (t ? ' (' + gunMetin(t) + ')' : '') + ', madde endeksi % değişim';
     } else {
       const mi = dosya('madde_endeksleri');
-      if (!mi) { bosYaz(kap, webBekliyorMetin()); return; }
+      if (!mi) { bosYaz(kap, webBekliyorMetin('madde_endeksleri')); return; }
       const m = seriGrupla(mi.filter((r) => !yok(r.endeks)), 'seri_kodu', 'tarih');
       satirlar = [...m.values()].filter((l) => l.length > 1).map((l) => ({ ad: sonEleman(l).seri_adi, deger: sonEleman(l).endeks - 100 }));
       aciklama = 'İlk toplama gününden bu yana madde endeksi % değişim';
@@ -1746,6 +1836,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 
   cizimler.enflasyon = () => {
     const w = webVeri();
+    webGirisCiz(w);
     webKpiCiz(w);
     webSeyirCiz(w);
     webYayginlikCiz(w);
@@ -1761,11 +1852,16 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   // İki ayrı hesap: TÜİK TÜFE ana grupları (resmi, aylık) ve Web TÜFE ana grupları (bu proje, günlük).
   // Kişisel oran, grup değişimlerinin kullanıcının ağırlıklarıyla ağırlıklı ortalamasıdır; iki kaynak
   // hiçbir zaman aynı hesapta kullanılmaz.
+  // kaynakSecildi: izleyici kaynağı kendisi seçti ya da kayıtlı tercihi var. Yoksa ve EVDS bu sayfada
+  // kullanılamıyorsa sekme boş resmi hesap yerine çalışan Web TÜFE kaynağıyla açılır.
   const S = {
-    kaynak: 'resmi', agirlik: { resmi: null, web: null }, imza: '', hesapImza: '',
+    kaynak: 'resmi', kaynakSecildi: false, agirlik: { resmi: null, web: null }, imza: '', hesapImza: '',
     hesap: { resmi: { tutar: 1000, bas: null, son: null, endeks: 'genel' }, web: { tutar: 1000, bas: null, son: null, endeks: 'genel' } },
   };
   const WEB_GRUPLAR = ['01', '05', '09', '13'];
+  // Ağırlık dosyası gelmediyse nedeni (okunamadı ya da yüklenmedi); sonsuza dek "yükleniyor" denmez
+  const agirlikBekliyorMetin = () => veriHataMetni() || (dosyaDurumu('agirliklar') === 'hata' ? 'Sepet ağırlıkları okunamadı. Sayfayı yenileyip yeniden deneyin.'
+    : dosyaDurumu('agirliklar') === 'yok' ? 'Sepet ağırlıkları bu sayfaya henüz yüklenmedi.' : 'Sepet ağırlıkları yükleniyor…');
 
   function varsayilanAgirlik(kaynak) {
     const ag = dosya('agirliklar');
@@ -1814,7 +1910,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     if (v) {
       S.agirlik.resmi = v.resmi && Object.keys(v.resmi).length ? { ...v.resmi } : null;
       S.agirlik.web = v.web && Object.keys(v.web).length ? { ...v.web } : null;
-      if (v.kaynak === 'web' || v.kaynak === 'resmi') S.kaynak = v.kaynak;
+      if (v.kaynak === 'web' || v.kaynak === 'resmi') { S.kaynak = v.kaynak; S.kaynakSecildi = true; }
       S.imza = '';
       yenidenCiz();
     }
@@ -1824,11 +1920,13 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   function agirlikSatirlariCiz() {
     const kap = $('#sepet-satirlar');
     const v = varsayilanAgirlik(S.kaynak), a = agirliklar(S.kaynak);
-    const imza = S.kaynak + '|' + (v ? Object.keys(v).join(',') : '-') + '|' + JSON.stringify(S.agirlik[S.kaynak] || {});
+    // Boş durum metni imzaya girer: ağırlıklar ya da Web TÜFE gelmezken metin "yükleniyor"dan
+    // "okunamadı"ya dönebilir; imza yalnızca grup listesine baksaydı ilk metin ekranda kalırdı.
+    const bos = !v ? agirlikBekliyorMetin() : !Object.keys(v).length ? (webVeri() ? 'Web TÜFE’de henüz ana grup endeksi yok.' : webBekliyorMetin()) : null;
+    const imza = S.kaynak + '|' + (bos || Object.keys(v).join(',')) + '|' + JSON.stringify(S.agirlik[S.kaynak] || {});
     if (imza === S.imza && kap.childElementCount) return;
     S.imza = imza;
-    if (!v) { bosYaz(kap, 'Sepet ağırlıkları yükleniyor…'); return; }
-    if (!Object.keys(v).length) { bosYaz(kap, 'Web TÜFE’de henüz ana grup endeksi yok.'); return; }
+    if (bos) { bosYaz(kap, bos); return; }
     const ad = (k) => (S.kaynak === 'web' ? WEB_ADLAR[k] || GRUP_ADLARI[k] : GRUP_ADLARI[k]);
     kap.replaceChildren(
       el('div', { class: 'agirlik-bas' }, el('span', { text: 'Grup' }), el('span', { text: S.kaynak === 'web' ? 'İzlenen' : 'TÜİK' }), el('span', { text: 'Sizin %' })),
@@ -1846,9 +1944,12 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
         return el('label', { class: 'agirlik-satir', for: g.id }, el('span', { class: 'ad' }, ad(k), el('small', { text: (S.kaynak === 'web' ? 'Web TÜFE ' : 'TÜFE ') + k })), el('span', { class: 'resmi-agirlik', text: F[2](v[k]) }), g);
       }),
     );
+    // Sepet yılı ve kapsam veriden (agirliklar.csv); önceki yılın sepetine düşüldüyse not bunu da söyler
+    const sb = sepetBilgisi();
+    const yilNotu = sb && sb.geriDusme ? ' (' + sb.veriYili + ' ağırlıkları henüz yayımlanmadı)' : '';
     $('#sepet-agirlik-not').textContent = S.kaynak === 'web'
-      ? 'Web TÜFE yalnızca market ürünlerini izler (TÜİK sepet ağırlığının yaklaşık %28’i). Başlangıç değerleri izlenen maddelerin TÜİK 2026 ağırlıklarıdır. Toplamın 100 olması gerekmez.'
-      : 'Başlangıç değerleri TÜİK 2026 sepet ağırlıklarıdır. Her gruba harcamanızın yüzde kaçını ayırdığınızı yazın; toplamın 100 olması gerekmez, oranlar kendiliğinden ölçeklenir.';
+      ? 'Web TÜFE yalnızca market ürünlerini izler' + (sb && sb.kapsam != null ? ' (izlenen maddelerin sepetteki payı %' + F[1](sb.kapsam) + ')' : '') + '. Başlangıç değerleri izlenen maddelerin ' + sepetAdi(sb) + ' ağırlıklarıdır' + yilNotu + '. Toplamın 100 olması gerekmez.'
+      : 'Başlangıç değerleri ' + sepetAdi(sb) + ' ağırlıklarıdır' + yilNotu + '. Her gruba harcamanızın yüzde kaçını ayırdığınızı yazın; toplamın 100 olması gerekmez, oranlar kendiliğinden ölçeklenir.';
     $('#sepet-sifirla').textContent = S.kaynak === 'web' ? 'Başlangıç ağırlıklarına dön' : 'TÜİK ağırlıklarına dön';
   }
 
@@ -1881,13 +1982,20 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     return { w, a, kodlar, top, harita, seri, son, katki };
   }
 
+  // Seyir grafiği ve hesaplayıcı, özet boş durumdayken de çizilir: kendi boş durum metinleri var; yoksa
+  // veri gelmediğinde ilk metinde (ya da boş) kalırlardı.
   function sepetSonucCiz() {
+    sepetOzetCiz();
+    sepetSeyirCiz();
+    hesapCiz();
+  }
+  function sepetOzetCiz() {
     const kap = $('#sepet-sonuc-icerik');
     const baslik = $('#sepet-sonuc-baslik'), alt = $('#sepet-sonuc-alt');
     if (S.kaynak === 'resmi') {
       baslik.textContent = 'Kişisel yıllık enflasyonunuz';
       const r = resmiKisisel();
-      if (!r) { alt.textContent = ''; bosYaz(kap, evds('g01').durum === 'hazir' ? 'Sepet ağırlıkları yükleniyor…' : evdsBosMetin('g01')); return; }
+      if (!r) { alt.textContent = ''; bosYaz(kap, evds('g01').durum === 'hazir' ? agirlikBekliyorMetin() : evdsBosMetin('g01')); return; }
       if (!r.son) { bosYaz(kap, r.kodlar.length ? 'Yıllık değişim için yeterli geçmiş yok.' : 'En az bir gruba ağırlık verin.'); return; }
       const resmi = (evdsSatir('tufe_y') || []).find((x) => x.tarih === r.ay);
       alt.textContent = ayMetin(r.ay) + ', bir önceki yılın aynı ayına göre · TÜİK TÜFE ana grupları';
@@ -1907,7 +2015,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     } else {
       baslik.textContent = 'Kişisel Web TÜFE değişiminiz';
       const r = webKisisel();
-      if (!r) { alt.textContent = ''; bosYaz(kap, webBekliyorMetin()); return; }
+      if (!r) { alt.textContent = ''; bosYaz(kap, webBekliyorMetin(webVeri() ? 'agirliklar' : null)); return; }
       if (!r.son) { bosYaz(kap, r.kodlar.length ? 'Henüz karşılaştırılacak toplama yok.' : 'En az bir gruba ağırlık verin.'); return; }
       const ilk = r.seri[0];
       alt.textContent = gunMetin(ilk.tarih) + '’dan ' + gunMetin(r.son.tarih) + '’a · Web TÜFE ana grupları (yalnızca market ürünleri)';
@@ -1925,8 +2033,6 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       );
       cubukGrafik(katkiKap, { satirlar: r.katki.sort((x, y) => y.deger - x.deger), renk: 'var(--web)', negatifRenk: 'var(--ok)', bicim: (v) => B.fark(v, 2), satirYukseklik: 23, etiket: 'Kişisel Web TÜFE değişimine grup katkıları' });
     }
-    sepetSeyirCiz();
-    hesapCiz();
   }
 
   function sepetSeyirCiz() {
@@ -1947,7 +2053,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       $('#sepet-seyir-alt').textContent = 'İlk toplama günü = 100';
       $('#sepet-seyir-ayak').textContent = 'Kaynak: marketfiyati.org.tr fiyatlarından bu projenin hesabı.';
       const r = webKisisel();
-      if (!r || !r.seri.length) { bosYaz(kap, r ? 'Veri yok.' : webBekliyorMetin()); return; }
+      if (!r || !r.seri.length) { bosYaz(kap, r ? 'Veri yok.' : webBekliyorMetin(webVeri() ? 'agirliklar' : null)); return; }
       cizgiGrafik(kap, { etiket: 'Kişisel Web TÜFE endeksi ve genel endeks', ipBicim: (v) => B.sayi(v, 2), referanslar: [{ y: 100 }],
         seriler: [{ ad: 'Kişisel', renk: 'var(--accent)', kalin: 2.6, noktalar: r.seri.map((x) => ({ x: tarih(x.tarih), y: x.kisisel })) },
           { ad: 'Web TÜFE genel', renk: 'var(--web)', kalin: 1.8, kesik: true, noktalar: r.seri.map((x) => ({ x: tarih(x.tarih), y: x.genel })) }] });
@@ -2016,13 +2122,14 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   hesapDinle('#hesap-son', 'son');
   hesapDinle('#hesap-endeks', 'endeks');
   $$('#sepet-kaynak button').forEach((b) => b.addEventListener('click', () => {
-    S.kaynak = b.dataset.deger; S.imza = ''; S.hesapImza = '';
+    S.kaynak = b.dataset.deger; S.kaynakSecildi = true; S.imza = ''; S.hesapImza = '';
     cizimler.kisisel();
     sepetKaydet();
   }));
   $('#sepet-sifirla').addEventListener('click', () => { S.agirlik[S.kaynak] = null; S.imza = ''; cizimler.kisisel(); sepetKaydet(); });
 
   cizimler.kisisel = () => {
+    if (!S.kaynakSecildi && S.kaynak === 'resmi' && evdsYok()) { S.kaynak = 'web'; S.imza = ''; S.hesapImza = ''; }
     $$('#sepet-kaynak button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deger === S.kaynak)));
     agirlikSatirlariCiz();
     sepetSonucCiz();
@@ -2142,7 +2249,13 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   // ================================================================ akaryakıt ve mobilite
   const I = { aralik: 365, sira: 'benzin', ara: '' };
   const ortanca = (a) => { const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
-  const izlemeBekliyor = (ad, ne) => (dosyaDurumu(ad) === 'hata' ? ne + ' dosyası okunamadı.' : D.guncel && !(D.guncel.dosyalar || {})[ad] ? ne + ' verisi henüz yüklenmedi.' : ne + ' verisi yükleniyor…');
+  const izlemeBekliyor = (ad, ne) => veriHataMetni() || (dosyaDurumu(ad) === 'hata' ? ne + ' dosyası okunamadı.' : D.guncel && !(D.guncel.dosyalar || {})[ad] ? ne + ' verisi henüz yüklenmedi.' : dosyaDurumu(ad) === 'hazir' ? ne + ' verisi yok.' : ne + ' verisi yükleniyor…');
+  // Kutucuk grubunun boş hâli: iskelet yalnızca dosyalardan biri hâlâ yüklenirken; kesin durumda "—" ve
+  // nedeni (ilk hazır olmayan dosyanınki), sonsuza dek yükleniyor görünmesin
+  const izlemeKpiBos = (kaynak, etiketler, adlar, ne) => {
+    const bekliyor = dosyaYukleniyor(...adlar), metin = izlemeBekliyor(adlar.find((a) => dosyaDurumu(a) !== 'hazir') || adlar[0], ne);
+    return etiketler.map((e) => kpi({ kaynak, etiket: e, bekliyor, deger: '—', alt: metin, altBekliyor: metin }));
+  };
 
   const gunAraligi = (a) => (!a ? gunMetin(null) : a[0] === a[1] ? gunMetin(a[1]) : gunMetin(a[0], a[0].slice(0, 4) === a[1].slice(0, 4)) + ' – ' + gunMetin(a[1]));
 
@@ -2173,7 +2286,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   function yakitCiz() {
     const o = yakitOzet();
     const kap = $('#yakit-kpi');
-    if (!o) { kap.replaceChildren(...['Benzin', 'Motorin', 'Otogaz', 'Benzinde il farkı'].map((e) => kpi({ kaynak: 'yakit', etiket: e, bekliyor: true, altBekliyor: izlemeBekliyor('akaryakit_ulke', 'Akaryakıt') }))); }
+    if (!o) { kap.replaceChildren(...izlemeKpiBos('yakit', ['Benzin', 'Motorin', 'Otogaz', 'Benzinde il farkı'], ['akaryakit_ulke', 'akaryakit_il'], 'Akaryakıt')); }
     else {
       const yk = (ad) => {
         const x = o[ad];
@@ -2259,7 +2372,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     const son = sonEleman(s);
     const hafta = haftalik && son ? sonEleman(tamHaftalar(haftalik, son.tarih)) : null;
     const kap = $('#mobilite-kpi');
-    if (!haftalik || !son) kap.replaceChildren(...['İsteğe bağlı', 'Zorunlu', 'Hafta sonu gündüz', 'Son ölçüm'].map((e) => kpi({ kaynak: 'trafik', etiket: e, bekliyor: true, altBekliyor: izlemeBekliyor('mobilite_haftalik', 'Trafik') })));
+    if (!haftalik || !son) kap.replaceChildren(...izlemeKpiBos('trafik', ['İsteğe bağlı', 'Zorunlu', 'Hafta sonu gündüz', 'Son ölçüm'], ['mobilite_haftalik', 'mobilite_saatlik'], 'Trafik'));
     else {
       const tamlar = tamHaftalar(haftalik, son.tarih);
       const aralik = (h) => gunMetin(h.hafta_basi, true) + '–' + gunMetin(gunEkle(h.hafta_basi, 6));
@@ -2314,7 +2427,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     const son = sonEleman(s);
     const tamlar = haftalik && son ? tamHaftalar(haftalik, son.tarih) : [];
     const kap = $('#elektrik-kpi');
-    if (!haftalik || !son) kap.replaceChildren(...['Günlük tüketim', 'İş günü 06–09', 'Hafta sonu 11–19', 'Son ölçüm'].map((e) => kpi({ kaynak: 'elektrik', etiket: e, bekliyor: true, altBekliyor: izlemeBekliyor('elektrik_saatlik', 'Elektrik') })));
+    if (!haftalik || !son) kap.replaceChildren(...izlemeKpiBos('elektrik', ['Günlük tüketim', 'İş günü 06–09', 'Hafta sonu 11–19', 'Son ölçüm'], ['elektrik_haftalik', 'elektrik_saatlik'], 'Elektrik'));
     else {
       const aralik = (h) => gunMetin(h.hafta_basi, true) + '–' + gunMetin(gunEkle(h.hafta_basi, 6));
       const enSon = sonEleman(tamlar);
@@ -2498,10 +2611,14 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     return sonuc;
   }
   function matrisBekliyorMetin() {
+    // Kartlı harcama ve resmi TÜFE yalnızca EVDS'den gelir: EVDS yoksa matris hiç hesaplanamaz ("bekleniyor" denmez)
+    if (evdsYok()) return 'Matris EVDS bu sayfada kullanılamadığı için hesaplanamıyor: reel kartlı harcama ve resmi TÜFE TCMB EVDS’den okunur.';
+    const h = veriHataMetni();
+    if (h) return h;
     const eksik = [];
     if (!dosya('akaryakit_ulke')) eksik.push('akaryakıt (EPDK)');
     if (!dosya('mobilite_haftalik')) eksik.push('İstanbul hareketliliği');
-    if (!evdsSatir('kart')) eksik.push(evds('kart').durum === 'yok' ? 'kartlı harcama (EVDS bağlı değil)' : 'kartlı harcama (EVDS)');
+    if (!evdsSatir('kart')) eksik.push('kartlı harcama (EVDS)');
     if (!evdsSatir('tufe_y')) eksik.push('resmi TÜFE (EVDS)');
     return eksik.length ? 'Matris için veri bekleniyor: ' + eksik.join(', ') + '.' : 'Bileşenlerin ortak geçmişi z-skoru için henüz yeterli değil (en az 20 hafta).';
   }
@@ -2651,21 +2768,27 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   }
 
   // ---------------------------------------------------------------- haftalık görünüm
-  const HAFTA = { liste: [], secili: null, yuklendi: false };
+  // hata: okuma hatası kodu ya da 'db' (veritabanı yok); okunamayan liste "henüz yayımlanmadı" gibi görünmesin
+  const HAFTA = { liste: [], secili: null, yuklendi: false, hata: null };
   function haftalikDinle() {
-    if (!D.cap.db) { HAFTA.yuklendi = true; yenidenCiz(); return; }
+    if (!D.cap.db) { HAFTA.yuklendi = true; HAFTA.hata = 'db'; yenidenCiz(); return; }
     D.cap.db.collection('haftalik').orderBy('hafta', 'desc').limit(26).onSnapshot((snap) => {
       HAFTA.liste = snap.docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() }));
       HAFTA.yuklendi = true;
+      HAFTA.hata = null;
       HAFTA.imza = '';
       yenidenCiz();
-    }, (e) => { console.warn(e); HAFTA.yuklendi = true; yenidenCiz(); });
+    }, (e) => { console.warn(e); HAFTA.yuklendi = true; HAFTA.hata = (e && e.code) || 'okuma hatası'; yenidenCiz(); });
   }
   function haftalikCiz() {
     const kap = $('#haftalik-icerik');
     if (!HAFTA.liste.length) {
       $('#hafta-secim').hidden = true;
-      kap.replaceChildren(el('p', { class: 'bos-durum', text: HAFTA.yuklendi ? 'Haftalık görünüm henüz yayımlanmadı. Her pazartesi burada yayımlanır.' : 'Haftalık görünüm yükleniyor…' }));
+      const metin = !HAFTA.yuklendi ? 'Haftalık görünüm yükleniyor…'
+        : HAFTA.hata === 'db' ? (veriHataMetni() || 'Haftalık görünüm okunamıyor.')
+          : HAFTA.hata ? 'Haftalık görünüm okunamadı (' + HAFTA.hata + '). Sayfayı yenileyip yeniden deneyin.'
+            : 'Haftalık görünüm henüz yayımlanmadı. Her pazartesi burada yayımlanır.';
+      kap.replaceChildren(el('p', { class: 'bos-durum' + (HAFTA.hata ? ' hata' : ''), text: metin }));
       return;
     }
     const sec = $('#hafta-listesi');
@@ -2819,6 +2942,8 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     const l = [];
     const ekle = (kaynak, ad, deger, degisim, yon) => { if (deger != null && deger !== '—') l.push({ kaynak, ad, deger, degisim, yon }); };
     const yonOf = (v, artisKotu) => (yok(v) || Math.abs(v) < 1e-9 ? 'notr' : (v > 0) === artisKotu ? 'yukari' : 'asagi');
+    // "Bugün"/"Günün" yerine verinin günü yazılır: sayfa her gün güncellenmeyebilir
+    const gunlu = (t, metin) => (t ? gunMetin(t, true) + ' ' + metin : metin.charAt(0).toLocaleUpperCase('tr') + metin.slice(1));
     // Web TÜFE
     const w = webVeri();
     if (w) {
@@ -2826,9 +2951,9 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       ekle('web', 'Web TÜFE, ' + gunMetin(w.ilk.tarih, true) + '’dan bu yana', B.isaretli(w.son.endeks - 100), null);
       const sd = (dosya('son_degisimler') || []).filter((r) => r.duzey === 'madde' && !yok(r.gunluk)).sort((a, b) => b.gunluk - a.gunluk);
       if (sd.length) {
-        ekle('web', 'Günün en çok artan maddesi: ' + sd[0].seri_adi, B.isaretli(sd[0].gunluk, 1), null, 'yukari');
+        ekle('web', gunlu(sd[0].tarih, 'en çok artan madde: ') + sd[0].seri_adi, B.isaretli(sd[0].gunluk, 1), null, 'yukari');
         const d = sonEleman(sd);
-        if (d.gunluk < 0) ekle('web', 'Günün en çok düşen maddesi: ' + d.seri_adi, B.isaretli(d.gunluk, 1), null, 'asagi');
+        if (d.gunluk < 0) ekle('web', gunlu(d.tarih, 'en çok düşen madde: ') + d.seri_adi, B.isaretli(d.gunluk, 1), null, 'asagi');
       }
     }
     // Resmi
@@ -2865,12 +2990,12 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     // Gerçek fiyatlardan manşetler (araya serpiştirilir)
     const g = [];
     (dosya('mansetler_gercek') || []).forEach((m) => {
-      if (m.anahtar === 'en_pahali') g.push({ kaynak: 'gercek', ad: 'Günün en pahalı ürünü: ' + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger) });
+      if (m.anahtar === 'en_pahali') g.push({ kaynak: 'gercek', ad: gunlu(m.tarih, 'en pahalı ürün: ') + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger) });
       else if (m.anahtar === 'zincir_farki') g.push({ kaynak: 'gercek', ad: 'Aynı ürün, farklı fiyat: ' + m.urun + ', ' + m.zincir + ' ' + B.tl(m.deger2) + ', ' + m.zincir2, deger: B.tl(m.deger3), degisim: 'fark ' + B.yuzde(m.deger, 0) });
       else if (m.anahtar === 'en_cok_zamlanan') g.push({ kaynak: 'gercek', ad: 'En çok zamlanan: ' + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger3), degisim: B.isaretli(m.deger, 1), yon: 'yukari' });
       else if (m.anahtar === 'en_cok_ucuzlayan') g.push({ kaynak: 'gercek', ad: 'En çok ucuzlayan: ' + m.urun + ' (' + m.zincir + ')', deger: B.tl(m.deger3), degisim: B.isaretli(m.deger, 1), yon: 'asagi' });
       else if (m.anahtar === 'birim_fiyat' && g.filter((x) => x.birim).length < 3) g.push({ kaynak: 'gercek', birim: true, ad: m.urun + ' ' + m.birim + ' ortanca', deger: B.tl(m.deger), degisim: 'en ucuz ' + B.tl(m.deger2) });
-      else if (m.anahtar === 'gozlem') g.push({ kaynak: 'gercek', ad: 'Bugün toplanan fiyat', deger: F[0](m.deger), degisim: m.deger2 + ' zincir, ' + m.deger3 + ' şehir' });
+      else if (m.anahtar === 'gozlem') g.push({ kaynak: 'gercek', ad: gunlu(m.tarih, 'toplanan fiyat'), deger: F[0](m.deger), degisim: m.deger2 + ' zincir, ' + m.deger3 + ' şehir' });
     });
     const sonuc = [];
     for (let i = 0; i < Math.max(l.length, g.length * 2); i++) {
@@ -2905,19 +3030,46 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     e.currentTarget.textContent = durdu ? 'Sürdür' : 'Durdur';
   });
 
+  // Son toplama ya da son ölçüm bugünden (TR saati) bu kadar günden eskiyse çip sarı yanar ve
+  // "X gündür güncellenmedi" yazar (sayfa yalnızca yükleyen bilgisayar açıkken güncellenir).
+  const ESKI_GUN = 2;
+  const eskiMetin = (n) => n + ' gündür güncellenmedi';
   function durumCiz() {
-    const yaz = (id, sinif, metin) => { const c = $(id); c.className = 'durum ' + sinif; c.lastElementChild.textContent = metin; };
+    // Metin yalnızca değişince yazılır: çipler aria-live alanında, aynı durum tekrar tekrar okunmasın
+    const yaz = (id, sinif, metin) => {
+      const c = $(id), s = 'durum ' + sinif;
+      if (c.className !== s) c.className = s;
+      if (c.lastElementChild.textContent !== metin) c.lastElementChild.textContent = metin;
+    };
     const w = webVeri();
-    if (w) yaz('#durum-web', 'acik', 'Web TÜFE · son toplama ' + gunMetin(w.son.tarih, true));
-    else yaz('#durum-web', dosyaDurumu('gunluk') === 'hata' || (D.dbHazir && !D.cap.db) ? 'kapali' : '', D.dbHazir && !D.cap.db ? 'Web TÜFE okunamıyor' : 'Web TÜFE yükleniyor');
-    const evdsHazir = Object.values(D.evds).some((k) => k.durum === 'hazir');
-    yaz('#durum-evds', D.evdsBagli === false ? 'kapali' : evdsHazir ? 'acik' : '', D.evdsBagli === false ? 'EVDS bağlı değil' : evdsHazir ? 'EVDS bağlı' : 'EVDS bekleniyor');
+    if (w) {
+      const n = gunFarki(w.son.tarih);
+      yaz('#durum-web', n > ESKI_GUN ? 'uyari' : 'acik', 'Web TÜFE · son toplama ' + gunMetin(w.son.tarih, true) + (n > ESKI_GUN ? ' · ' + eskiMetin(n) : ''));
+    } else {
+      const d = dosyaDurumu('gunluk');
+      const [s, m] = D.dbHazir && !D.cap.db ? ['kapali', 'Web TÜFE okunamıyor'] : D.guncelHata ? ['kapali', 'Veriler okunamadı']
+        : d === 'hata' ? ['kapali', 'Web TÜFE okunamadı'] : d === 'yok' ? ['kapali', 'Web TÜFE yüklenmedi'] : d === 'hazir' ? ['kapali', 'Web TÜFE verisi yok'] : ['', 'Web TÜFE yükleniyor'];
+      yaz('#durum-web', s, m);
+    }
+    const ev = Object.values(D.evds);
+    const [es, em] = evdsYok() ? ['kapali', EVDS_IZLEYICI_COZER.has(evdsYokKodu()) ? 'EVDS bağlı değil' : 'EVDS kullanılamıyor'] : ev.some((k) => k.durum === 'hazir') ? ['acik', 'EVDS bağlı']
+      : ev.some((k) => k.durum === 'izin') ? ['uyari', 'EVDS izni bekleniyor']
+        : D.mcpHazir && ev.length && ev.every((k) => k.durum === 'hata' || k.durum === 'yok') ? ['kapali', 'EVDS okunamadı'] : ['', 'EVDS bekleniyor'];
+    yaz('#durum-evds', es, em);
     const sa = dosya('mobilite_saatlik'), ak = dosya('akaryakit_ulke'), el2 = dosya('elektrik_saatlik');
     const sonSaat = sonEleman((sa || []).map((r) => r.zaman).filter(Boolean).sort());
     const sonYakit = sonEleman((ak || []).map((r) => r.tarih).filter(Boolean).sort());
     const sonElektrik = sonEleman((el2 || []).map((r) => r.zaman).filter(Boolean).sort());
-    if (sa || ak || el2) yaz('#durum-izleme', 'acik', [sonYakit ? 'Akaryakıt ' + gunMetin(sonYakit, true) : null, sonSaat ? 'trafik ' + gunMetin(sonSaat, true) + ' ' + sonSaat.slice(11, 16) : null,
-      sonElektrik ? 'elektrik ' + sonElektrik.slice(11, 16) : null].filter(Boolean).join(' · '));
+    const parca = (ad, t, saatli) => {
+      if (!t) return null;
+      const n = gunFarki(t);
+      return { eski: n > ESKI_GUN, metin: ad + ' ' + gunMetin(t, true) + (saatli ? ' ' + String(t).slice(11, 16) : '') + (n > ESKI_GUN ? ' (' + eskiMetin(n) + ')' : '') };
+    };
+    const l = [parca('Akaryakıt', sonYakit), parca('trafik', sonSaat, true), parca('elektrik', sonElektrik, true)].filter(Boolean);
+    const izlemeDurum = ['mobilite_saatlik', 'akaryakit_ulke', 'elektrik_saatlik'].map(dosyaDurumu);
+    if (l.length) yaz('#durum-izleme', l.some((p) => p.eski) ? 'uyari' : 'acik', l.map((p) => p.metin).join(' · '));
+    else if (D.guncelHata || (D.dbHazir && !D.cap.db)) yaz('#durum-izleme', 'kapali', 'Akaryakıt, trafik ve elektrik okunamadı');
+    else if (izlemeDurum.every((d) => d !== 'yukleniyor')) yaz('#durum-izleme', 'kapali', izlemeDurum.includes('hata') ? 'Akaryakıt, trafik ve elektrik okunamadı' : 'Akaryakıt, trafik ve elektrik verisi yok');
     else yaz('#durum-izleme', '', 'Akaryakıt, trafik ve elektrik yükleniyor');
   }
   // EVDS izin şeridi: bir seri izin bekliyorsa ya da 12 saniyede hiçbir resmi seri gelmediyse görünür
@@ -2925,7 +3077,35 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     const ev = Object.values(D.evds);
     const izin = ev.some((k) => k.durum === 'izin');
     const sessiz = !!D.cap.mcp && D.evdsBagli !== false && !ev.some((k) => k.durum === 'hazir') && ev.some((k) => k.durum === 'yukleniyor' || k.durum === 'hata') && D.mcpZaman && Date.now() - D.mcpZaman > 12000;
-    $('#evds-izin').hidden = !(izin || sessiz);
+    $('#evds-izin').hidden = evdsYok() || !(izin || sessiz);
+    evdsYokCiz();
+  }
+  // EVDS kullanılamıyorsa resmi serileri kullanan sekmelerde (akaryakıt ve mobilite dışında) tek bir
+  // açıklama: neden ve, izleyici düzeltebiliyorsa, ne yapılacağı. Kutucuklar ve grafikler yalnızca kısa
+  // bir not gösterir. Bağlayıcı sonradan eklense de bu oturum kendiliğinden toparlanmaz; bu yüzden
+  // "sayfayı yenileyin" denir. Sayfa Claude dışında açıldıysa üstteki genel uyarı yeterlidir.
+  const EVDS_EKLE_IZIN = 'Resmi seriler için Claude’da TCMB’nin EVDS bağlayıcısını ekleyin ve bu sayfaya izin verin, sonra sayfayı yenileyin.';
+  function evdsYokAciklama(kod) {
+    if (kod === 'not_in_manifest') return [EVDS_BILDIRIM_NEDEN, EVDS_BILDIRIM_COZUM];
+    if (kod === 'mcp_yok') return ['bu sayfada bağlayıcı kullanımı kapalı ya da izin verilmedi.', EVDS_EKLE_IZIN];
+    if (kod === 'not_granted') return ['bu sayfaya bağlayıcı izni verilmedi (not_granted).', EVDS_EKLE_IZIN];
+    if (kod === 'server_not_connected') return ['EVDS bağlayıcısı Claude hesabınızda ekli ya da bağlı değil (server_not_connected).', EVDS_EKLE_IZIN];
+    if (kod === 'needs_reauth') return ['EVDS bağlayıcısının oturumu sona ermiş (needs_reauth).', 'Claude’da Ayarlar → Bağlayıcılar’dan EVDS’yi yeniden bağlayın, sonra sayfayı yenileyin.'];
+    // Kalanlar (blocked_by_policy, capability_disabled, server_not_found…) izleyicinin ayarıyla düzelmez
+    return ['EVDS bu görünümde kullanılamıyor' + (kod ? ' (' + kod + ')' : '') + '.', ''];
+  }
+  const EVDS_YOK = { imza: '' };
+  function evdsYokCiz() {
+    const s = $('#evds-yok');
+    const goster = claudeIcinde() && evdsYok() && D.sekme !== 'akaryakit-mobilite';
+    s.hidden = !goster;
+    if (!goster) return;
+    const [neden, cozum] = evdsYokAciklama(evdsYokKodu());
+    const imza = neden + cozum;
+    if (imza === EVDS_YOK.imza) return;
+    EVDS_YOK.imza = imza;
+    s.replaceChildren(el('b', { text: 'Resmi seriler (TCMB EVDS) gösterilemiyor: ' }), neden,
+      (cozum ? ' ' + cozum : '') + ' Web TÜFE, akaryakıt, hareketlilik ve elektrik bölümleri EVDS olmadan da çalışır.');
   }
   $('#evds-izin-dugme').addEventListener('click', async (e) => {
     const b = e.currentTarget, m = $('#evds-izin-metin');
@@ -2933,9 +3113,38 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
     m.textContent = 'EVDS’ye bağlanılıyor; izin penceresi açılırsa onaylayın…';
     const hata = await evdsIzinIste();
     b.disabled = false;
-    m.textContent = hata ? 'Resmi seriler yüklenemedi (' + hata + '). Claude’da EVDS bağlayıcısının bağlı olduğunu kontrol edip yeniden deneyin.' : 'İzin verildi; resmi seriler yükleniyor…';
+    // Bağlayıcıyı denetleme önerisi yalnızca izleyicinin düzeltebileceği hatalarda
+    m.textContent = !hata ? 'İzin verildi; resmi seriler yükleniyor…'
+      : hata === 'not_in_manifest' ? 'EVDS bu sayfada kullanılamıyor: ' + EVDS_BILDIRIM_NEDEN + ' ' + EVDS_BILDIRIM_COZUM
+        : EVDS_IZLEYICI_COZER.has(hata) ? 'Resmi seriler yüklenemedi (' + hata + '). Claude’da EVDS bağlayıcısının bağlı olduğunu kontrol edip yeniden deneyin.'
+          : IZIN_KODU.has(hata) ? 'Onay verilmedi (' + hata + '). Resmi seriler için düğmeye yeniden basıp açılan pencerede onaylayın.'
+            : 'Resmi seriler yüklenemedi (' + hata + '). Biraz sonra yeniden deneyin.';
   });
-  herDaim.push(bantCiz, durumCiz, evdsIzinCiz);
+
+  // ================================================================ yöntem ve sınırlar notu (alt bilgi)
+  // Notun sabit kısmı govde.html'de; baz günü, sepet yılı, kapsam ve kısmi baz uyarısı veriden doldurulur.
+  function yontemCiz() {
+    const yazMetin = (id, metin) => { const e = $(id); if (e && metin && e.textContent !== metin) e.textContent = metin; };
+    const w = webVeri(), sb = sepetBilgisi();
+    if (w) yazMetin('#yontem-baz', gunMetin(w.ilk.tarih));
+    if (sb) {
+      yazMetin('#yontem-sepet', sepetAdi(sb) + ' ağırlıkları' + (sb.geriDusme ? ' (' + sb.veriYili + ' ağırlıkları henüz yayımlanmadı; o yılın günleri ağırlıklar gelince yeniden hesaplanır)' : ''));
+      if (sb.kapsam != null) yazMetin('#yontem-kapsam', '%' + F[1](sb.kapsam));
+    }
+    // Kısmi baz: önceki ayın yalnızca birkaç günü toplanmışken hesaplanan aylık ya da yıllık değişim
+    const ay = dosya('aylik');
+    if (ay && ay.length && ('aylik_kismi' in ay[0] || 'yillik_kismi' in ay[0])) {
+      const genel = ay.filter((r) => r.seri_kodu === 'TUFE');
+      const gun = (a) => { const r = genel.find((x) => x.ay === a); return r && !yok(r.gun) ? r.gun : null; };
+      const l = [];
+      genel.forEach((r) => {
+        if (kismiMi(r.aylik_kismi)) { const g = gun(ayEkle(r.ay, -1)); l.push(ayMetin(r.ay) + ' aylık değişimi' + (g ? ' (önceki ay yalnızca ' + g + ' toplama günü)' : '')); }
+        if (kismiMi(r.yillik_kismi)) { const g = gun(ayEkle(r.ay, -12)); l.push(ayMetin(r.ay) + ' yıllık değişimi' + (g ? ' (bir yıl önceki ay yalnızca ' + g + ' toplama günü)' : '')); }
+      });
+      if (l.length) yazMetin('#yontem-kismi', l.join(', ') + ' kısmi baza dayanır. Değer korunur ama gösterildiği her yerde “kısmi baz” diye işaretlenir.');
+    }
+  }
+  herDaim.push(bantCiz, durumCiz, evdsIzinCiz, yontemCiz);
 
   // ================================================================ soru penceresi (analiz asistanı)
   // Claude soruyu sayfanın araçlarıyla veri okuyarak yanıtlar; yanıt grafikli bir rapordur ve
@@ -3008,8 +3217,12 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
           const m = [...seriAdlari().values()], q = kucuk(arama), gun = webGunleri();
           const secilen = q ? m.filter((s) => kucuk(s.ad).includes(q) || String(s.kod).startsWith(q)) : m.filter((s) => s.duzey !== 'madde');
           const g = T('gunluk').filter((r) => r.seri_kodu === 'TUFE');
+          const sb = sepetBilgisi();
           return { kaynak: 'Web TÜFE (bu projenin market fiyatlarından günlük endeksi; resmi TÜFE değildir)',
-            kapsam: { baz: gun[0] + ' = 100', ilk_gun: gun[0], son_gun: sonEleman(gun), toplama_gunu_sayisi: gun.length, toplama_gunleri: gun.slice(-40), sepet_agirligindaki_pay_yuzde: g.length ? sonEleman(g).kapsam : null, sehirler: 'İstanbul (Anadolu), Ankara, İzmir', kaynak_site: 'marketfiyati.org.tr' },
+            kapsam: { baz: gun.length ? gun[0] + ' = 100' : null, ilk_gun: gun[0], son_gun: sonEleman(gun), toplama_gunu_sayisi: gun.length, toplama_gunleri: gun.slice(-40), sepet_agirligindaki_pay_yuzde: g.length ? sonEleman(g).kapsam : null,
+              sepet_yili: sb ? sb.yil : null, eslesen_maddelerin_sepet_payi_yuzde: sb && sb.kapsam != null ? Math.round(sb.kapsam * 10) / 10 : null,
+              sepet_notu: sb && sb.geriDusme ? sb.veriYili + ' için TÜİK ağırlıkları henüz yok; ' + sb.veriYili + ' günleri ' + sb.yil + ' sepetiyle hesaplanıyor ve ağırlıklar gelince yeniden hesaplanacak.' : undefined,
+              sehirler: 'İstanbul (Anadolu), Ankara, İzmir', kaynak_site: 'marketfiyati.org.tr' },
             seriler: secilen.slice(0, 60), not: secilen.length > 60 ? (secilen.length - 60) + ' seri daha var; aramayı daralt.' : undefined };
         } },
       { name: 'web_tufe_endeks', description: 'Web TÜFE seri ya da madde kodlarının günlük endeksini (ilk toplama günü = 100) ve önceki toplamaya göre değişimini döndürür. Sonuçtaki veri_kimligi grafikte kullanılır.',
@@ -3026,15 +3239,19 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
           const s = seyrelt(satirlar, AZAMI_DONEN);
           return { veri_kimligi: id, sutunlar: ['tarih', 'kod', 'ad', 'endeks', 'gunluk_degisim'], ozet: seriOzeti(satirlar, 'kod', 'tarih', 'endeks'), satirlar: s.satirlar, seyreltildi: s.seyreltildi || undefined };
         } },
-      { name: 'web_tufe_aylik', description: 'Web TÜFE aylık endeksini (ayın ilk 24 gününün geometrik ortalaması), aylık ve yıllık değişimi ve ayın kesin ya da geçici olduğunu döndürür. Aylık değişim için iki ay, yıllık için on üç ay veri gerekir.',
+      { name: 'web_tufe_aylik', description: 'Web TÜFE aylık endeksini (ayın ilk 24 gününün geometrik ortalaması), aylık ve yıllık değişimi ve ayın kesin ya da geçici olduğunu döndürür. Aylık değişim için iki ay, yıllık için on üç ay veri gerekir. Karşılaştırılan ayın yalnızca birkaç günü toplanmışsa (ör. Aralık 2026 aylık değişimi: Kasım’ın yalnızca 9 günü) değişim "kısmi baz" diye işaretlenir (aylik_kismi_baz, yillik_kismi_baz = true); bu değerleri yanıtta ve grafikte her zaman "kısmi baz" diye belirt.',
         inputSchema: { type: 'object', properties: { kodlar: { type: 'array', items: { type: 'string' } } }, required: ['kodlar'] },
         execute: ({ kodlar }) => {
           const k = new Set(kodListesi(kodlar));
-          const satirlar = T('aylik').filter((r) => k.has(r.seri_kodu)).map((r) => ({ ay: r.ay, kod: r.seri_kodu, ad: r.seri_adi, endeks: r.endeks, aylik_degisim: r.aylik_degisim, yillik_degisim: r.yillik_degisim, durum: r.kesin, gun: r.gun }));
+          const ay = T('aylik'), bayrakVar = ay.length > 0 && ('aylik_kismi' in ay[0] || 'yillik_kismi' in ay[0]);
+          const satirlar = ay.filter((r) => k.has(r.seri_kodu)).map((r) => ({ ay: r.ay, kod: r.seri_kodu, ad: r.seri_adi, endeks: r.endeks, aylik_degisim: r.aylik_degisim, yillik_degisim: r.yillik_degisim, durum: r.kesin, gun: r.gun,
+            ...(bayrakVar ? { aylik_kismi_baz: kismiMi(r.aylik_kismi), yillik_kismi_baz: kismiMi(r.yillik_kismi) } : {}) }));
           if (!satirlar.length) throw new Error('Bu kodlar için aylık veri yok.');
-          const id = kaydaEkle('web', 'Web TÜFE aylık endeks', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_aylik', kodlar: [...k] });
+          const kismi = satirlar.some((r) => r.aylik_kismi_baz || r.yillik_kismi_baz);
+          const id = kaydaEkle('web', 'Web TÜFE aylık endeks', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_aylik', kodlar: [...k] }, kismi ? 'kısmi baz işaretli değişimler önceki dönemin eksik verisine dayanır' : '');
           adim('Web TÜFE aylık endeksi okundu', 'web');
-          return { veri_kimligi: id, satirlar: seyrelt(satirlar, AZAMI_DONEN).satirlar };
+          return { veri_kimligi: id, satirlar: seyrelt(satirlar, AZAMI_DONEN).satirlar,
+            not: kismi ? 'aylik_kismi_baz ya da yillik_kismi_baz true olan değişim, karşılaştırılan ayın yalnızca birkaç toplama gününe dayanır (kısmi baz). Değeri kullanabilirsin ama metinde ve grafik başlığında "kısmi baz" diye belirt.' : undefined };
         } },
       { name: 'web_tufe_fiyat', description: 'Madde kodları için her toplama gününde raf fiyatlarının ortanca birim fiyatını (TL/Kg, TL/Lt ya da TL/Adet) döndürür. zincir_kirilimi=true ise zincir zincir verir. Ortanca ürün karmasıyla değişir; enflasyon için endeksi kullan.',
         inputSchema: { type: 'object', properties: { madde_kodlari: { type: 'array', items: { type: 'string' } }, zincir_kirilimi: { type: 'boolean' }, baslangic: { type: 'string' }, bitis: { type: 'string' } }, required: ['madde_kodlari'] },
@@ -3048,7 +3265,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
           adim('Market fiyatları okundu' + (zk ? ' (zincir bazında)' : ''), 'web');
           return { veri_kimligi: id, satirlar: seyrelt(satirlar, AZAMI_DONEN).satirlar };
         } },
-      { name: 'web_tufe_hareketler', description: 'En çok artan ya da düşen Web TÜFE kalemlerini sıralar. olcu: "baslangictan" (ilk toplama gününden bu yana), "son_gun" (önceki toplamaya göre), "aylik". duzey: "madde" ya da "grup".',
+      { name: 'web_tufe_hareketler', description: 'En çok artan ya da düşen Web TÜFE kalemlerini sıralar. olcu: "baslangictan" (ilk toplama gününden bu yana), "son_gun" (önceki toplamaya göre), "aylik" (son ayın aylık değişimi; önceki ayın yalnızca birkaç günü toplanmışsa satırlarda kismi_baz=true olur ve yanıtta "kısmi baz" diye belirtilmelidir). duzey: "madde" ya da "grup".',
         inputSchema: { type: 'object', properties: { olcu: { type: 'string', enum: ['baslangictan', 'son_gun', 'aylik'] }, yon: { type: 'string', enum: ['artan', 'dusen'] }, duzey: { type: 'string', enum: ['madde', 'grup'] }, n: { type: 'integer', minimum: 1, maximum: 25 } }, required: ['olcu', 'yon'] },
         execute: ({ olcu, yon, duzey, n }) => {
           const adet = Math.max(1, Math.min(25, Number(n) || 10)), dz = duzey === 'grup' ? 'grup' : 'madde';
@@ -3059,14 +3276,16 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
               .map((r) => ({ kod: r.seri_kodu, ad: r.ad, deger: r.degisim_yuzde, ilk_tarih: r.ilk_tarih, son_tarih: r.son_tarih }));
           } else {
             const alan = olcu === 'aylik' ? 'aylik' : 'gunluk';
-            satirlar = T('son_degisimler').filter((r) => r.duzey === dz && r[alan] != null).map((r) => ({ kod: r.seri_kodu, ad: r.seri_adi, deger: r[alan], tarih: r.tarih }));
+            satirlar = T('son_degisimler').filter((r) => r.duzey === dz && r[alan] != null).map((r) => ({ kod: r.seri_kodu, ad: r.seri_adi, deger: r[alan], tarih: r.tarih,
+              ...(alan === 'aylik' ? { ay: r.ay, ...(kismiMi(r.aylik_kismi) ? { kismi_baz: true } : {}) } : {}) }));
           }
           satirlar.sort((a, b) => (yon === 'dusen' ? a.deger - b.deger : b.deger - a.deger));
           satirlar = satirlar.slice(0, adet);
           if (!satirlar.length) throw new Error('Bu ölçü için henüz yeterli veri yok.');
-          const id = kaydaEkle('web', 'Web TÜFE: en çok ' + (yon === 'dusen' ? 'düşen' : 'artan') + ' kalemler (' + olcu + ')', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_hareketler', olcu, yon, duzey: dz, n: adet }, 'deger: yüzde değişim');
+          const kismi = satirlar.some((r) => r.kismi_baz);
+          const id = kaydaEkle('web', 'Web TÜFE: en çok ' + (yon === 'dusen' ? 'düşen' : 'artan') + ' kalemler (' + olcu + (kismi ? ', kısmi baz' : '') + ')', Object.keys(satirlar[0]), satirlar, { arac: 'web_tufe_hareketler', olcu, yon, duzey: dz, n: adet }, 'deger: yüzde değişim' + (kismi ? '; kısmi baz: önceki ayın yalnızca birkaç günü' : ''));
           adim('Web TÜFE hareketleri sıralandı', 'web');
-          return { veri_kimligi: id, satirlar };
+          return { veri_kimligi: id, satirlar, not: kismi ? 'Bu aylık değişimler önceki ayın yalnızca birkaç toplama gününe dayanır (kısmi baz); yanıtta "kısmi baz" diye belirt.' : undefined };
         } },
     ];
   }
@@ -3083,7 +3302,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
   }
   const kisalt = (s, n) => (s.length > n ? s.slice(0, n) + '\n…(kısaltıldı)' : s);
   function evdsAraclari() {
-    if (D.evdsBagli === false || !D.cap.mcp) return [];
+    if (evdsYok() || !D.cap.mcp) return [];
     return [
       { name: 'evds_kesfet', description: 'TCMB EVDS’de resmi seri arar. adim="kategoriler" kategori ağacını; adim="veri_gruplari" bir kategorinin veri gruplarını (kategori_id, anahtar_kelimeler); adim="seriler" bir veri grubunun serilerini (veri_grubu, anahtar_kelimeler) döndürür. Sık kullanılan kodlar istemde verildi; yetiyorsa bu aracı kullanma.',
         inputSchema: { type: 'object', properties: { adim: { type: 'string', enum: ['kategoriler', 'veri_gruplari', 'seriler'] }, kategori_id: { type: 'integer' }, veri_grubu: { type: 'string' }, anahtar_kelimeler: { type: 'string' } }, required: ['adim'] },
@@ -3240,13 +3459,15 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 
   const SEKME_ADI = { enflasyon: 'Enflasyon Takibi', kisisel: 'Kişisel Enflasyon', makro: 'Makro Göstergeler', 'akaryakit-mobilite': 'Akaryakıt ve Mobilite', analiz: 'Ekonomik Analiz' };
   function istem(soru, mod) {
-    const bugun = bugunTR(), gun = webGunleri(), kisa = mod !== 'whitepaper', evdsAcik = D.evdsBagli !== false && !!D.cap.mcp;
+    const bugun = bugunTR(), gun = webGunleri(), kisa = mod !== 'whitepaper', evdsAcik = !evdsYok() && !!D.cap.mcp, sb = sepetBilgisi();
     const onceki = K.gecmis.slice(-2).map((g) => '- Soru: ' + g.soru + ' → Yanıt: ' + g.baslik + '. ' + g.ozet).join('\n');
     return [
-      'Bir Türk bankasının ekonomi ekibi için çalışan bir analistsin. Aşağıdaki soruyu araçlarla veri okuyarak yanıtla. Bugün ' + bugun + '. Türkçe yaz. Kullanıcı şu an platformun "' + (SEKME_ADI[D.sekme] || '') + '" sekmesinde.',
+      'Türkiye’de fiyatları ve enflasyonu izleyen bir ekonomi analistisin. Aşağıdaki soruyu araçlarla veri okuyarak yanıtla. Bugün ' + bugun + '. Türkçe yaz. Kullanıcı şu an platformun "' + (SEKME_ADI[D.sekme] || '') + '" sekmesinde.',
       '',
       'VERİ KAYNAKLARI — BİRBİRİNE ASLA KARIŞTIRILMAZ:',
-      '1) Web TÜFE: bu projenin marketfiyati.org.tr’den İstanbul (Anadolu), Ankara ve İzmir’de her gün topladığı market fiyatlarından hesapladığı günlük endeks. Baz: ilk toplama günü (' + (gun[0] || '2026-11-12') + ') = 100. Toplama günü sayısı: ' + gun.length + '. Kapsam TÜİK sepetinin market ürünleri (çoğu gıda). Resmi TÜFE değildir; her zaman "Web TÜFE" diye an.',
+      '1) Web TÜFE: bu projenin marketfiyati.org.tr’den İstanbul (Anadolu), Ankara ve İzmir’de her gün topladığı market fiyatlarından hesapladığı günlük endeks. Baz: ilk toplama günü (' + (gun[0] || '2026-11-12') + ') = 100. Toplama günü sayısı: ' + gun.length + '. Kapsam TÜİK sepetinin market ürünleri (çoğu gıda)'
+        + (sb ? '; ağırlıklar ' + sepetAdi(sb) + 'ten' + (sb.kapsam != null ? ', izlenen maddelerin sepetteki payı %' + F[1](sb.kapsam) : '') + (sb.geriDusme ? '; ' + sb.veriYili + ' ağırlıkları henüz yok, bu yılın günleri önceki yılın sepetiyle hesaplanıyor ve sonradan yeniden hesaplanacak (bunu sınır olarak belirt)' : '') : '')
+        + '. Aylık ya da yıllık değişimde araç sonucu "kısmi baz" işaretliyse (karşılaştırılan ayın yalnızca birkaç günü toplanmış) değeri "kısmi baz" diye belirt. Resmi TÜFE değildir; her zaman "Web TÜFE" diye an.',
       '2) Resmi seriler: TCMB EVDS (TÜİK TÜFE ve çekirdek göstergeler, beklenti anketleri, güven endeksleri, kur, faiz, kartlı harcama, mevduat). ' + (evdsAcik
         ? 'EVDS araçları açık. Sık kullanılan kodlar: ' + EVDS_BILINEN.map(([k, a]) => k + ' = ' + a).join('; ') + '. Aylık TÜFE için yıllık değişim formul "3", aylık değişim formul "1". Başka seri gerekirse evds_kesfet ile ara.'
         : 'Bu oturumda EVDS bağlı değil; resmi veri kullanma, gerekirse bunu sınır olarak belirt.'),
@@ -3286,7 +3507,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       el('h3', { text: 'Verilere soru sorun' }),
       el('p', { style: { margin: 0 }, text: 'Web TÜFE, resmi seriler (EVDS), akaryakıt, İstanbul hareketliliği ve elektrik tüketiminden veri okuyarak grafikli yanıt hazırlar. Yanıtlar yalnızca size görünür ve kayıtlı yanıtlarda saklanır.' }),
       el('div', { class: 'ornekler' }, ORNEKLER.map((o) => el('button', { type: 'button', class: 'ornek', text: o.metin,
-        disabled: (o.evds && D.evdsBagli === false) || (o.trafik && !trafikVar()) || (o.yakit && !yakitVar()) || (o.elektrik && !elektrikVar()),
+        disabled: (o.evds && evdsYok()) || (o.trafik && !trafikVar()) || (o.yakit && !yakitVar()) || (o.elektrik && !elektrikVar()),
         onclick: () => { $('#sohbet-soru').value = o.metin; $('#sohbet-soru').focus(); } })))));
   }
   function sohbetAc() {
@@ -3433,7 +3654,7 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 
   // ================================================================ sekmeler ve başlatma
   const SEKMELER = ['enflasyon', 'kisisel', 'makro', 'akaryakit-mobilite', 'analiz'];
-  // Eski Analiz Masası bağlantıları: #haftalik, #sor, #raporlar
+  // Web TÜFE Platformu'nun eski bağlantıları: #haftalik, #matris, #sor, #raporlar
   const ESKI = { haftalik: ['analiz', 'haftalik'], matris: ['analiz', 'matris'], sor: ['enflasyon', null, 'sor'], raporlar: ['enflasyon', null, 'gecmis'] };
   function yonlendir() {
     let h = (location.hash || '').slice(1);
@@ -3486,31 +3707,32 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
       const u = $('#yetenek-uyari');
       u.textContent = 'Bu sayfa Claude içinde açıldığında veri okur; burada veriler, resmi seriler ve soru penceresi kullanılamıyor.';
       u.hidden = false;
+      haftalikDinle();
       yenidenCiz();
       return;
     }
     const al = (ad) => c.use(ad).catch(() => null);
     const kullaniciP = al('user');
     al('db').then((db) => {
-      D.cap.db = db; D.dbHazir = true; tani('use-db', !!db);
+      D.cap.db = db; D.dbHazir = true;
       if (!db) { const u = $('#yetenek-uyari'); u.textContent = 'Veriler yalnızca Claude’da oturum açıkken okunur.'; u.hidden = false; }
       guncelDinle();
       haftalikDinle();
       return kullaniciP;
     }).then(async (user) => {
-      D.cap.user = user; tani('use-user', !!user);
+      D.cap.user = user;
       if (user) { try { D.uid = await user.id(); } catch (e) { D.uid = null; } }
       raporlariDinle();
       sepetYukle();
     });
     al('mcp').then((mcp) => {
-      D.cap.mcp = mcp; D.mcpHazir = true; D.mcpZaman = Date.now(); tani('use-mcp', !!mcp);
+      D.cap.mcp = mcp; D.mcpHazir = true; D.mcpZaman = Date.now();
       setTimeout(yenidenCiz, 12500);
       if (!mcp) D.evdsBagli = false;
       evdsYetenekHazir();
       yenidenCiz();
     });
-    al('sample').then((s) => { D.cap.sample = s; D.sampleHazir = true; tani('use-sample', !!s); });
+    al('sample').then((s) => { D.cap.sample = s; D.sampleHazir = true; });
     al('downloads').then((d) => { D.cap.downloads = d; });
     yenidenCiz();
   }

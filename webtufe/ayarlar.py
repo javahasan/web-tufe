@@ -27,6 +27,9 @@ class EndeksAyarlari:
     # Aylık endeks: Web TÜFE ayın ilk 24 gününün geometrik ortalamasını kullanır
     aylik_son_gun: int = 24
     aylik_ortalama: str = "geometrik"     # "geometrik" | "aritmetik"
+    # Ay penceresinin (1..aylik_son_gun) bu oranından az günü gözlenen ay "kısmi" sayılır; ona
+    # dayanan aylık/yıllık değişim "kısmi baz" diye işaretlenir (değer silinmez; karar K6)
+    ay_asgari_gun_orani: float = 0.6
 
 
 @dataclass
@@ -34,7 +37,8 @@ class ToplamaAyarlari:
     istek_arasi_saniye: float = 2.0
     zaman_asimi_saniye: float = 30.0
     yeniden_deneme: int = 3
-    # Art arda bu kadar sorgu başarısız olursa toplama tamamen durur (sunucuyu zorlamayız)
+    # Art arda bu kadar sorgu başarısız olursa toplama tamamen durur (sunucuyu zorlamayız); eski satırlı
+    # sorguları yeniden sorarken de (o şehrin toplananı kaydedilir, kalan şehirler sorulmaz)
     ardisik_hata_siniri: int = 3
     azami_sayfa: int = 40
     yaricap_km: float = 5.0
@@ -42,6 +46,11 @@ class ToplamaAyarlari:
     # Kaynak bazında kullanım izni. Kullanım koşulları izin gerektiren kaynak,
     # izin alınıp burada true yapılmadan çalışmaz.
     izinler: dict = field(default_factory=dict)
+    # Kaynağın günlük güncellemesi en geç bu saate (İstanbul, "SS:DD") kadar, bu kadar dakikada bir
+    # (1-60) beklenir. Bekleyen ve değerleri denetleyen GitHub'daki karar adımıdır
+    # (scripts/gunluk_karar.py; yaml'ı kendisi okur); burada yalnızca config'teki anahtarlar tanınsın diye
+    yenilenme_son_saat: str = "14:00"
+    yenilenme_aralik_dk: int = 15
 
 
 def ayarlari_yukle() -> tuple[EndeksAyarlari, ToplamaAyarlari]:

@@ -98,8 +98,9 @@ button, select, textarea, input { font: inherit; color: inherit; }
 .marka-isaret svg { display: block; }
 .marka h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.005em; line-height: 1.2; }
 .marka p { margin: 1px 0 0; color: var(--marka-muted); font-size: 13px; }
-.durumlar { display: flex; flex-wrap: wrap; gap: 6px; }
-.durum { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); color: var(--marka-ink); white-space: nowrap; }
+/* Çipler dar ekranda satır kırar: eskime uyarısı eklenince metin uzar ve 375 px'te taşmamalı */
+.durumlar { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
+.durum { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.4; padding: 3px 9px; border-radius: 13px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); color: var(--marka-ink); white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
 .durum i { width: 7px; height: 7px; border-radius: 50%; background: var(--marka-muted); flex: none; }
 .durum.acik i { background: #5fd39a; }
 .durum.uyari i { background: #f0b44c; }
@@ -404,6 +405,10 @@ table.veri td .alt-yazi { display: block; font-size: 11.5px; color: var(--faint)
 
 .alt-bilgi { color: var(--muted); font-size: 12.5px; padding-block: 0 110px; }
 .alt-bilgi p { margin: 0 0 6px; max-width: 110ch; }
+.yontem { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; max-width: 110ch; }
+.yontem summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.yontem ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; }
+.yontem a { color: var(--accent); }
 .evds-izin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .uyari-serit { background: var(--warn-soft); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; font-size: 13.5px; margin-bottom: 16px; }
 

@@ -2,7 +2,13 @@
   // ================================================================ akaryakıt ve mobilite
   const I = { aralik: 365, sira: 'benzin', ara: '' };
   const ortanca = (a) => { const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
-  const izlemeBekliyor = (ad, ne) => (dosyaDurumu(ad) === 'hata' ? ne + ' dosyası okunamadı.' : D.guncel && !(D.guncel.dosyalar || {})[ad] ? ne + ' verisi henüz yüklenmedi.' : ne + ' verisi yükleniyor…');
+  const izlemeBekliyor = (ad, ne) => veriHataMetni() || (dosyaDurumu(ad) === 'hata' ? ne + ' dosyası okunamadı.' : D.guncel && !(D.guncel.dosyalar || {})[ad] ? ne + ' verisi henüz yüklenmedi.' : dosyaDurumu(ad) === 'hazir' ? ne + ' verisi yok.' : ne + ' verisi yükleniyor…');
+  // Kutucuk grubunun boş hâli: iskelet yalnızca dosyalardan biri hâlâ yüklenirken; kesin durumda "—" ve
+  // nedeni (ilk hazır olmayan dosyanınki), sonsuza dek yükleniyor görünmesin
+  const izlemeKpiBos = (kaynak, etiketler, adlar, ne) => {
+    const bekliyor = dosyaYukleniyor(...adlar), metin = izlemeBekliyor(adlar.find((a) => dosyaDurumu(a) !== 'hazir') || adlar[0], ne);
+    return etiketler.map((e) => kpi({ kaynak, etiket: e, bekliyor, deger: '—', alt: metin, altBekliyor: metin }));
+  };
 
   const gunAraligi = (a) => (!a ? gunMetin(null) : a[0] === a[1] ? gunMetin(a[1]) : gunMetin(a[0], a[0].slice(0, 4) === a[1].slice(0, 4)) + ' – ' + gunMetin(a[1]));
 
@@ -33,7 +39,7 @@
   function yakitCiz() {
     const o = yakitOzet();
     const kap = $('#yakit-kpi');
-    if (!o) { kap.replaceChildren(...['Benzin', 'Motorin', 'Otogaz', 'Benzinde il farkı'].map((e) => kpi({ kaynak: 'yakit', etiket: e, bekliyor: true, altBekliyor: izlemeBekliyor('akaryakit_ulke', 'Akaryakıt') }))); }
+    if (!o) { kap.replaceChildren(...izlemeKpiBos('yakit', ['Benzin', 'Motorin', 'Otogaz', 'Benzinde il farkı'], ['akaryakit_ulke', 'akaryakit_il'], 'Akaryakıt')); }
     else {
       const yk = (ad) => {
         const x = o[ad];
@@ -119,7 +125,7 @@
     const son = sonEleman(s);
     const hafta = haftalik && son ? sonEleman(tamHaftalar(haftalik, son.tarih)) : null;
     const kap = $('#mobilite-kpi');
-    if (!haftalik || !son) kap.replaceChildren(...['İsteğe bağlı', 'Zorunlu', 'Hafta sonu gündüz', 'Son ölçüm'].map((e) => kpi({ kaynak: 'trafik', etiket: e, bekliyor: true, altBekliyor: izlemeBekliyor('mobilite_haftalik', 'Trafik') })));
+    if (!haftalik || !son) kap.replaceChildren(...izlemeKpiBos('trafik', ['İsteğe bağlı', 'Zorunlu', 'Hafta sonu gündüz', 'Son ölçüm'], ['mobilite_haftalik', 'mobilite_saatlik'], 'Trafik'));
     else {
       const tamlar = tamHaftalar(haftalik, son.tarih);
       const aralik = (h) => gunMetin(h.hafta_basi, true) + '–' + gunMetin(gunEkle(h.hafta_basi, 6));
@@ -174,7 +180,7 @@
     const son = sonEleman(s);
     const tamlar = haftalik && son ? tamHaftalar(haftalik, son.tarih) : [];
     const kap = $('#elektrik-kpi');
-    if (!haftalik || !son) kap.replaceChildren(...['Günlük tüketim', 'İş günü 06–09', 'Hafta sonu 11–19', 'Son ölçüm'].map((e) => kpi({ kaynak: 'elektrik', etiket: e, bekliyor: true, altBekliyor: izlemeBekliyor('elektrik_saatlik', 'Elektrik') })));
+    if (!haftalik || !son) kap.replaceChildren(...izlemeKpiBos('elektrik', ['Günlük tüketim', 'İş günü 06–09', 'Hafta sonu 11–19', 'Son ölçüm'], ['elektrik_haftalik', 'elektrik_saatlik'], 'Elektrik'));
     else {
       const aralik = (h) => gunMetin(h.hafta_basi, true) + '–' + gunMetin(gunEkle(h.hafta_basi, 6));
       const enSon = sonEleman(tamlar);

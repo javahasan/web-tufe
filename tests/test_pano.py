@@ -72,13 +72,36 @@ def test_pano_yaz(tmp_path, sonuc):
     sd = pd.read_csv(tmp_path / "son_degisimler.csv", dtype={"seri_kodu": str}).set_index("seri_kodu")
     assert sd.loc["0111121", "gunluk"] == 0.5 and sd.loc["0111121", "tarih"] == "2026-11-18"
     assert pd.read_csv(tmp_path / "gozlem.csv")["aykiri"].tolist() == [0, 1]
-    assert pd.read_csv(tmp_path / "agirliklar.csv")["market_kurali"].tolist() == ["evet"]
+    ag = pd.read_csv(tmp_path / "agirliklar.csv")
+    assert ag["market_kurali"].tolist() == ["evet"] and ag["yil"].isna().all()   # sepette yıl yok
+    assert "sepet_yili" not in g.columns and "aylik_kismi" not in pd.read_csv(tmp_path / "aylik.csv").columns
     m = pd.read_csv(madde_endeksleri_yaz(sonuc["gunluk"], tmp_path), dtype={"seri_kodu": str})
     assert m["seri_kodu"].unique().tolist() == ["0111121"] and m["endeks"].tolist() == [101.0, 102.0]
 
 
+def test_pano_yaz_sepet_yili_ve_kismi_baz(tmp_path, sonuc):
+    """Sepet yılı agirliklar.csv'ye, endeks çıktısında varsa sepet_yili ve kısmi baz bayrakları sayfa
+    dosyalarına geçer (platform 'kısmi baz' etiketini ve sepet yılını bunlardan gösterir)."""
+    sepet = pd.DataFrame([{"yil": 2026, "madde_kodu": "0111121", "madde_adi": "Pirinç", "alt_sinif_kodu": "01111",
+                           "alt_sinif_agirlik": 0.5, "grup_kodu": "011", "grup_adi": "Gıda", "ana_grup_kodu": "01",
+                           "ana_grup_adi": "Gıda ve alkolsüz içecekler", "agirlik": 0.25}])
+    sonuc["gunluk"]["sepet_yili"] = 2026
+    sonuc["aylik"]["aylik_kismi"] = [True, "True", None]
+    sonuc["aylik"]["yillik_kismi"] = False
+    pano_yaz(sonuc, sepet, tmp_path, {"0111121"})
+    assert pd.read_csv(tmp_path / "agirliklar.csv")["yil"].tolist() == [2026]
+    assert pd.read_csv(tmp_path / "gunluk.csv")["sepet_yili"].tolist() == [2026, 2026]
+    a = pd.read_csv(tmp_path / "aylik.csv", dtype={"seri_kodu": str}).set_index("seri_kodu")
+    assert a["aylik_kismi"].tolist() == [True, True, False] and not a["yillik_kismi"].any()
+    sd = pd.read_csv(tmp_path / "son_degisimler.csv", dtype={"seri_kodu": str}).set_index("seri_kodu")
+    assert sd["aylik_kismi"].to_dict() == {"011": True, "0111121": False}
+    # yıl açıkça verilirse sepetteki yıl sütununa bakılmaz (ör. önceki yılın sepetine düşüldü)
+    pano_yaz(sonuc, sepet.drop(columns="yil"), tmp_path, {"0111121"}, yil=2025)
+    assert pd.read_csv(tmp_path / "agirliklar.csv")["yil"].tolist() == [2025]
+
+
 def test_mobilite_pano_yaz_tum_pencereler(tmp_path):
-    """Pano son 120 günü, Analiz Masası tüm günlük pencereleri alır; kaynak yoksa yalnızca başlık yazılır."""
+    """Pano son 120 günü, Web TÜFE Platformu tüm günlük pencereleri alır; kaynak yoksa yalnızca başlık yazılır."""
     mob = tmp_path / "mobilite"
     mob.mkdir()
     gunler = pd.date_range("2026-01-01", periods=200, freq="D").strftime("%Y-%m-%d")

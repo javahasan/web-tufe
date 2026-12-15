@@ -6,7 +6,19 @@ on:
     # 09:00'dan sonra gelen tetikleyici, bugünün market şehirlerinde ya da EPDK il verisinde eksik varsa
     # toplar (deneme sınırlarıyla); yoksa hemen biter.
     # Neden: GitHub zamanlanmış işleri saatlerce geciktiriyor; Kasım-Aralık 2026'da 09:17 için kurulan
-    # tek tetikleyici 1,5-20 saat geç başladı ve 01.12 ile 09.12 hiç toplanamadı.
+    # tek tetikleyici 1,5-20 saat geç başladı. 01.12 ve 09.12'nin çalışmaları gece yarısından sonra,
+    # kaynak güncellenmeden başladı: kayıtları (02.12 ve 10.12 klasörleri) kaynağın 01.12 ve 09.12
+    # fiyatlarıydı; 15.12.2026'da doğru günlere taşındı, kaynağın 02.12 ve 10.12 fiyatları hiç alınamadı.
+    # Kaynak (marketfiyati) fiyatları günde bir kez günceller (Aralık 2026'da güncelleme 08:16-11:20 arasında başladı). Market
+    # toplanacaksa karar işi önce kaynağın bugün güncellendiğine bakar; güncellenmediyse 15 dk arayla
+    # en geç 14:00'e kadar bekler (config/ayarlar.yaml: yenilenme_*). Kaynak 14:00'e kadar
+    # güncellenmezse o çalışma market adımını atlar; sonraki saatlik tetikleyiciler beklemeden birer kez
+    # bakar, güncellendiyse toplar. Kaynak o gün hiç güncellenmezse o günün market fiyatı eksik kalır.
+    # Bekleyen karar işi "sürüyor" göründüğü için o sırada gelen tetikleyiciler hemen biter.
+    # Yeni fiyatlar toplama sürerken de sunulmaya başlayabiliyor (15.12.2026 İstanbul: 64/244 sorgu
+    # önceki günün fiyatını aldı). Doğruluğu toplayıcı sağlar: önceki günün satırını içeren sorguları
+    # hemen bir kez yeniden sorar, yine eski kalan satırları kaydetmez; bir şehrin bütün satırları
+    # eskiyse o denemede kalan şehirleri de toplamaz.
     - cron: "41 * * * *"
   workflow_dispatch:
     inputs:
@@ -20,9 +32,9 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
-  actions: read
+# En az yetki: her iş yalnızca gerekenini alır (depo herkese açık; pip ile kurulan kod yazma yetkili
+# jetonun bulunduğu checkout'ta çalışıyor, bu yüzden yazma yetkisi yalnızca kayıt yapan işte)
+permissions: {}
 
 env:
   TZ: Europe/Istanbul
@@ -31,7 +43,12 @@ env:
 jobs:
   karar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Kaynağın güncellemesi en çok 330 dk beklenir (scripts/gunluk_karar.py, AZAMI_BEKLEME_DK)
+    timeout-minutes: 340
+    # Contents API (bugünün klasörü, durum.json) ve süren çalışmaların listesi: yalnızca okuma
+    permissions:
+      contents: read
+      actions: read
     outputs:
       calis: ${{ steps.karar.outputs.calis }}
       pazar: ${{ steps.karar.outputs.pazar }}
@@ -42,19 +59,34 @@ jobs:
           sparse-checkout: |
             config
             scripts
+      # KARAR_BEKLE: kaynağın günlük güncellemesini bekle (Mac tetikleyicisi aynı betiği bu değişken
+      # olmadan çalıştırır; orada beklenmez ve kaynağa istek atılmaz)
       - name: Bugün toplama yapılsın mı?
         id: karar
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MOD: ${{ inputs.mod }}
           ZORLA: ${{ inputs.zorla }}
+          KARAR_BEKLE: "1"
         run: python3 scripts/gunluk_karar.py
 
+  # Sıra: kurulum -> toplama -> testler -> hesap -> kayıt. Toplama testlere bağlı değil: market
+  # fiyatlarının eksik günü sonradan toplanamaz. Testler yalnızca endeks hesabını korur; başarısızsa
+  # yalnızca ham veri kaydedilir ve iş en sonda başarısız olur (GitHub e-postayla bildirir).
   gunluk:
     needs: karar
     if: needs.karar.outputs.calis == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    # İşin sınırı aşılırsa iş iptal olur ve "Kaydet" (!cancelled()) hiç çalışmaz: o ana dek toplanan
+    # veri kaybolur. Adım sınırı aşılırsa yalnızca o adım başarısız olur (continue-on-error), iş sürer
+    # ve "Kaydet" yazılanı kaydeder. Bu yüzden adım sınırlarının toplamı (topla 150 + EPDK 100 + testler
+    # 15 + hesap 30 + manşetler 15 = 310 dk) ile sınırsız adımlar (checkout, kurulum, kayıt; ~15 dk)
+    # işin sınırına sığmalı. GitHub'ın barındırılan çalıştırıcılarında üst sınır 360 dk
+    # (tests/test_gunluk_is_akisi.py denetler).
+    timeout-minutes: 340
+    # Yalnızca commit ve push (Actions API'si kullanılmıyor; pip önbelleği jeton yetkisi istemez)
+    permissions:
+      contents: write
     concurrency:
       group: gunluk
       cancel-in-progress: false
@@ -81,16 +113,19 @@ jobs:
           echo "::error::Karar günü $KARAR_TARIH, bugün $BUGUN. Eski bir çalışma yeniden başlatılmış; 'Re-run all jobs' ya da 'Run workflow' kullanın."
           exit 1
 
+      # Yereldeki .venv ile aynı Python sürümü (testler yerelde 3.14 ile koşuyor)
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version: "3.14"
           cache: pip
+          cache-dependency-path: |
+            constraints.txt
+            pyproject.toml
 
+      # Sürümler constraints.txt ile sabit: PyPI'de çıkan yeni bir sürüm o sabahın toplamasını bozmasın
+      # (güncelleme adımları constraints.txt'nin başında)
       - name: Kurulum
-        run: pip install -e ".[dev]"
-
-      - name: Testler
-        run: python -m pytest -q
+        run: pip install -c constraints.txt -e ".[dev]"
 
       - name: Erişim testi
         if: inputs.mod == 'erisim_testi'
@@ -116,18 +151,34 @@ jobs:
           rm -rf data/ham/epdk
           curl -s -m 20 -o /dev/null -w "İBB trafik servisi: HTTP %{http_code}\n" https://api.ibb.gov.tr/tkmservices/api/TrafficData/v1/TrafficIndexHistory/1/H || echo "İBB trafik servisine erişilemedi"
 
+      # Ocak'ta TÜİK yeni yılın ağırlıklarını yayımlayana dek önceki yılın sepeti kullanılır; bu sessiz
+      # kalmasın diye uyarı olarak görünür. Sepet gelince Ocak günleri yeni sepetle yeniden hesaplanır.
       - name: Yeni yılın TÜİK sepeti
         if: inputs.mod != 'erisim_testi'
         run: |
           YIL=$(date +%Y)
-          [ -f "data/referans/sepet_$YIL.csv" ] || webtufe sepet --yil "$YIL" || echo "$YIL sepeti henüz yayımlanmamış; önceki yılınki kullanılacak."
+          [ -f "data/referans/sepet_$YIL.csv" ] || webtufe sepet --yil "$YIL" \
+            || echo "::warning::$YIL sepeti henüz yayımlanmamış ya da alınamadı; önceki yılın sepeti kullanılıyor."
 
-      # Yalnızca EPDK eksikleri için başlayan çalışmada (market şehirleri tamam ya da deneme hakkı
-      # bitti / son denemeden bu yana 2 saat geçmedi) market adımı atlanır
+      # Yalnızca EPDK eksikleri için başlayan çalışmada (market şehirleri tamam, deneme hakkı bitti, son
+      # denemeden bu yana 2 saat geçmedi ya da kaynak 14:00'e kadar güncellenmedi) market adımı atlanır.
+      # Toplayıcı kaynağın güncelleme günü kayıt gününden farklı satırları kaydetmez (önce o sorguları
+      # bir kez yeniden sorar). Şu durumlarda 0 dışı kodla biter ve "Hataları bildir" işi başarısız
+      # yapar (e-posta); ham veri yine "Kaydet"te kaydedilir: şehir toplanamadı ya da kaynak
+      # yenilenmediği için kaydedilmedi; sunucu istekleri art arda reddetti (erişim kesiliyor olabilir;
+      # deneme durur, yeniden sorma sırasındaysa şehrin o ana dek toplananı kaydedilir, kalan şehirler
+      # sorulmaz); ya da bir şehrin hiçbir satırında indexTime okunamadı (şehir kaydedildi ama API'nin
+      # yanıt biçimi değişmiş olabilir, tazelik denetlenemedi).
+      # Sınır 150 dk: 3 konum ~1,5 saat (konum başına ~30 dk), yeniden sorma ve yavaş yanıtlar için pay.
+      # Sınır aşılırsa adım başarısız olur, iş sürer: tamamlanan şehirlerin dosyaları (her şehir bitince
+      # yazılır) "Kaydet"te kaydedilir; yarıda kalan şehir ve sonrakiler eksik kalır, karar adımı deneme
+      # hakkı varsa sonraki tetikleyicide yeniden dener. Konum eklerken bu sınır ve işin sınırı birlikte
+      # gözden geçirilmeli.
       - name: Fiyatları topla
         id: topla
         if: inputs.mod != 'erisim_testi' && needs.karar.outputs.pazar == 'true'
         continue-on-error: true
+        timeout-minutes: 150
         # Karar adımının günü: gece yarısını geçen çalışma veriyi ertesi güne yazmasın
         run: webtufe topla --tarih "${{ needs.karar.outputs.tarih }}"
 
@@ -151,24 +202,51 @@ jobs:
       # günlük görevde toplanıp scripts/trafik_gonder.sh ile ayrı commit'lerle gönderilir; bu iş
       # data/ham/ibb_trafik ve data/cikti/mobilite klasörlerine dokunmaz.
 
+      # Toplamadan sonra: testler kırılsa da o günün fiyatları toplanmış olur. Sonuç "Endeksi hesapla"
+      # ve "Kaydet" adımlarını yönetir; iş en sondaki "Hataları bildir" adımında başarısız olur.
+      - name: Testler
+        id: testler
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python -m pytest -q
+
       - name: Endeksi hesapla
-        if: inputs.mod != 'erisim_testi'
+        id: hesapla
+        if: inputs.mod != 'erisim_testi' && steps.testler.outcome == 'success'
+        timeout-minutes: 30
         run: webtufe hesapla
 
       - name: Manşetler
-        if: inputs.mod != 'erisim_testi'
+        if: inputs.mod != 'erisim_testi' && steps.hesapla.outcome == 'success'
         continue-on-error: true
+        timeout-minutes: 15
         run: webtufe mansetler
 
-      # Endeks hesabı hata verse bile toplanan ham fiyatlar kaydedilir
+      # Testler ya da endeks hesabı başarısız olsa bile toplanan ham fiyatlar kaydedilir. O durumda hesap
+      # çıktıları (data/cikti) kaydedilmez; sonraki başarılı çalışmada ham veriden yeniden üretilir.
       - name: Kaydet
         if: ${{ !cancelled() && inputs.mod != 'erisim_testi' }}
+        env:
+          KARAR_TARIH: ${{ needs.karar.outputs.tarih }}
+          HESAP: ${{ steps.hesapla.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ham data/cikti data/referans
+          if [ "$HESAP" = "success" ]; then
+            git add data/ham data/cikti data/referans
+          else
+            git add data/ham data/referans
+            # Kaydedilmeyen çıktılar çalışma ağacında kalırsa 'git pull --rebase' reddeder
+            git checkout -- data/cikti && git clean -fdq -- data/cikti
+          fi
           if git diff --cached --quiet; then echo "Kaydedilecek değişiklik yok."; exit 0; fi
-          git commit -m "Veri: $(date +%F)"
+          if [ "$HESAP" != "success" ]; then
+            echo "::warning::Endeks hesaplanmadı; yalnızca ham veri kaydediliyor (data/ham, data/referans)."
+          fi
+          # Başlık toplanan günü gösterir; gece yarısını geçen çalışmada kayıt anı ayrıca yazılır
+          MESAJ="Veri: ${KARAR_TARIH:-$(date +%F)}"
+          if [ "${KARAR_TARIH:-}" != "$(date +%F)" ]; then MESAJ="$MESAJ (kayıt: $(date '+%F %H:%M'))"; fi
+          git commit -m "$MESAJ"
           # Mac de aynı dala trafik/elektrik verisi gönderiyor: itme reddedilirse çekip yeniden dene
           for i in 1 2 3 4; do
             git pull --rebase && git push && exit 0
@@ -180,13 +258,27 @@ jobs:
           echo "::error::Veri 4 denemede gönderilemedi."
           exit 1
 
-      - name: Toplama hatasını bildir
-        if: steps.topla.outcome == 'failure' || steps.akaryakit.outcome == 'failure'
+      # Toplama ya da test hatası işi en sonda başarısız yapar (GitHub e-postayla bildirir); kayıt
+      # adımı bundan önce çalıştığı için toplanan veri kaybolmaz
+      - name: Hataları bildir
+        if: ${{ !cancelled() && (steps.topla.outcome == 'failure' || steps.akaryakit.outcome == 'failure' || steps.testler.outcome == 'failure') }}
+        env:
+          MOD: ${{ inputs.mod }}
+          TOPLA: ${{ steps.topla.outcome }}
+          AKARYAKIT: ${{ steps.akaryakit.outcome }}
+          TESTLER: ${{ steps.testler.outcome }}
         run: |
-          if [ "${{ steps.topla.outcome }}" = "failure" ]; then
-            echo "::error::Market fiyatı toplama tamamlanamadı (bazı şehirler eksik olabilir). Ayrıntı 'Fiyatları topla' adımında."
+          if [ "$TOPLA" = "failure" ]; then
+            echo "::error::Market fiyatı toplama tamamlanamadı: bazı şehirler eksik olabilir (kaynak güncellenmemişse şehir kaydedilmez; sunucu istekleri art arda reddettiyse toplama durur, erişim kesiliyor olabilir; adım 150 dk sınırını aştıysa yarıda kalan şehir kaydedilmez) ya da kaynağın indexTime alanı okunamadı (API'nin yanıt biçimi değişmiş olabilir; şehir kaydedildi, günü denetlenmedi). Ayrıntı 'Fiyatları topla' adımında."
           fi
-          if [ "${{ steps.akaryakit.outcome }}" = "failure" ]; then
+          if [ "$AKARYAKIT" = "failure" ]; then
             echo "::error::Akaryakıt fiyatı toplama tamamlanamadı (bazı iller eksik olabilir). Ayrıntı 'Akaryakıt fiyatları (EPDK)' adımında."
+          fi
+          if [ "$TESTLER" = "failure" ]; then
+            if [ "$MOD" = "erisim_testi" ]; then
+              echo "::error::Testler başarısız; kayıt yapılmadı (erişim testi). Ayrıntı 'Testler' adımında."
+            else
+              echo "::error::Testler başarısız: endeks ve manşetler hesaplanmadı, yalnızca ham veri kaydedildi. Ayrıntı 'Testler' adımında."
+            fi
           fi
           exit 1

@@ -13,7 +13,7 @@
       <div class="durumlar" aria-live="polite">
         <span class="durum" id="durum-web"><i></i><span>Web TÜFE yükleniyor</span></span>
         <span class="durum kapali" id="durum-evds"><i></i><span>EVDS bekleniyor</span></span>
-        <span class="durum" id="durum-izleme"><i></i><span>Akaryakıt ve trafik yükleniyor</span></span>
+        <span class="durum" id="durum-izleme"><i></i><span>Akaryakıt, trafik ve elektrik yükleniyor</span></span>
       </div>
     </div>
   </div>
@@ -47,6 +47,7 @@
       <span id="evds-izin-metin">Resmi seriler (TCMB EVDS) henüz yüklenmedi; bu sayfanın EVDS’yi kullanması için izin gerekebilir.</span>
       <button type="button" class="dugme" id="evds-izin-dugme">Resmi serileri yükle</button>
     </div>
+    <p class="uyari-serit" id="evds-yok" role="status" hidden></p>
 
     <!-- ============================================================ ENFLASYON -->
     <section class="sayfa" id="enflasyon" aria-labelledby="b-enflasyon" hidden>
@@ -60,7 +61,8 @@
       <div class="blok" id="web-blok">
         <div class="blok-bas">
           <h3><span class="rozet web">Web TÜFE · bu proje · günlük</span> Market fiyatlarından günlük endeks</h3>
-          <p id="web-giris">İstanbul (Anadolu), Ankara ve İzmir’de 7 market zincirinden her gün toplanan raf fiyatları; TÜİK 2026 sepet ağırlıklarıyla. Baz: ilk toplama günü = 100.</p>
+          <p id="web-giris">İstanbul (Anadolu), Ankara ve İzmir’de 7 market zincirinden her gün toplanan raf fiyatları; TÜİK sepet ağırlıklarıyla. Baz: ilk toplama günü = 100.</p>
+          <p class="uyari-not" id="web-sepet-uyari" hidden></p>
         </div>
         <div class="kpi-izgara" id="web-kpi"></div>
         <div class="izgara">
@@ -241,7 +243,7 @@
       <div class="sayfa-bas">
         <div>
           <h2 id="b-izleme">Akaryakıt ve Mobilite</h2>
-          <p>EPDK’nın bayi satış fiyatlarından akaryakıt, İBB trafik indeksinden İstanbul hareketliliği, EPİAŞ’tan Türkiye’nin saatlik elektrik tüketimi. Üçü de her gün güncellenir; trafik ve elektrik aynı saat düzeninde karşılaştırılır.</p>
+          <p>EPDK’nın bayi satış fiyatlarından akaryakıt, İBB trafik indeksinden İstanbul hareketliliği, EPİAŞ’tan Türkiye’nin saatlik elektrik tüketimi. Sayfa, verileri yükleyen bilgisayar (Mac) açık olduğu günlerde güncellenir; kaçırılan günler sonradan dolar. Trafik ve elektrik aynı saat düzeninde karşılaştırılır.</p>
         </div>
       </div>
 
@@ -373,7 +375,7 @@
             <label for="hafta-listesi" class="gorsel-gizli">Hafta</label>
             <select class="secim" id="hafta-listesi"></select>
           </div>
-          <p>Her pazartesi Web TÜFE’nin haftalık seyri ve resmi göstergelerle hazırlanan kısa değerlendirme.</p>
+          <p>Her pazartesi Web TÜFE’nin haftalık seyriyle, EVDS bağlıysa resmi göstergelerle de hazırlanan kısa değerlendirme.</p>
         </div>
         <article class="kart" id="haftalik-icerik">
           <p class="bos-durum">Haftalık görünüm yükleniyor…</p>
@@ -385,13 +387,28 @@
 
 <footer class="dis alt-bilgi">
   <div class="ic">
-    <p>Web TÜFE bu projenin marketfiyati.org.tr fiyatlarından hesapladığı deneysel bir endekstir; TÜİK’in resmi TÜFE’si değildir ve onunla birleştirilmez. Resmi seriler TCMB EVDS’den okunur; TCMB yalnızca veri sağlayıcıdır. Akaryakıt fiyatları EPDK’nın web servislerinden, hareketlilik göstergeleri İBB’nin İstanbul trafik indeksinden (İBB Açık Veri Lisansı), elektrik tüketimi EPİAŞ Şeffaflık Platformu’ndan bu projede derlenir.</p>
+    <p>Web TÜFE bu projenin marketfiyati.org.tr fiyatlarından hesapladığı deneysel bir endekstir; TÜİK’in resmi TÜFE’si değildir ve onunla birleştirilmez. webtufe.com ile bağlantısı yoktur: onun yayımlanmış yönteminden uyarlanmış bağımsız bir hesaplamadır. Resmi seriler TCMB EVDS’den okunur; TCMB yalnızca veri sağlayıcıdır. Akaryakıt fiyatları EPDK’nın web servislerinden, hareketlilik göstergeleri İBB’nin İstanbul trafik indeksinden (İBB Açık Veri Lisansı), elektrik tüketimi EPİAŞ Şeffaflık Platformu’ndan bu projede derlenir.</p>
     <p>Soru penceresindeki yanıtlar ve haftalık görünüm yapay zekâ tarafından üretilir; yanıltıcı olabilir ve yatırım tavsiyesi değildir.</p>
+    <details class="yontem" id="yontem">
+      <summary>Yöntem ve sınırlar</summary>
+      <ul>
+        <li><b>Baz ve sepet.</b> Web TÜFE’nin bazı ilk toplama günüdür (<span id="yontem-baz">12 Kas 2026</span> = 100). Ağırlıklar <span id="yontem-sepet">TÜİK sepet ağırlıkları</span>; market fiyatlarıyla eşleşen maddelerin sepetteki payı <span id="yontem-kapsam">(veri yüklenince gösterilir)</span>. Sepetin geri kalanı izlenmez; Web TÜFE çoğunlukla gıda ve market ürünlerini kapsar.</li>
+        <li><b>Yeni yıl.</b> TÜİK yeni yılın ağırlıklarını yayımlayana kadar önceki yılın sepeti kullanılır ve Enflasyon Takibi sekmesinde uyarı gösterilir; yeni ağırlıklar gelince o yılın günleri yeniden hesaplanır.</li>
+        <li><b>Aylık değişim.</b> Aylık endeks ayın ilk 24 gününün geometrik ortalamasıdır ve ayın 24’ünde kesinleşir. <span id="yontem-kismi">Aralık 2026 aylık değişimi, yalnızca 9 gün içeren Kasım ortalamasına (kısmi baz) dayanır.</span></li>
+        <li><b>Revizyon.</b> Bütün seri her gün ham fiyatlardan yeniden hesaplanır. Ürünler sitedeki en son adlarına göre maddelerle eşleştirildiği için adı değişen bir ürünün geçmişi başka bir maddeye geçebilir; bu yüzden geçmiş günlerin değerleri sonraki hesaplarda biraz değişebilir (genel endekste genellikle 0,01 puandan az, madde düzeyinde daha fazla).</li>
+        <!-- Market boşlukları tek yerde: yeni bir market boşluğu ya da kısmi gün yalnızca bu span içinde
+             düzenlenir (README'deki "Veri boşlukları" tablosuyla birlikte). Akaryakıt cümlesi dışarıdadır. -->
+        <li><b>Bilinen boşluklar.</b> <span id="yontem-market-bosluk">Market fiyatı alınamayan günler: 13–16 Kasım, 2 Aralık ve 10 Aralık 2026. 13–16 Kasım’da otomatik toplama henüz kurulmamıştı (12 Kasım elle toplandı). 2 ve 10 Aralık eksiktir: 1 ve 9 Aralık çalışmaları gece yarısından sonra, kaynak yenilenmeden yapıldı; kayıtlar kaynağın gerçek günlerine (1 ve 9 Aralık) taşındı, kaynağın 2 ve 10 Aralık fiyatları alınamadı. Bu günler endekste yoktur ve grafiklerde çizgiyle birleştirilir. 18 Kasım İstanbul kaydından kaynağın 17 Kasım fiyatlarını taşıyan satırlar (%14,6) çıkarıldı; 15 Aralık İstanbul kaydı aynı gün yeniden toplandı. 16 Aralık 2026’dan itibaren toplama, kaynağın günlük yenilenmesini bekler; yenileme toplama sırasında gelirse eski çıkan sorgular hemen yeniden sorulur.</span> Akaryakıt il fiyatlarında eksik günler: 28 Kasım (kısmi), 29 Kasım, 1, 7 ve 9 Aralık 2026.</li>
+        <li><b>Güncelleme.</b> Veriler, yükleyen bilgisayar (Mac) açık olduğu günlerde sayfaya gelir; kaçırılan günler sonradan dolar. Üstteki durum çipleri son verinin gününü gösterir ve veri 2 günden eskiyse sarı yanar.</li>
+        <li><b>Bağımsızlık.</b> Bu sayfanın webtufe.com ile bağlantısı yoktur. Web TÜFE, webtufe.com’un yayımlanmış yönteminden uyarlanmış bağımsız ve deneysel bir hesaplamadır; TÜİK’in resmi TÜFE’si değildir.</li>
+        <li><b>Kaynak kodu.</b> Hesaplama ve bu sayfanın kodu herkese açık: <a href="https://github.com/javahasan/web-tufe" target="_blank" rel="noopener noreferrer">github.com/javahasan/web-tufe</a>. Kod MIT lisanslıdır; veriler her kaynağın kendi koşullarına tabidir.</li>
+      </ul>
+    </details>
   </div>
 </footer>
 
 <!-- ============================================================ SORU PENCERESİ -->
-<button type="button" class="sohbet-dugme" id="sohbet-ac" aria-controls="sohbet" aria-expanded="false">
+<button type="button" class="sohbet-dugme" id="sohbet-ac" aria-label="Soru sor" aria-controls="sohbet" aria-expanded="false">
   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.5 8.5h7M6.5 11h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
   <span>Soru sor</span>
 </button>

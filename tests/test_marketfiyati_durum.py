@@ -13,10 +13,10 @@ class Sahte:
     def __init__(self, ayar):
         pass
 
-    def konum_topla(self, konum, sorgular):
+    def konum_topla(self, konum, sorgular, tarih=None):
         if konum["ad"] in self.hatali:
             raise RuntimeError("bağlantı")
-        return pd.DataFrame([{"urun_id": "1", "fiyat": 10.0}])
+        return pd.DataFrame([{"urun_id": "1", "fiyat": 10.0, "indeks_zamani": "10.12.2026 08:16"}])
 
 
 class Ayar:

@@ -12,13 +12,17 @@ endeks:
   # Aylık endeks: ayın ilk 24 gününün geometrik ortalaması (Web TÜFE; veriler ayın 24'ünde kesinleşir)
   aylik_son_gun: 24
   aylik_ortalama: geometrik
+  # Ay penceresinin (1-24) bu oranından az günü gözlenen ay "kısmi" sayılır; ona dayanan aylık ve
+  # yıllık değişim "kısmi baz" diye işaretlenir (aylik_kismi, yillik_kismi). Varsayılan 0.6:
+  # ay_asgari_gun_orani: 0.6
 
 toplama:
-  # Kaynak kullanım izinleri. marketfiyati.org.tr kullanım koşulları, içeriğin
-  # TÜBİTAK BİLGEM'in YAZILI İZNİ olmadan kopyalanmasını, işlenmesini ve herhangi
-  # bir amaçla kullanılmasını yasaklıyor. İzin alınmadan true yapmayın.
-  # 12.11.2026: Kullanıcı kullanım koşullarını okuyup toplamaya engel görmediğini
-  # belirterek toplamayı açtı.
+  # Kaynak kullanım izinleri (değer true değilse toplayıcı çalışmaz, GitHub'daki günlük iş market
+  # adımını atlar). marketfiyati.org.tr kullanım koşulları, içeriğin TÜBİTAK BİLGEM'in yazılı izni
+  # olmadan kopyalanmasını, işlenmesini ve kullanılmasını yasaklıyor.
+  # 12.11.2026: Kullanıcı kullanım koşullarını okuyup toplamayı onayladı ve açtı.
+  # 15.12.2026: Ham verinin herkese açık depoda yayımlanması bilinçli bir karar olarak
+  # kaydedildi (docs/KARARLAR.md). TÜBİTAK BİLGEM'den yazılı izin isteniyor.
   izinler:
     marketfiyati: true
   # Sunucuyu yormamak için istekler arası bekleme. İstemci kimliği (User-Agent)
@@ -28,12 +32,27 @@ toplama:
   yeniden_deneme: 3
   ardisik_hata_siniri: 3
   # Sorgu başına en fazla 8 x 25 = 200 ürün. Sonuçlar alakaya göre sıralı; sonraki
-  # sayfalar çoğunlukla alakasız. 2 sn beklemeyle konum başına ~45-60 dk sürer.
+  # sayfalar çoğunlukla alakasız. 2 sn beklemeyle bir konum ~30 dk sürer (ölçülen; 3 konum ~1,5 saat).
   azami_sayfa: 8
   yaricap_km: 5
+  # Kaynak fiyatları günde bir kez toplu bir güncellemeyle yeniler (Aralık 2026'da güncelleme
+  # 08:16-11:20 arasında başladı); ondan önce toplanan fiyat bir önceki günündür. GitHub'daki karar adımı
+  # (scripts/gunluk_karar.py) toplamadan önce kaynağın bugün güncellendiğine bakar; güncellenmediyse
+  # yenilenme_aralik_dk dakikada bir (1-60 arası tam sayı; geçersizse uyarıyla 15) yeniden bakar, en geç
+  # yenilenme_son_saat'e kadar (İstanbul saati, "SS:DD", 00:00-23:59, tırnak içinde yazın; geçersizse
+  # ya da saniyeliyse uyarıyla 14:00). Kaynak o saate kadar
+  # güncellenmezse o çalışma market adımını atlar; sonraki saatlik tetikleyiciler beklemeden birer kez
+  # bakar, güncellendiyse toplar. Kaynak o gün hiç güncellenmezse o günün market fiyatı eksik kalır.
+  # Bu bekleme yalnızca boşa denemeyi azaltır: yeni fiyatlar toplama sürerken de gelebiliyor; günü
+  # tutmayan satırları toplayıcı hemen yeniden sorar ve yine eskiyse kaydetmez.
+  yenilenme_son_saat: "14:00"
+  yenilenme_aralik_dk: 15
   # Her konumda, her zincirin en yakın şubesinin fiyatı gelir.
   # TÜİK 81 ilden fiyat derliyor; Web TÜFE'de bölgesel kapsam farkı bir sapma kaynağı.
-  # Konum eklemek toplama süresini doğrusal artırır (konum başına ~5-10 dk).
+  # Konum eklemek toplama süresini doğrusal artırır (konum başına ~30 dk). GitHub'da market adımının
+  # sınırı 150 dk (aşılırsa yarıda kalan şehir kaydedilmez); işin sınırı 340 dk, EPDK (100 dk) ve öteki
+  # adımlar da bunun içinde, GitHub'ın üst sınırı 360 dk: konum eklerken
+  # .github/workflows/gunluk.yml'deki timeout-minutes değerleri birlikte gözden geçirilmeli.
   konumlar:
     - {ad: istanbul_anadolu, enlem: 40.9909, boylam: 29.0303}
     - {ad: ankara, enlem: 39.9208, boylam: 32.8541}

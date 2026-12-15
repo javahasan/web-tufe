@@ -116,10 +116,14 @@
     return sonuc;
   }
   function matrisBekliyorMetin() {
+    // Kartlı harcama ve resmi TÜFE yalnızca EVDS'den gelir: EVDS yoksa matris hiç hesaplanamaz ("bekleniyor" denmez)
+    if (evdsYok()) return 'Matris EVDS bu sayfada kullanılamadığı için hesaplanamıyor: reel kartlı harcama ve resmi TÜFE TCMB EVDS’den okunur.';
+    const h = veriHataMetni();
+    if (h) return h;
     const eksik = [];
     if (!dosya('akaryakit_ulke')) eksik.push('akaryakıt (EPDK)');
     if (!dosya('mobilite_haftalik')) eksik.push('İstanbul hareketliliği');
-    if (!evdsSatir('kart')) eksik.push(evds('kart').durum === 'yok' ? 'kartlı harcama (EVDS bağlı değil)' : 'kartlı harcama (EVDS)');
+    if (!evdsSatir('kart')) eksik.push('kartlı harcama (EVDS)');
     if (!evdsSatir('tufe_y')) eksik.push('resmi TÜFE (EVDS)');
     return eksik.length ? 'Matris için veri bekleniyor: ' + eksik.join(', ') + '.' : 'Bileşenlerin ortak geçmişi z-skoru için henüz yeterli değil (en az 20 hafta).';
   }
@@ -269,21 +273,27 @@
   }
 
   // ---------------------------------------------------------------- haftalık görünüm
-  const HAFTA = { liste: [], secili: null, yuklendi: false };
+  // hata: okuma hatası kodu ya da 'db' (veritabanı yok); okunamayan liste "henüz yayımlanmadı" gibi görünmesin
+  const HAFTA = { liste: [], secili: null, yuklendi: false, hata: null };
   function haftalikDinle() {
-    if (!D.cap.db) { HAFTA.yuklendi = true; yenidenCiz(); return; }
+    if (!D.cap.db) { HAFTA.yuklendi = true; HAFTA.hata = 'db'; yenidenCiz(); return; }
     D.cap.db.collection('haftalik').orderBy('hafta', 'desc').limit(26).onSnapshot((snap) => {
       HAFTA.liste = snap.docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() }));
       HAFTA.yuklendi = true;
+      HAFTA.hata = null;
       HAFTA.imza = '';
       yenidenCiz();
-    }, (e) => { console.warn(e); HAFTA.yuklendi = true; yenidenCiz(); });
+    }, (e) => { console.warn(e); HAFTA.yuklendi = true; HAFTA.hata = (e && e.code) || 'okuma hatası'; yenidenCiz(); });
   }
   function haftalikCiz() {
     const kap = $('#haftalik-icerik');
     if (!HAFTA.liste.length) {
       $('#hafta-secim').hidden = true;
-      kap.replaceChildren(el('p', { class: 'bos-durum', text: HAFTA.yuklendi ? 'Haftalık görünüm henüz yayımlanmadı. Her pazartesi burada yayımlanır.' : 'Haftalık görünüm yükleniyor…' }));
+      const metin = !HAFTA.yuklendi ? 'Haftalık görünüm yükleniyor…'
+        : HAFTA.hata === 'db' ? (veriHataMetni() || 'Haftalık görünüm okunamıyor.')
+          : HAFTA.hata ? 'Haftalık görünüm okunamadı (' + HAFTA.hata + '). Sayfayı yenileyip yeniden deneyin.'
+            : 'Haftalık görünüm henüz yayımlanmadı. Her pazartesi burada yayımlanır.';
+      kap.replaceChildren(el('p', { class: 'bos-durum' + (HAFTA.hata ? ' hata' : ''), text: metin }));
       return;
     }
     const sec = $('#hafta-listesi');

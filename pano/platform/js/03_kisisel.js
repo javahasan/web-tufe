@@ -3,11 +3,16 @@
   // İki ayrı hesap: TÜİK TÜFE ana grupları (resmi, aylık) ve Web TÜFE ana grupları (bu proje, günlük).
   // Kişisel oran, grup değişimlerinin kullanıcının ağırlıklarıyla ağırlıklı ortalamasıdır; iki kaynak
   // hiçbir zaman aynı hesapta kullanılmaz.
+  // kaynakSecildi: izleyici kaynağı kendisi seçti ya da kayıtlı tercihi var. Yoksa ve EVDS bu sayfada
+  // kullanılamıyorsa sekme boş resmi hesap yerine çalışan Web TÜFE kaynağıyla açılır.
   const S = {
-    kaynak: 'resmi', agirlik: { resmi: null, web: null }, imza: '', hesapImza: '',
+    kaynak: 'resmi', kaynakSecildi: false, agirlik: { resmi: null, web: null }, imza: '', hesapImza: '',
     hesap: { resmi: { tutar: 1000, bas: null, son: null, endeks: 'genel' }, web: { tutar: 1000, bas: null, son: null, endeks: 'genel' } },
   };
   const WEB_GRUPLAR = ['01', '05', '09', '13'];
+  // Ağırlık dosyası gelmediyse nedeni (okunamadı ya da yüklenmedi); sonsuza dek "yükleniyor" denmez
+  const agirlikBekliyorMetin = () => veriHataMetni() || (dosyaDurumu('agirliklar') === 'hata' ? 'Sepet ağırlıkları okunamadı. Sayfayı yenileyip yeniden deneyin.'
+    : dosyaDurumu('agirliklar') === 'yok' ? 'Sepet ağırlıkları bu sayfaya henüz yüklenmedi.' : 'Sepet ağırlıkları yükleniyor…');
 
   function varsayilanAgirlik(kaynak) {
     const ag = dosya('agirliklar');
@@ -56,7 +61,7 @@
     if (v) {
       S.agirlik.resmi = v.resmi && Object.keys(v.resmi).length ? { ...v.resmi } : null;
       S.agirlik.web = v.web && Object.keys(v.web).length ? { ...v.web } : null;
-      if (v.kaynak === 'web' || v.kaynak === 'resmi') S.kaynak = v.kaynak;
+      if (v.kaynak === 'web' || v.kaynak === 'resmi') { S.kaynak = v.kaynak; S.kaynakSecildi = true; }
       S.imza = '';
       yenidenCiz();
     }
@@ -66,11 +71,13 @@
   function agirlikSatirlariCiz() {
     const kap = $('#sepet-satirlar');
     const v = varsayilanAgirlik(S.kaynak), a = agirliklar(S.kaynak);
-    const imza = S.kaynak + '|' + (v ? Object.keys(v).join(',') : '-') + '|' + JSON.stringify(S.agirlik[S.kaynak] || {});
+    // Boş durum metni imzaya girer: ağırlıklar ya da Web TÜFE gelmezken metin "yükleniyor"dan
+    // "okunamadı"ya dönebilir; imza yalnızca grup listesine baksaydı ilk metin ekranda kalırdı.
+    const bos = !v ? agirlikBekliyorMetin() : !Object.keys(v).length ? (webVeri() ? 'Web TÜFE’de henüz ana grup endeksi yok.' : webBekliyorMetin()) : null;
+    const imza = S.kaynak + '|' + (bos || Object.keys(v).join(',')) + '|' + JSON.stringify(S.agirlik[S.kaynak] || {});
     if (imza === S.imza && kap.childElementCount) return;
     S.imza = imza;
-    if (!v) { bosYaz(kap, 'Sepet ağırlıkları yükleniyor…'); return; }
-    if (!Object.keys(v).length) { bosYaz(kap, 'Web TÜFE’de henüz ana grup endeksi yok.'); return; }
+    if (bos) { bosYaz(kap, bos); return; }
     const ad = (k) => (S.kaynak === 'web' ? WEB_ADLAR[k] || GRUP_ADLARI[k] : GRUP_ADLARI[k]);
     kap.replaceChildren(
       el('div', { class: 'agirlik-bas' }, el('span', { text: 'Grup' }), el('span', { text: S.kaynak === 'web' ? 'İzlenen' : 'TÜİK' }), el('span', { text: 'Sizin %' })),
@@ -88,9 +95,12 @@
         return el('label', { class: 'agirlik-satir', for: g.id }, el('span', { class: 'ad' }, ad(k), el('small', { text: (S.kaynak === 'web' ? 'Web TÜFE ' : 'TÜFE ') + k })), el('span', { class: 'resmi-agirlik', text: F[2](v[k]) }), g);
       }),
     );
+    // Sepet yılı ve kapsam veriden (agirliklar.csv); önceki yılın sepetine düşüldüyse not bunu da söyler
+    const sb = sepetBilgisi();
+    const yilNotu = sb && sb.geriDusme ? ' (' + sb.veriYili + ' ağırlıkları henüz yayımlanmadı)' : '';
     $('#sepet-agirlik-not').textContent = S.kaynak === 'web'
-      ? 'Web TÜFE yalnızca market ürünlerini izler (TÜİK sepet ağırlığının yaklaşık %28’i). Başlangıç değerleri izlenen maddelerin TÜİK 2026 ağırlıklarıdır. Toplamın 100 olması gerekmez.'
-      : 'Başlangıç değerleri TÜİK 2026 sepet ağırlıklarıdır. Her gruba harcamanızın yüzde kaçını ayırdığınızı yazın; toplamın 100 olması gerekmez, oranlar kendiliğinden ölçeklenir.';
+      ? 'Web TÜFE yalnızca market ürünlerini izler' + (sb && sb.kapsam != null ? ' (izlenen maddelerin sepetteki payı %' + F[1](sb.kapsam) + ')' : '') + '. Başlangıç değerleri izlenen maddelerin ' + sepetAdi(sb) + ' ağırlıklarıdır' + yilNotu + '. Toplamın 100 olması gerekmez.'
+      : 'Başlangıç değerleri ' + sepetAdi(sb) + ' ağırlıklarıdır' + yilNotu + '. Her gruba harcamanızın yüzde kaçını ayırdığınızı yazın; toplamın 100 olması gerekmez, oranlar kendiliğinden ölçeklenir.';
     $('#sepet-sifirla').textContent = S.kaynak === 'web' ? 'Başlangıç ağırlıklarına dön' : 'TÜİK ağırlıklarına dön';
   }
 
@@ -123,13 +133,20 @@
     return { w, a, kodlar, top, harita, seri, son, katki };
   }
 
+  // Seyir grafiği ve hesaplayıcı, özet boş durumdayken de çizilir: kendi boş durum metinleri var; yoksa
+  // veri gelmediğinde ilk metinde (ya da boş) kalırlardı.
   function sepetSonucCiz() {
+    sepetOzetCiz();
+    sepetSeyirCiz();
+    hesapCiz();
+  }
+  function sepetOzetCiz() {
     const kap = $('#sepet-sonuc-icerik');
     const baslik = $('#sepet-sonuc-baslik'), alt = $('#sepet-sonuc-alt');
     if (S.kaynak === 'resmi') {
       baslik.textContent = 'Kişisel yıllık enflasyonunuz';
       const r = resmiKisisel();
-      if (!r) { alt.textContent = ''; bosYaz(kap, evds('g01').durum === 'hazir' ? 'Sepet ağırlıkları yükleniyor…' : evdsBosMetin('g01')); return; }
+      if (!r) { alt.textContent = ''; bosYaz(kap, evds('g01').durum === 'hazir' ? agirlikBekliyorMetin() : evdsBosMetin('g01')); return; }
       if (!r.son) { bosYaz(kap, r.kodlar.length ? 'Yıllık değişim için yeterli geçmiş yok.' : 'En az bir gruba ağırlık verin.'); return; }
       const resmi = (evdsSatir('tufe_y') || []).find((x) => x.tarih === r.ay);
       alt.textContent = ayMetin(r.ay) + ', bir önceki yılın aynı ayına göre · TÜİK TÜFE ana grupları';
@@ -149,7 +166,7 @@
     } else {
       baslik.textContent = 'Kişisel Web TÜFE değişiminiz';
       const r = webKisisel();
-      if (!r) { alt.textContent = ''; bosYaz(kap, webBekliyorMetin()); return; }
+      if (!r) { alt.textContent = ''; bosYaz(kap, webBekliyorMetin(webVeri() ? 'agirliklar' : null)); return; }
       if (!r.son) { bosYaz(kap, r.kodlar.length ? 'Henüz karşılaştırılacak toplama yok.' : 'En az bir gruba ağırlık verin.'); return; }
       const ilk = r.seri[0];
       alt.textContent = gunMetin(ilk.tarih) + '’dan ' + gunMetin(r.son.tarih) + '’a · Web TÜFE ana grupları (yalnızca market ürünleri)';
@@ -167,8 +184,6 @@
       );
       cubukGrafik(katkiKap, { satirlar: r.katki.sort((x, y) => y.deger - x.deger), renk: 'var(--web)', negatifRenk: 'var(--ok)', bicim: (v) => B.fark(v, 2), satirYukseklik: 23, etiket: 'Kişisel Web TÜFE değişimine grup katkıları' });
     }
-    sepetSeyirCiz();
-    hesapCiz();
   }
 
   function sepetSeyirCiz() {
@@ -189,7 +204,7 @@
       $('#sepet-seyir-alt').textContent = 'İlk toplama günü = 100';
       $('#sepet-seyir-ayak').textContent = 'Kaynak: marketfiyati.org.tr fiyatlarından bu projenin hesabı.';
       const r = webKisisel();
-      if (!r || !r.seri.length) { bosYaz(kap, r ? 'Veri yok.' : webBekliyorMetin()); return; }
+      if (!r || !r.seri.length) { bosYaz(kap, r ? 'Veri yok.' : webBekliyorMetin(webVeri() ? 'agirliklar' : null)); return; }
       cizgiGrafik(kap, { etiket: 'Kişisel Web TÜFE endeksi ve genel endeks', ipBicim: (v) => B.sayi(v, 2), referanslar: [{ y: 100 }],
         seriler: [{ ad: 'Kişisel', renk: 'var(--accent)', kalin: 2.6, noktalar: r.seri.map((x) => ({ x: tarih(x.tarih), y: x.kisisel })) },
           { ad: 'Web TÜFE genel', renk: 'var(--web)', kalin: 1.8, kesik: true, noktalar: r.seri.map((x) => ({ x: tarih(x.tarih), y: x.genel })) }] });
@@ -258,13 +273,14 @@
   hesapDinle('#hesap-son', 'son');
   hesapDinle('#hesap-endeks', 'endeks');
   $$('#sepet-kaynak button').forEach((b) => b.addEventListener('click', () => {
-    S.kaynak = b.dataset.deger; S.imza = ''; S.hesapImza = '';
+    S.kaynak = b.dataset.deger; S.kaynakSecildi = true; S.imza = ''; S.hesapImza = '';
     cizimler.kisisel();
     sepetKaydet();
   }));
   $('#sepet-sifirla').addEventListener('click', () => { S.agirlik[S.kaynak] = null; S.imza = ''; cizimler.kisisel(); sepetKaydet(); });
 
   cizimler.kisisel = () => {
+    if (!S.kaynakSecildi && S.kaynak === 'resmi' && evdsYok()) { S.kaynak = 'web'; S.imza = ''; S.hesapImza = ''; }
     $$('#sepet-kaynak button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deger === S.kaynak)));
     agirlikSatirlariCiz();
     sepetSonucCiz();

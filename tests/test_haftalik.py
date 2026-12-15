@@ -30,3 +30,16 @@ def test_haftalik_veri(tmp_path):
     assert p["veriler"]["w3"]["satirlar"][0]["deger"] == -5.0
     assert {r["tarih"] for r in p["veriler"]["w4"]["satirlar"]} == set(gunler)   # yalnızca "tum" satırları
     assert all(v["kaynak"] == "web" for v in p["veriler"].values()) and p["rapor"] is None
+
+
+def test_haftalik_sepet_yili(tmp_path):
+    gunler = ["2026-12-31", "2027-01-07"]
+    pd.DataFrame([{"tarih": t, "seri_kodu": "TUFE", "seri_adi": "Genel endeks", "duzey": "genel", "endeks": 100.0,
+                   "gunluk_degisim": None, "yillik_degisim": None, "kapsam": 27.7, "sepet_yili": 2026}
+                  for t in gunler]).to_csv(tmp_path / "gunluk.csv", index=False)
+    pd.DataFrame([{"tarih": t, "seri_kodu": "0117241", "seri_adi": "Domates", "endeks": 100.0, "gunluk_degisim": None}
+                  for t in gunler]).to_csv(tmp_path / "madde_endeksleri.csv", index=False)
+    pd.DataFrame(columns=["tarih", "madde_kodu", "madde_adi", "zincir", "birim", "ortanca_birim_fiyat", "urun_sayisi",
+                          "gozlem"]).to_csv(tmp_path / "madde_fiyatlari.csv", index=False)
+    p = haftalik_veri(tmp_path, bugun=date(2027, 1, 11))
+    assert p["istatistik"]["sepet_yili"] == 2026      # 2027 sepeti henüz yok: rapor bunu görebilir

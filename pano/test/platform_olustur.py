@@ -1,12 +1,21 @@
 """Web TÜFE Platformu için yerel test sayfası: pano/test/platform_test.html.
 
 Gerçek Claude ortamı yerine küçük bir taklit `window.claude` kullanır: veri dosyaları
-data/cikti/pano/ altından kopyalanır, EVDS yanıtları ve haftalık raporlar verilen JSON
-dosyalarından okunur, "soru sor" araçları çalıştırıp sabit bir rapor döndürür.
+data/cikti/pano/ altından kopyalanır (önce `webtufe pano`), EVDS yanıtları ve haftalık raporlar
+verilen JSON dosyalarından okunur, "soru sor" araçları çalıştırıp sabit bir rapor döndürür.
 
-Kullanım: python pano/test/platform_olustur.py <evds_fixture.json> <haftalik_dizini>
-(evds_fixture.json: {"<seri>|<formül>|<başlangıç>": "<EVDS markdown yanıtı>"};
- haftalik_dizini: Analiz Masası'nın haftalik belgelerinin JSON dışa aktarımı)
+Kullanım: .venv/bin/python pano/test/platform_olustur.py [<evds_fixture.json> [<haftalik_dizini>]]
+(evds_fixture.json: {"<seri>|<formül>|<başlangıç>": "<EVDS markdown yanıtı>"}; verilmezse boş,
+ yani resmi seriler "tool_error" ile düşer; haftalik_dizini: platformun haftalik belgelerinin JSON
+ dışa aktarımı, verilmezse haftalık görünüm boştur)
+
+Sayfa adresine eklenen sorgu parametreleriyle hata durumları denenir:
+  ?izin=1          EVDS önce izin ister ("Resmi serileri yükle" düğmesi)
+  ?evds=yok        EVDS bağlayıcısı bağlı değil (server_not_connected)
+  ?evds=manifest   EVDS sayfanın bildiriminde yok ya da izleyici kapattı (not_in_manifest)
+  ?mcp=yok         bağlayıcı yeteneği verilmedi (use('mcp') null)
+  ?guncel=hata     veri/guncel belgesi okunamadı; ?guncel=yok belge hiç yok
+  ?haftalik=hata   haftalık koleksiyonu okunamadı
 """
 import json, shutil, sys
 from pathlib import Path
@@ -18,9 +27,12 @@ VERI.mkdir(exist_ok=True)
 for p in (KOK / "data" / "cikti" / "pano").glob("*.csv"):
     shutil.copy(p, VERI / p.name)
 shutil.copy(KOK / "data" / "cikti" / "mansetler_gercek.csv", VERI / "mansetler_gercek.csv")
-shutil.copy(sys.argv[1], VERI / "evds.json")
+if len(sys.argv) > 1:
+    shutil.copy(sys.argv[1], VERI / "evds.json")
+else:
+    (VERI / "evds.json").write_text("{}", encoding="utf-8")
 haftalar = []
-for p in sorted(Path(sys.argv[2]).glob("*.json")):
+for p in sorted(Path(sys.argv[2]).glob("*.json")) if len(sys.argv) > 2 else []:
     d = json.loads(p.read_text(encoding="utf-8"))
     haftalar.append(d.get("data", d))
 (VERI / "haftalik.json").write_text(json.dumps(sorted(haftalar, key=lambda h: h.get("hafta", ""), reverse=True), ensure_ascii=False), encoding="utf-8")
@@ -34,16 +46,27 @@ window.claude = (() => {
   const haftalikP = fetch('platform_veri/haftalik.json').then((r) => r.json());
   const dondur = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(dondur); Object.freeze(o); } return o; };
   const snap = (id, data) => ({ id, exists: !!data, data: () => dondur(data ? JSON.parse(JSON.stringify(data)) : data) });
+  const kip = (a) => new RegExp('[?&]' + a + '(&|$)').test(location.search);
   const db = {
     doc(path) { return {
-      onSnapshot(cb) { if (path === 'veri/guncel') setTimeout(() => cb(snap('guncel', guncel)), 60); return () => {}; },
+      onSnapshot(cb, hata) {
+        if (path !== 'veri/guncel') return () => {};
+        if (kip('guncel=hata')) setTimeout(() => hata({ code: 'permission_denied', message: 'test' }), 60);
+        else setTimeout(() => cb(snap('guncel', kip('guncel=yok') ? null : guncel)), 60);
+        return () => {};
+      },
       async get() { let v = null; try { v = localStorage.getItem('test:' + path); } catch (e) {} return snap(path, v ? JSON.parse(v) : null); },
       async set(d) { try { localStorage.setItem('test:' + path, JSON.stringify(d)); } catch (e) {} },
       async delete() { try { localStorage.removeItem('test:' + path); } catch (e) {} },
     }; },
     collection(path) {
       const q = { orderBy() { return q; }, limit() { return q; }, doc(id) { return db.doc(path + '/' + id); },
-        onSnapshot(cb) { if (path === 'haftalik') haftalikP.then((l) => cb({ docs: l.map((h) => snap(h.hafta, h)) })); else setTimeout(() => cb({ docs: [] }), 30); return () => {}; } };
+        onSnapshot(cb, hata) {
+          if (path === 'haftalik' && kip('haftalik=hata')) setTimeout(() => hata({ code: 'unavailable', message: 'test' }), 60);
+          else if (path === 'haftalik') haftalikP.then((l) => cb({ docs: l.map((h) => snap(h.hafta, h)) }));
+          else setTimeout(() => cb({ docs: [] }), 30);
+          return () => {};
+        } };
       return q;
     },
   };
@@ -56,6 +79,8 @@ window.claude = (() => {
     async invalidate() {},
     watchTool(server, tool, input, handler) {
       if (izinModu && !izinVerildi) { setTimeout(() => handler({ type: 'error', error: { code: 'approval_required', message: 'izin gerekli' } }), 200); return () => {}; }
+      const yokKod = kip('evds=yok') ? 'server_not_connected' : kip('evds=manifest') ? 'not_in_manifest' : null;
+      if (yokKod) { setTimeout(() => handler({ type: 'error', error: { code: yokKod, message: 'test' } }), 150); return () => {}; }
       evdsP.then((f) => setTimeout(() => {
         const t = f[anahtar(input)];
         if (t) handler({ type: 'data', result: { payload: { result: t }, cache: { storedAt: Date.now(), revalidating: false } } });
@@ -82,7 +107,7 @@ window.claude = (() => {
   } };
   const user = { async id() { return 'test-kullanici'; } };
   const yet = { db, mcp, sample, user, downloads: null };
-  return { use: async (ad) => yet[ad] || null };
+  return { use: async (ad) => (ad === 'mcp' && kip('mcp=yok') ? null : yet[ad] || null) };
 })();
 </script>
 """.replace("__DOSYALAR__", json.dumps(dosyalar))

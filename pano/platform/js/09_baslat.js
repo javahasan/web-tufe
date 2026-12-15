@@ -1,7 +1,7 @@
 
   // ================================================================ sekmeler ve başlatma
   const SEKMELER = ['enflasyon', 'kisisel', 'makro', 'akaryakit-mobilite', 'analiz'];
-  // Eski Analiz Masası bağlantıları: #haftalik, #sor, #raporlar
+  // Web TÜFE Platformu'nun eski bağlantıları: #haftalik, #matris, #sor, #raporlar
   const ESKI = { haftalik: ['analiz', 'haftalik'], matris: ['analiz', 'matris'], sor: ['enflasyon', null, 'sor'], raporlar: ['enflasyon', null, 'gecmis'] };
   function yonlendir() {
     let h = (location.hash || '').slice(1);
@@ -54,31 +54,32 @@
       const u = $('#yetenek-uyari');
       u.textContent = 'Bu sayfa Claude içinde açıldığında veri okur; burada veriler, resmi seriler ve soru penceresi kullanılamıyor.';
       u.hidden = false;
+      haftalikDinle();
       yenidenCiz();
       return;
     }
     const al = (ad) => c.use(ad).catch(() => null);
     const kullaniciP = al('user');
     al('db').then((db) => {
-      D.cap.db = db; D.dbHazir = true; tani('use-db', !!db);
+      D.cap.db = db; D.dbHazir = true;
       if (!db) { const u = $('#yetenek-uyari'); u.textContent = 'Veriler yalnızca Claude’da oturum açıkken okunur.'; u.hidden = false; }
       guncelDinle();
       haftalikDinle();
       return kullaniciP;
     }).then(async (user) => {
-      D.cap.user = user; tani('use-user', !!user);
+      D.cap.user = user;
       if (user) { try { D.uid = await user.id(); } catch (e) { D.uid = null; } }
       raporlariDinle();
       sepetYukle();
     });
     al('mcp').then((mcp) => {
-      D.cap.mcp = mcp; D.mcpHazir = true; D.mcpZaman = Date.now(); tani('use-mcp', !!mcp);
+      D.cap.mcp = mcp; D.mcpHazir = true; D.mcpZaman = Date.now();
       setTimeout(yenidenCiz, 12500);
       if (!mcp) D.evdsBagli = false;
       evdsYetenekHazir();
       yenidenCiz();
     });
-    al('sample').then((s) => { D.cap.sample = s; D.sampleHazir = true; tani('use-sample', !!s); });
+    al('sample').then((s) => { D.cap.sample = s; D.sampleHazir = true; });
     al('downloads').then((d) => { D.cap.downloads = d; });
     yenidenCiz();
   }

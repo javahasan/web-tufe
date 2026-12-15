@@ -1,7 +1,20 @@
 #!/bin/zsh
-# Web fiyat endeksi: günlük toplama + endeks hesabı.
-# launchd her gün çalıştırır (~/Library/LaunchAgents/local.webtufe.gunluk.plist).
-# Elle çalıştırmak için:  ~/web-tufe/scripts/gunluk.sh
+# ESKİ YEREL BETİK, KULLANILMIYOR. Günlük toplama 18.11.2026'dan beri GitHub Actions'ta yapılır
+# (.github/workflows/gunluk.yml); bu betiği her gün çalıştıran eski launchd işi
+# (local.webtufe.gunluk) kapalıdır ve yeniden açılmamalıdır.
+#
+# Yalnızca market toplaması + endeks hesabı + manşetler yapar; o yılın TÜİK sepeti
+# (data/referans/sepet_<yıl>.csv) yoksa önce 'webtufe sepet' çalıştırır ve data/referans'a yazar.
+# GitHub'daki işten farkları:
+# - commit/push etmez; toplanan veri GitHub'a kendiliğinden gitmez;
+# - EPDK akaryakıt/LPG fiyatlarını toplamaz;
+# - kaynağın günlük güncellemesini beklemez: güncellemeden önce çalışırsa toplayıcı ilk şehri
+#   kaydetmez ve kalan şehirleri hiç sormaz (toplama sürerken gelen güncellemede eski satırlı
+#   sorgular yeniden sorulur);
+# - depoda izlenen data/cikti dosyalarını yeniden yazar: canlı kopyada (scripts/git_guncelle.sh'in
+#   güncellediği klasör) çalıştırılırsa kalan yerel değişiklikler sonraki 'git pull --ff-only'yi
+#   durdurur, pano güncellenmez.
+# GitHub uzun süre çalışmazsa bunun yerine docs/ISLETIM.md'deki elle toplama adımlarını izleyin.
 
 set -u
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,7 +28,7 @@ mkdir -p "$KOK/logs"
 cd "$KOK" || exit 1
 
 bildir() {
-  /usr/bin/osascript -e "display notification \"$1\" with title \"Web fiyat endeksi\"" >/dev/null 2>&1 || true
+  /usr/bin/osascript -e "display notification \"$1\" with title \"Web TÜFE\"" >/dev/null 2>&1 || true
 }
 
 # Aynı anda iki çalışma olmasın

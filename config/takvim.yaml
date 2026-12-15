@@ -1,7 +1,11 @@
 # Hareketlilik endeksi için takvim (webtufe/mobilite.py).
 # Dini bayramlar Diyanet takvimine, okul tatilleri MEB çalışma takvimine göredir. Her yıl,
 # yeni takvim açıklandığında güncellenmeli. "takvim_son_gun" sonrasındaki günlerin okul
-# durumu bilinmez; bu günler baz hesaplarına alınmaz.
+# durumu bilinmez; bu günler baz hesaplarına alınmaz ve trafik ile elektriğin yıllık
+# karşılaştırmaları boşalır. Son güne 60 gün kala `webtufe mobilite hesapla`, `webtufe elektrik
+# hesapla` UYARI yazar ve `webtufe bakim` 3 koduyla çıkar. Uzatırken o aralıktaki resmi tatilleri
+# de ekleyin: sabit tarihli olanlar (1 Ocak, 23 Nisan, 1 Mayıs, 19 Mayıs, 15 Temmuz, 30 Ağustos,
+# 29 Ekim) eksikse `webtufe bakim` DİKKAT verir (testler depodaki takvimi denetlemez).
 
 takvim_ilk_gun: 2024-09-09   # 2024-25 öğretim yılının ilk günü
 takvim_son_gun: 2027-06-25   # 2026-27 öğretim yılının son günü

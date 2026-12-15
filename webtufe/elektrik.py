@@ -23,6 +23,7 @@ sonradan uzlaştırma verisiyle küçük farklar gösterebilir.
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -66,9 +67,11 @@ def haftalik_ozet(p: pd.DataFrame, gunler: pd.DataFrame) -> pd.DataFrame:
     return o.round(2).reset_index()
 
 
-def hesapla(saatlik_yol: Path | None = None, cikis: Path | None = None, takvim: m.Takvim | None = None) -> dict:
+def hesapla(saatlik_yol: Path | None = None, cikis: Path | None = None, takvim: m.Takvim | None = None,
+            bugun: date | None = None) -> dict:
     saatlik = pd.read_csv(saatlik_yol or SAATLIK, dtype={"zaman": str}).rename(columns={"tuketim_mwh": "indeks"})
     takvim = takvim or m.takvim_yukle()
+    m.takvim_uyar(takvim, bugun)     # trafikle aynı takvim: son gün geçince yıllık karşılaştırmalar boşalır
     gunler = m.gun_bilgisi(sorted(pd.to_datetime(saatlik["zaman"]).dt.date.unique()), takvim)
     p = pd.concat([m.pencere_degerleri(saatlik, gunler), gun_toplamlari(saatlik, gunler)], ignore_index=True)
     p = m.bazlari_ekle(p, gunler)
