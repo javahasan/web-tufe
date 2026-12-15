@@ -2716,10 +2716,11 @@ tarih,pencere,tur,deger,yillik_baz,yillik_baz_gun,kisa_baz,kisa_baz_gun,yillik_d
 2026-12-11,karma_aksam,karma,72.5,74.0,3,70.75,7,-2.03,2.47,is_gunu,False,False,False,False,True
 2026-12-11,zorunlu_sabah,zorunlu,55.25,44.0,3,41.0,7,25.57,34.76,is_gunu,False,False,False,False,True
 2026-12-12,hafta_sonu_gece,istege_bagli,42.25,40.75,3,40.375,8,3.68,4.64,cumartesi,False,False,False,False,True
-2026-12-12,hafta_sonu_gunduz,istege_bagli,66.111,62.444,3,58.7775,8,5.87,12.48,cumartesi,False,False,False,False,True
+2026-12-12,hafta_sonu_gunduz,istege_bagli,66.333,62.444,3,58.7775,8,6.23,12.85,cumartesi,False,False,False,False,True
 2026-12-13,hafta_sonu_gece,istege_bagli,24.75,32.75,3,32.125,8,-24.43,-22.96,pazar,False,False,False,False,True
 2026-12-13,hafta_sonu_gunduz,istege_bagli,39.556,46.222,3,48.2775,8,-14.42,-18.07,pazar,False,False,False,False,True
 2026-12-14,is_gunu_gece,istege_bagli,18.0,19.25,3,23.0,7,-6.49,-21.74,is_gunu,False,False,False,False,True
 2026-12-14,is_gunu_ogle,istege_bagli_zayif,45.833,52.0,3,46.333,7,-11.86,-1.08,is_gunu,False,False,False,False,True
 2026-12-14,karma_aksam,karma,65.25,69.0,3,68.25,7,-5.43,-4.4,is_gunu,False,False,False,False,True
 2026-12-14,zorunlu_sabah,zorunlu,55.0,58.0,3,51.25,7,-5.17,7.32,is_gunu,False,False,False,False,True
+2026-12-15,zorunlu_sabah,zorunlu,49.5,50.5,3,56.0,7,-1.98,-11.61,is_gunu,False,False,False,False,True
