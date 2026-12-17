@@ -1,15 +1,14 @@
 anahtar,tarih,urun,deger,deger2,deger3,birim,zincir,zincir2,konum,onceki_tarih
-gozlem,2026-12-16,18835 ürün,55787.0,7.0,3.0,,,,,
-en_pahali,2026-12-16,Polonez Kavurma 1 Kg,3799.0,,,,CarrefourSA,,İstanbul Anadolu,
-zincir_farki,2026-12-16,Arko Tıraş Köpüğü Klasik 200 Ml,100.0,77.5,155.0,,ŞOK'ta,A101'de,,
-birim_fiyat,2026-12-16,Domatesin,112.43,24.9,13.0,kilosu,,,,
-birim_fiyat,2026-12-16,Patatesin,44.95,37.9,6.0,kilosu,,,,
-birim_fiyat,2026-12-16,Kuru soğanın,59.7,37.7,10.0,kilosu,,,,
-birim_fiyat,2026-12-16,Dana etinin,875.0,599.95,33.0,kilosu,,,,
-birim_fiyat,2026-12-16,Tavuk etinin,199.95,65.0,160.0,kilosu,,,,
-birim_fiyat,2026-12-16,Beyaz peynirin,547.7,199.0,198.0,kilosu,,,,
-birim_fiyat,2026-12-16,Sütün,79.97,32.0,90.0,litresi,,,,
-birim_fiyat,2026-12-16,Ayçiçek yağının,117.32,73.8,62.0,litresi,,,,
-birim_fiyat,2026-12-16,Yumurtanın,10.33,4.97,85.0,tanesi,,,,
-en_cok_zamlanan,2026-12-16,Fairy Platinum Bulaşık Makinesi Kapsülü 30 Adet 447 Gr,25.33,379.0,475.0,,ŞOK'ta,,3 şehirde,2026-12-15
-en_cok_ucuzlayan,2026-12-16,Yerli Muz 1 Kg,-0.95,99.95,99.0,,Migros'ta,,3 şehirde,2026-12-15
+gozlem,2026-12-17,18787 ürün,55713.0,7.0,3.0,,,,,
+en_pahali,2026-12-17,Polonez Dana Baton Sucuk 1 Kg,3149.0,,,,CarrefourSA,,İstanbul Anadolu,
+zincir_farki,2026-12-17,Arko Tıraş Köpüğü Klasik 200 Ml,100.0,77.5,155.0,,ŞOK'ta,A101'de,,
+birim_fiyat,2026-12-17,Domatesin,112.43,24.9,13.0,kilosu,,,,
+birim_fiyat,2026-12-17,Patatesin,44.95,34.9,6.0,kilosu,,,,
+birim_fiyat,2026-12-17,Kuru soğanın,57.21,37.7,10.0,kilosu,,,,
+birim_fiyat,2026-12-17,Dana etinin,867.5,169.15,34.0,kilosu,,,,
+birim_fiyat,2026-12-17,Tavuk etinin,209.25,65.0,152.0,kilosu,,,,
+birim_fiyat,2026-12-17,Beyaz peynirin,547.7,199.0,198.0,kilosu,,,,
+birim_fiyat,2026-12-17,Sütün,84.24,32.0,91.0,litresi,,,,
+birim_fiyat,2026-12-17,Ayçiçek yağının,114.89,69.8,62.0,litresi,,,,
+birim_fiyat,2026-12-17,Yumurtanın,9.99,4.3,85.0,tanesi,,,,
+en_cok_zamlanan,2026-12-17,Bingo Soft Lovely Yumuşatıcı 3 Lt,4.76,209.95,219.95,,CarrefourSA'da,,2 şehirde,2026-12-16
