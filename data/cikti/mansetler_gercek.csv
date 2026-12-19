@@ -1,14 +1,15 @@
 anahtar,tarih,urun,deger,deger2,deger3,birim,zincir,zincir2,konum,onceki_tarih
-gozlem,2026-12-18,18429 ürün,55042.0,7.0,3.0,,,,,
-en_pahali,2026-12-18,Polonez Dana Baton Sucuk 1 Kg,3149.0,,,,CarrefourSA,,İstanbul Anadolu,
-zincir_farki,2026-12-18,Eti Alaska Frigo Sütlü Çikolata Kaplı Dondurma 60 Ml,100.0,32.5,65.0,,A101'de,Migros'ta,,
-birim_fiyat,2026-12-18,Domatesin,119.0,24.9,13.0,kilosu,,,,
-birim_fiyat,2026-12-18,Patatesin,44.9,35.0,7.0,kilosu,,,,
-birim_fiyat,2026-12-18,Kuru soğanın,57.21,35.0,10.0,kilosu,,,,
-birim_fiyat,2026-12-18,Dana etinin,825.0,143.78,37.0,kilosu,,,,
-birim_fiyat,2026-12-18,Tavuk etinin,211.43,65.0,160.0,kilosu,,,,
-birim_fiyat,2026-12-18,Beyaz peynirin,541.79,199.0,196.0,kilosu,,,,
-birim_fiyat,2026-12-18,Sütün,85.58,32.0,92.0,litresi,,,,
-birim_fiyat,2026-12-18,Ayçiçek yağının,117.32,69.8,60.0,litresi,,,,
-birim_fiyat,2026-12-18,Yumurtanın,10.41,4.3,86.0,tanesi,,,,
-en_cok_zamlanan,2026-12-18,Dolma Biber 1 Kg,57.18,69.95,109.95,,Hakmar'da,,İstanbul Anadolu,2026-12-17
+gozlem,2026-12-19,18535 ürün,55129.0,7.0,3.0,,,,,
+en_pahali,2026-12-19,Polonez Dana Baton Sucuk 1 Kg,3149.0,,,,CarrefourSA,,İstanbul Anadolu,
+zincir_farki,2026-12-19,Arko Tıraş Köpüğü Klasik 200 Ml,100.0,77.5,155.0,,ŞOK'ta,A101'de,,
+birim_fiyat,2026-12-19,Domatesin,119.0,24.9,13.0,kilosu,,,,
+birim_fiyat,2026-12-19,Patatesin,44.95,34.75,8.0,kilosu,,,,
+birim_fiyat,2026-12-19,Kuru soğanın,57.21,35.0,10.0,kilosu,,,,
+birim_fiyat,2026-12-19,Dana etinin,825.0,143.78,35.0,kilosu,,,,
+birim_fiyat,2026-12-19,Tavuk etinin,209.25,65.0,162.0,kilosu,,,,
+birim_fiyat,2026-12-19,Beyaz peynirin,541.79,199.0,196.0,kilosu,,,,
+birim_fiyat,2026-12-19,Sütün,86.25,32.0,93.0,litresi,,,,
+birim_fiyat,2026-12-19,Ayçiçek yağının,117.3,85.8,61.0,litresi,,,,
+birim_fiyat,2026-12-19,Yumurtanın,10.41,4.3,86.0,tanesi,,,,
+en_cok_zamlanan,2026-12-19,Ülker Dankek Muz Kremalı Rulo Kek 28 Gr,25.0,12.0,15.0,,ŞOK'ta,,3 şehirde,2026-12-18
+en_cok_ucuzlayan,2026-12-19,Domestos Ultra Çamaşır Suyu 3.24 Lt,-24.15,289.9,219.9,,Tarım Kredi'de,,3 şehirde,2026-12-18
