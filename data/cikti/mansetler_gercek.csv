@@ -1,15 +1,15 @@
 anahtar,tarih,urun,deger,deger2,deger3,birim,zincir,zincir2,konum,onceki_tarih
-gozlem,2026-12-23,18566 ürün,55173.0,7.0,3.0,,,,,
-en_pahali,2026-12-23,Fümeci Biberli İtalyan Salam 1 Kg,3839.2,,,,CarrefourSA,,İstanbul Anadolu,
-zincir_farki,2026-12-23,Eti Alaska Frigo Sütlü Çikolata Kaplı Dondurma 60 Ml,100.0,32.5,65.0,,A101'de,Migros'ta,,
-birim_fiyat,2026-12-23,Domatesin,134.95,24.9,13.0,kilosu,,,,
-birim_fiyat,2026-12-23,Patatesin,44.95,34.5,6.0,kilosu,,,,
-birim_fiyat,2026-12-23,Kuru soğanın,54.92,39.5,9.0,kilosu,,,,
-birim_fiyat,2026-12-23,Dana etinin,867.5,123.0,34.0,kilosu,,,,
-birim_fiyat,2026-12-23,Tavuk etinin,209.25,65.0,166.0,kilosu,,,,
-birim_fiyat,2026-12-23,Beyaz peynirin,549.83,199.0,197.0,kilosu,,,,
-birim_fiyat,2026-12-23,Sütün,81.68,32.0,88.0,litresi,,,,
-birim_fiyat,2026-12-23,Ayçiçek yağının,116.5,85.8,61.0,litresi,,,,
-birim_fiyat,2026-12-23,Yumurtanın,10.5,5.3,86.0,tanesi,,,,
-en_cok_zamlanan,2026-12-23,Algida Kaymaklı Dondurma 1 Lt,33.33,150.0,200.0,,ŞOK'ta,,3 şehirde,2026-12-22
-en_cok_ucuzlayan,2026-12-23,Salatalık 1 Kg,-16.74,119.5,99.5,,A101'de,,İstanbul Anadolu,2026-12-22
+gozlem,2026-12-24,18617 ürün,55236.0,7.0,3.0,,,,,
+en_pahali,2026-12-24,Fümeci Biberli İtalyan Salam 1 Kg,3839.2,,,,CarrefourSA,,İstanbul Anadolu,
+zincir_farki,2026-12-24,Eti Alaska Frigo Sütlü Çikolata Kaplı Dondurma 60 Ml,100.0,32.5,65.0,,A101'de,Migros'ta,,
+birim_fiyat,2026-12-24,Domatesin,134.95,24.9,13.0,kilosu,,,,
+birim_fiyat,2026-12-24,Patatesin,44.95,39.5,6.0,kilosu,,,,
+birim_fiyat,2026-12-24,Kuru soğanın,54.91,39.5,10.0,kilosu,,,,
+birim_fiyat,2026-12-24,Dana etinin,875.0,123.0,33.0,kilosu,,,,
+birim_fiyat,2026-12-24,Tavuk etinin,197.47,65.0,162.0,kilosu,,,,
+birim_fiyat,2026-12-24,Beyaz peynirin,547.7,199.0,196.0,kilosu,,,,
+birim_fiyat,2026-12-24,Sütün,84.13,32.0,90.0,litresi,,,,
+birim_fiyat,2026-12-24,Ayçiçek yağının,114.49,85.8,62.0,litresi,,,,
+birim_fiyat,2026-12-24,Yumurtanın,10.66,5.3,85.0,tanesi,,,,
+en_cok_zamlanan,2026-12-24,Domates 1 Kg,11.24,89.0,99.0,,Migros'ta,,İstanbul Anadolu,2026-12-23
+en_cok_ucuzlayan,2026-12-24,Portakal 1 Kg,-10.02,49.9,44.9,,ŞOK'ta,,İstanbul Anadolu,2026-12-23
