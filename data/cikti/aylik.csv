@@ -35,8 +35,8 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 01114,2026-12,22,2026-12-24,96.48963880438653,-5.9299022921029065,,False,True,False,True,Kahvaltılık tahıl ürünleri,alt_sinif
 0111401,2026-11,9,2026-11-24,102.57206185115541,,,True,False,False,True,Kahvaltılık tahıl gevreği,madde
 0111401,2026-12,22,2026-12-24,96.48963880438653,-5.9299022921029065,,False,True,False,True,Kahvaltılık tahıl gevreği,madde
-01115,2026-11,9,2026-11-24,99.83677294511058,,,True,False,False,True,"Makarna, erişte, kuskus ve benzeri makarna ürünleri",alt_sinif
-01115,2026-12,22,2026-12-24,102.39262495040072,2.5600306679536944,,False,True,False,True,"Makarna, erişte, kuskus ve benzeri makarna ürünleri",alt_sinif
+01115,2026-11,9,2026-11-24,99.83677294511067,,,True,False,False,True,"Makarna, erişte, kuskus ve benzeri makarna ürünleri",alt_sinif
+01115,2026-12,22,2026-12-24,102.39262495040072,2.5600306679536056,,False,True,False,True,"Makarna, erişte, kuskus ve benzeri makarna ürünleri",alt_sinif
 0111501,2026-11,9,2026-11-24,99.37150852879577,,,True,False,False,True,Makarna,madde
 0111501,2026-12,22,2026-12-24,101.1484919942324,1.7882222900155398,,False,True,False,True,Makarna,madde
 0111502,2026-11,9,2026-11-24,100.30060174739756,,,True,False,False,True,Şehriye,madde
@@ -52,9 +52,9 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0112246,2026-11,9,2026-11-24,99.4892906273919,,,True,False,False,True,Tavuk eti,madde
 0112246,2026-12,22,2026-12-24,99.72404530973387,0.23595975090542343,,False,True,False,True,Tavuk eti,madde
 01123,2026-11,9,2026-11-24,98.58743682993011,,,True,False,False,True,"Et, kurutulmuş, tuzlanmış, salamura edilmiş veya tütsülenmiş",alt_sinif
-01123,2026-12,22,2026-12-24,100.13590561183531,1.5706552799180873,,False,True,False,True,"Et, kurutulmuş, tuzlanmış, salamura edilmiş veya tütsülenmiş",alt_sinif
+01123,2026-12,22,2026-12-24,100.13590561183523,1.5706552799179985,,False,True,False,True,"Et, kurutulmuş, tuzlanmış, salamura edilmiş veya tütsülenmiş",alt_sinif
 0112311,2026-11,9,2026-11-24,97.7397379517146,,,True,False,False,True,"Sucuk (kangal, dana etinden)",madde
-0112311,2026-12,22,2026-12-24,98.70095308207573,0.9834435312646272,,False,True,False,True,"Sucuk (kangal, dana etinden)",madde
+0112311,2026-12,22,2026-12-24,98.70095308207564,0.9834435312645384,,False,True,False,True,"Sucuk (kangal, dana etinden)",madde
 0112312,2026-11,9,2026-11-24,98.30607127258237,,,True,False,False,True,Dana salam,madde
 0112312,2026-12,22,2026-12-24,101.35969738536438,3.106243666594044,,False,True,False,True,Dana salam,madde
 0112392,2026-11,9,2026-11-24,99.7105471926062,,,True,False,False,True,Beyaz et salam,madde
@@ -130,7 +130,7 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0115,2026-11,9,2026-11-24,98.02126567980636,,,True,False,False,True,Sıvı ve katı yağlar,sinif
 0115,2026-12,22,2026-12-24,96.99481154447535,-1.0471749453674684,,False,True,False,True,Sıvı ve katı yağlar,sinif
 01151,2026-11,9,2026-11-24,96.8133480942243,,,True,False,False,True,Bitkisel sıvı yağlar,alt_sinif
-01151,2026-12,22,2026-12-24,93.769321685451,-3.1442218131023325,,False,True,False,True,Bitkisel sıvı yağlar,alt_sinif
+01151,2026-12,22,2026-12-24,93.76932168545092,-3.1442218131024213,,False,True,False,True,Bitkisel sıvı yağlar,alt_sinif
 0115112,2026-11,9,2026-11-24,98.6393963290202,,,True,False,False,True,Ayçiçek yağı,madde
 0115112,2026-12,22,2026-12-24,97.79712477418373,-0.8538896081916381,,False,True,False,True,Ayçiçek yağı,madde
 0115131,2026-11,9,2026-11-24,94.97388743899559,,,True,False,False,True,Zeytinyağı,madde
@@ -144,7 +144,7 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0115301,2026-11,9,2026-11-24,98.48191982368789,,,True,False,False,True,Margarin,madde
 0115301,2026-12,22,2026-12-24,104.30979158977495,5.91770730761616,,False,True,False,True,Margarin,madde
 0116,2026-11,9,2026-11-24,97.78712141217908,,,True,False,False,True,Meyveler ve sert kabuklu meyveler,sinif
-0116,2026-12,22,2026-12-24,98.27436187362184,0.4982664939987558,,False,True,False,True,Meyveler ve sert kabuklu meyveler,sinif
+0116,2026-12,22,2026-12-24,98.27436187362176,0.49826649399866696,,False,True,False,True,Meyveler ve sert kabuklu meyveler,sinif
 01161,2026-11,9,2026-11-24,92.30849879151646,,,True,False,False,True,"Hurma, incir ve tropikal meyveler, taze",alt_sinif
 01161,2026-12,22,2026-12-24,92.25064750142698,-0.06267168337352746,,False,True,False,True,"Hurma, incir ve tropikal meyveler, taze",alt_sinif
 0116121,2026-11,9,2026-11-24,92.30849879151646,,,True,False,False,True,Muz,madde
@@ -182,7 +182,7 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0116591,2026-11,9,2026-11-24,104.15424645138553,,,True,False,False,True,Nar,madde
 0116591,2026-12,22,2026-12-24,100.90636414619989,-3.1183388251976862,,False,True,False,True,Nar,madde
 01167,2026-11,9,2026-11-24,98.75550045449626,,,True,False,False,True,Kurutulmuş ve dehidre meyveler,alt_sinif
-01167,2026-12,22,2026-12-24,94.7249622434131,-4.081330348723522,,False,True,False,True,Kurutulmuş ve dehidre meyveler,alt_sinif
+01167,2026-12,22,2026-12-24,94.72496224341302,-4.081330348723611,,False,True,False,True,Kurutulmuş ve dehidre meyveler,alt_sinif
 0116711,2026-11,9,2026-11-24,102.40592670403512,,,True,False,False,True,Kuru üzüm,madde
 0116711,2026-12,22,2026-12-24,100.37451657739635,-1.9836841401863259,,False,True,False,True,Kuru üzüm,madde
 0116791,2026-11,9,2026-11-24,94.8801893003704,,,True,False,False,True,Kuru hurma,madde
@@ -266,11 +266,11 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0117643,2026-11,9,2026-11-24,101.70789085973927,,,True,False,False,True,Mercimek,madde
 0117643,2026-12,22,2026-12-24,102.99149112716238,1.2620459008370055,,False,True,False,True,Mercimek,madde
 01179,2026-11,9,2026-11-24,98.54644185150568,,,True,False,False,True,"Konserve edilmiş veya işlenmiş sebze içerikli ürünler (salça, turşu, zeytin vb.)",alt_sinif
-01179,2026-12,22,2026-12-24,99.0617842886077,0.5229437282764149,,False,True,False,True,"Konserve edilmiş veya işlenmiş sebze içerikli ürünler (salça, turşu, zeytin vb.)",alt_sinif
+01179,2026-12,22,2026-12-24,99.0617842886076,0.5229437282763261,,False,True,False,True,"Konserve edilmiş veya işlenmiş sebze içerikli ürünler (salça, turşu, zeytin vb.)",alt_sinif
 0117923,2026-11,9,2026-11-24,98.38888857087669,,,True,False,False,True,Sebze konserveleri,madde
 0117923,2026-12,22,2026-12-24,99.226792243524,0.8516242888989556,,False,True,False,True,Sebze konserveleri,madde
-0117992,2026-11,9,2026-11-24,96.34761217010524,,,True,False,False,True,Turşu,madde
-0117992,2026-12,22,2026-12-24,97.52513495596394,1.2221608396269845,,False,True,False,True,Turşu,madde
+0117992,2026-11,9,2026-11-24,96.34761217010515,,,True,False,False,True,Turşu,madde
+0117992,2026-12,22,2026-12-24,97.52513495596394,1.2221608396270733,,False,True,False,True,Turşu,madde
 0117995,2026-11,9,2026-11-24,100.27342289494992,,,True,False,False,True,Salça,madde
 0117995,2026-12,22,2026-12-24,99.63158517968262,-0.6400875693050923,,False,True,False,True,Salça,madde
 0117998,2026-11,9,2026-11-24,99.16346600058921,,,True,False,False,True,Cipsler,madde
@@ -284,7 +284,7 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0118122,2026-11,9,2026-11-24,99.2564967283103,,,True,False,False,True,Kesme şeker,madde
 0118122,2026-12,22,2026-12-24,98.96878546726828,-0.28986642741336555,,False,True,False,True,Kesme şeker,madde
 01183,2026-11,9,2026-11-24,98.90954360350845,,,True,False,False,True,"Reçel, meyve jöleleri, marmelat, meyve püreleri ve ezmeleri, bal",alt_sinif
-01183,2026-12,22,2026-12-24,96.86441082429238,-2.06767992724165,,False,True,False,True,"Reçel, meyve jöleleri, marmelat, meyve püreleri ve ezmeleri, bal",alt_sinif
+01183,2026-12,22,2026-12-24,96.86441082429246,-2.0676799272415725,,False,True,False,True,"Reçel, meyve jöleleri, marmelat, meyve püreleri ve ezmeleri, bal",alt_sinif
 0118313,2026-11,9,2026-11-24,101.21716140311182,,,True,False,False,True,Bal,madde
 0118313,2026-12,22,2026-12-24,101.12915471698405,-0.08694838395760796,,False,True,False,True,Bal,madde
 0118391,2026-11,9,2026-11-24,96.91173837886369,,,True,False,False,True,Reçel,madde
@@ -328,19 +328,19 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0119192,2026-11,9,2026-11-24,98.21500032531047,,,True,False,False,True,Hazır börekler,madde
 0119192,2026-12,22,2026-12-24,101.56739912991762,3.413326674645667,,False,True,False,True,Hazır börekler,madde
 0119195,2026-11,9,2026-11-24,98.90967121841801,,,True,False,False,True,Diğer hazır yemekler,madde
-0119195,2026-12,22,2026-12-24,98.17807666466344,-0.7396592716793382,,False,True,False,True,Diğer hazır yemekler,madde
+0119195,2026-12,22,2026-12-24,98.17807666466352,-0.7396592716792494,,False,True,False,True,Diğer hazır yemekler,madde
 01192,2026-11,9,2026-11-24,104.86457865669279,,,True,False,False,True,Bebek mamaları,alt_sinif
 01192,2026-12,22,2026-12-24,106.95113954331018,1.9897671009087015,,False,True,False,True,Bebek mamaları,alt_sinif
 0119212,2026-11,9,2026-11-24,104.86457865669279,,,True,False,False,True,Bebek sütü (toz karışım),madde
 0119212,2026-12,22,2026-12-24,106.95113954331018,1.9897671009087015,,False,True,False,True,Bebek sütü (toz karışım),madde
 01193,2026-11,9,2026-11-24,98.68039824495526,,,True,False,False,True,"Tuz, çeşniler ve soslar",alt_sinif
-01193,2026-12,22,2026-12-24,99.36997024404644,0.6987932875782032,,False,True,False,True,"Tuz, çeşniler ve soslar",alt_sinif
+01193,2026-12,22,2026-12-24,99.36997024404636,0.6987932875781144,,False,True,False,True,"Tuz, çeşniler ve soslar",alt_sinif
 0119311,2026-11,9,2026-11-24,97.90077413112323,,,True,False,False,True,Tuz,madde
-0119311,2026-12,22,2026-12-24,97.70825005537034,-0.19665225067069247,,False,True,False,True,Tuz,madde
+0119311,2026-12,22,2026-12-24,97.70825005537043,-0.19665225067060366,,False,True,False,True,Tuz,madde
 0119393,2026-11,9,2026-11-24,97.26422570938809,,,True,False,False,True,Sirke,madde
 0119393,2026-12,22,2026-12-24,97.44312076160531,0.1839268764157298,,False,True,False,True,Sirke,madde
 0119396,2026-11,9,2026-11-24,100.09231087313978,,,True,False,False,True,Ketçap,madde
-0119396,2026-12,22,2026-12-24,102.1432199109472,2.049017571796097,,False,True,False,True,Ketçap,madde
+0119396,2026-12,22,2026-12-24,102.14321991094711,2.049017571796008,,False,True,False,True,Ketçap,madde
 0119397,2026-11,9,2026-11-24,99.340250991703,,,True,False,False,True,Mayonez,madde
 0119397,2026-12,22,2026-12-24,100.1531488408029,0.8182965524898833,,False,True,False,True,Mayonez,madde
 01194,2026-11,9,2026-11-24,101.4454727268851,,,True,False,False,True,"Baharatlar, yemeklerde kullanılan otlar ve tohumlar",alt_sinif
@@ -372,9 +372,9 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0122012,2026-11,9,2026-11-24,95.07650409426147,,,True,False,False,True,Hazır kahve,madde
 0122012,2026-12,22,2026-12-24,97.85857157543944,2.9261356501073754,,False,True,False,True,Hazır kahve,madde
 0123,2026-11,9,2026-11-24,98.79586442791975,,,True,False,False,True,"Çay, mate çayı ve demlenerek hazırlanan diğer bitkisel ürünler",sinif
-0123,2026-12,22,2026-12-24,97.61553609330821,-1.1947143146590844,,False,True,False,True,"Çay, mate çayı ve demlenerek hazırlanan diğer bitkisel ürünler",sinif
+0123,2026-12,22,2026-12-24,97.6155360933083,-1.1947143146590067,,False,True,False,True,"Çay, mate çayı ve demlenerek hazırlanan diğer bitkisel ürünler",sinif
 01230,2026-11,9,2026-11-24,98.79586442791975,,,True,False,False,True,Çay ve demlenerek hazırlanan diğer bitkisel ürünler,alt_sinif
-01230,2026-12,22,2026-12-24,97.61553609330821,-1.1947143146590844,,False,True,False,True,Çay ve demlenerek hazırlanan diğer bitkisel ürünler,alt_sinif
+01230,2026-12,22,2026-12-24,97.6155360933083,-1.1947143146590067,,False,True,False,True,Çay ve demlenerek hazırlanan diğer bitkisel ürünler,alt_sinif
 0123021,2026-11,9,2026-11-24,99.12824461021317,,,True,False,False,True,Çay,madde
 0123021,2026-12,22,2026-12-24,96.35267585534656,-2.7999777114792623,,False,True,False,True,Çay,madde
 0123034,2026-11,9,2026-11-24,98.46150812993903,,,True,False,False,True,Soğuk çay,madde
@@ -424,9 +424,9 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0561198,2026-11,9,2026-11-24,97.50518654122129,,,True,False,False,True,Yüzey temizlik havlusu,madde
 0561198,2026-12,22,2026-12-24,100.81885490828857,3.398453440901217,,False,True,False,True,Yüzey temizlik havlusu,madde
 05619,2026-11,9,2026-11-24,98.03880757646132,,,True,False,False,True,Diğer dayanıklı olmayan ev eşyaları,alt_sinif
-05619,2026-12,22,2026-12-24,98.03429716969428,-0.00460063405353095,,False,True,False,True,Diğer dayanıklı olmayan ev eşyaları,alt_sinif
-0561902,2026-11,9,2026-11-24,92.76911337315482,,,True,False,False,True,"Saklama ve muhafaza malzemeleri (streç film, alüminyum folyo vb.)",madde
-0561902,2026-12,22,2026-12-24,92.39633426579242,-0.40183536719051727,,False,True,False,True,"Saklama ve muhafaza malzemeleri (streç film, alüminyum folyo vb.)",madde
+05619,2026-12,22,2026-12-24,98.0342971696942,-0.004600634053619768,,False,True,False,True,Diğer dayanıklı olmayan ev eşyaları,alt_sinif
+0561902,2026-11,9,2026-11-24,92.76911337315475,,,True,False,False,True,"Saklama ve muhafaza malzemeleri (streç film, alüminyum folyo vb.)",madde
+0561902,2026-12,22,2026-12-24,92.39633426579242,-0.40183536719043955,,False,True,False,True,"Saklama ve muhafaza malzemeleri (streç film, alüminyum folyo vb.)",madde
 0561903,2026-11,9,2026-11-24,103.7337840306379,,,True,False,False,True,"Kağıt sofra malzemeleri (kağıt havlu, kağıt peçete vb.)",madde
 0561903,2026-12,22,2026-12-24,104.94008744172807,1.1628838399781793,,False,True,False,True,"Kağıt sofra malzemeleri (kağıt havlu, kağıt peçete vb.)",madde
 0561915,2026-11,9,2026-11-24,97.51828321768876,,,True,False,False,True,Diğer dayanıklı olmayan ev eşyaları,madde
@@ -465,14 +465,14 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 0974005,2026-12,22,2026-12-24,100.00000000000004,0.0,,False,True,False,True,Yazım ve çizim kağıtları,madde
 0974009,2026-11,9,2026-11-24,100.00000000000004,,,True,False,False,True,Diğer kırtasiye malzemeleri,madde
 0974009,2026-12,22,2026-12-24,100.00000000000004,0.0,,False,True,False,True,Diğer kırtasiye malzemeleri,madde
-13,2026-11,9,2026-11-24,98.2042739387075,,,True,False,False,True,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup
-13,2026-12,22,2026-12-24,97.85446189203383,-0.35620857692202357,,False,True,False,True,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup
-131,2026-11,9,2026-11-24,98.17493151603763,,,True,False,False,True,Kişisel bakım,grup
-131,2026-12,22,2026-12-24,97.48081679129432,-0.7070182927807034,,False,True,False,True,Kişisel bakım,grup
-1312,2026-11,9,2026-11-24,98.17493151603763,,,True,False,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",sinif
-1312,2026-12,22,2026-12-24,97.48081679129432,-0.7070182927807034,,False,True,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",sinif
-13120,2026-11,9,2026-11-24,98.17493151603763,,,True,False,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",alt_sinif
-13120,2026-12,22,2026-12-24,97.48081679129432,-0.7070182927807034,,False,True,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",alt_sinif
+13,2026-11,9,2026-11-24,98.20620940046196,,,True,False,False,True,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup
+13,2026-12,22,2026-12-24,97.85202251112017,-0.3606563082966585,,False,True,False,True,"Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler",ana_grup
+131,2026-11,9,2026-11-24,98.17493151603755,,,True,False,False,True,Kişisel bakım,grup
+131,2026-12,22,2026-12-24,97.48081679129432,-0.7070182927806146,,False,True,False,True,Kişisel bakım,grup
+1312,2026-11,9,2026-11-24,98.17493151603755,,,True,False,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",sinif
+1312,2026-12,22,2026-12-24,97.48081679129432,-0.7070182927806146,,False,True,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",sinif
+13120,2026-11,9,2026-11-24,98.17493151603755,,,True,False,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",alt_sinif
+13120,2026-12,22,2026-12-24,97.48081679129432,-0.7070182927806146,,False,True,False,True,"Kişisel bakıma yönelik diğer aletler, malzemeler ve ürünler",alt_sinif
 1312001,2026-11,9,2026-11-24,106.06356682139774,,,True,False,False,True,Tıraş bıçağı,madde
 1312001,2026-12,22,2026-12-24,111.62282885125505,5.241443595064688,,False,True,False,True,Tıraş bıçağı,madde
 1312002,2026-11,9,2026-11-24,97.91389128540811,,,True,False,False,True,Diş fırçası,madde
@@ -494,7 +494,7 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 1312023,2026-11,9,2026-11-24,95.74711698947905,,,True,False,False,True,Makyaj malzemeleri,madde
 1312023,2026-12,22,2026-12-24,97.37504303730441,1.700235055645849,,False,True,False,True,Makyaj malzemeleri,madde
 1312024,2026-11,9,2026-11-24,100.00000000000004,,,True,False,False,True,Güneş kremi,madde
-1312024,2026-12,22,2026-12-24,93.05817319440054,-6.941826805599504,,False,True,False,True,Güneş kremi,madde
+1312024,2026-12,22,2026-12-24,93.05817319440062,-6.9418268055994155,,False,True,False,True,Güneş kremi,madde
 1312025,2026-11,9,2026-11-24,93.08089859349955,,,True,False,False,True,Saç bakım ürünleri,madde
 1312025,2026-12,22,2026-12-24,99.50387761298282,6.900426528469095,,False,True,False,True,Saç bakım ürünleri,madde
 1312026,2026-11,9,2026-11-24,105.23957215195823,,,True,False,False,True,Tuvalet kağıdı,madde
@@ -503,35 +503,35 @@ seri_kodu,ay,gun,son_gun,endeks,aylik_degisim,yillik_degisim,kismi,aylik_kismi,y
 1312027,2026-12,22,2026-12-24,102.22163117239613,0.9791381531904397,,False,True,False,True,Diğer kağıt ürünleri,madde
 1312030,2026-11,9,2026-11-24,99.7513860835153,,,True,False,False,True,Hijyenik kadın bağı,madde
 1312030,2026-12,22,2026-12-24,95.6734137468625,-4.0881360117027254,,False,True,False,True,Hijyenik kadın bağı,madde
-132,2026-11,9,2026-11-24,98.5355057175859,,,True,False,False,True,Diğer kişisel eşyalar,grup
-132,2026-12,22,2026-12-24,102.09183148400439,3.6091820309029687,,False,True,False,True,Diğer kişisel eşyalar,grup
-1329,2026-11,9,2026-11-24,98.5355057175859,,,True,False,False,True,Başka yerde sınıflandırılmamış diğer kişisel eşyalar,sinif
-1329,2026-12,22,2026-12-24,102.09183148400439,3.6091820309029687,,False,True,False,True,Başka yerde sınıflandırılmamış diğer kişisel eşyalar,sinif
-13291,2026-11,9,2026-11-24,98.5355057175859,,,True,False,False,True,"Başka yerde sınıflandırılmamış seyahat eşyaları, bebekler için malzemeler ve diğer kişisel eşyalar",alt_sinif
-13291,2026-12,22,2026-12-24,102.09183148400439,3.6091820309029687,,False,True,False,True,"Başka yerde sınıflandırılmamış seyahat eşyaları, bebekler için malzemeler ve diğer kişisel eşyalar",alt_sinif
-1329129,2026-11,9,2026-11-24,98.5355057175859,,,True,False,False,True,Bebek bezi,madde
-1329129,2026-12,22,2026-12-24,102.09183148400439,3.6091820309029687,,False,True,False,True,Bebek bezi,madde
+132,2026-11,9,2026-11-24,98.559441921205,,,True,False,False,True,Diğer kişisel eşyalar,grup
+132,2026-12,22,2026-12-24,102.06170813372492,3.553455807227346,,False,True,False,True,Diğer kişisel eşyalar,grup
+1329,2026-11,9,2026-11-24,98.559441921205,,,True,False,False,True,Başka yerde sınıflandırılmamış diğer kişisel eşyalar,sinif
+1329,2026-12,22,2026-12-24,102.06170813372492,3.553455807227346,,False,True,False,True,Başka yerde sınıflandırılmamış diğer kişisel eşyalar,sinif
+13291,2026-11,9,2026-11-24,98.559441921205,,,True,False,False,True,"Başka yerde sınıflandırılmamış seyahat eşyaları, bebekler için malzemeler ve diğer kişisel eşyalar",alt_sinif
+13291,2026-12,22,2026-12-24,102.06170813372492,3.553455807227346,,False,True,False,True,"Başka yerde sınıflandırılmamış seyahat eşyaları, bebekler için malzemeler ve diğer kişisel eşyalar",alt_sinif
+1329129,2026-11,9,2026-11-24,98.559441921205,,,True,False,False,True,Bebek bezi,madde
+1329129,2026-12,22,2026-12-24,102.06170813372492,3.553455807227346,,False,True,False,True,Bebek bezi,madde
 GIDA,2026-11,9,2026-11-24,100.0180306179475,,,True,False,False,True,Gıda ve alkolsüz içecekler,ozel
 GIDA,2026-12,22,2026-12-24,102.16495555376535,2.146537901769685,,False,True,False,True,Gıda ve alkolsüz içecekler,ozel
 ISLENMEMIS_GIDA,2026-11,9,2026-11-24,99.42814489536205,,,True,False,False,True,İşlenmemiş gıda,ozel
 ISLENMEMIS_GIDA,2026-12,22,2026-12-24,103.3233311875746,3.9175892261812173,,False,True,False,True,İşlenmemiş gıda,ozel
 ISLENMIS_GIDA,2026-11,9,2026-11-24,100.39555929737243,,,True,False,False,True,İşlenmiş gıda,ozel
 ISLENMIS_GIDA,2026-12,22,2026-12-24,101.40683604379176,1.0072923080431506,,False,True,False,True,İşlenmiş gıda,ozel
-MALLAR,2026-11,9,2026-11-24,99.90420779044479,,,True,False,False,True,Mallar,ozel
-MALLAR,2026-12,22,2026-12-24,101.75883236670262,1.8564028655810194,,False,True,False,True,Mallar,ozel
-MEVSIMLIK_HARIC,2026-11,9,2026-11-24,99.94206859107037,,,True,False,False,True,Mevsimlik ürünler hariç,ozel
-MEVSIMLIK_HARIC,2026-12,22,2026-12-24,100.72396110521086,0.7823457380492504,,False,True,False,True,Mevsimlik ürünler hariç,ozel
+MALLAR,2026-11,9,2026-11-24,99.90430009299976,,,True,False,False,True,Mallar,ozel
+MALLAR,2026-12,22,2026-12-24,101.75871483100622,1.8561911111735885,,False,True,False,True,Mallar,ozel
+MEVSIMLIK_HARIC,2026-11,9,2026-11-24,99.9421773619464,,,True,False,False,True,Mevsimlik ürünler hariç,ozel
+MEVSIMLIK_HARIC,2026-12,22,2026-12-24,100.72382259569899,0.7820974631379318,,False,True,False,True,Mevsimlik ürünler hariç,ozel
 TAZE_MS,2026-11,9,2026-11-24,99.69477460099063,,,True,False,False,True,Taze meyve ve sebze,ozel
 TAZE_MS,2026-12,22,2026-12-24,107.45270607187773,7.781683144313978,,False,True,False,True,Taze meyve ve sebze,ozel
-TEMEL_MALLAR,2026-11,9,2026-11-24,99.04224426339822,,,True,False,False,True,Temel mallar,ozel
-TEMEL_MALLAR,2026-12,22,2026-12-24,98.68389317576249,-0.36181640501068424,,False,True,False,True,Temel mallar,ozel
-TUFE,2026-11,9,2026-11-24,99.90420779044479,,,True,False,False,True,Genel endeks,genel
-TUFE,2026-12,22,2026-12-24,101.75883236670262,1.8564028655810194,,False,True,False,True,Genel endeks,genel
-TUFE_B,2026-11,9,2026-11-24,100.1556632299257,,,True,False,False,True,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel
-TUFE_B,2026-12,22,2026-12-24,100.92205564428242,0.7652012773329941,,False,True,False,True,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel
-TUFE_C,2026-11,9,2026-11-24,99.04224426339822,,,True,False,False,True,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel
-TUFE_C,2026-12,22,2026-12-24,98.68389317576249,-0.36181640501068424,,False,True,False,True,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel
-TUFE_D,2026-11,9,2026-11-24,100.1556632299257,,,True,False,False,True,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel
-TUFE_D,2026-12,22,2026-12-24,100.92205564428242,0.7652012773329941,,False,True,False,True,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel
-TUFE_E,2026-11,9,2026-11-24,99.90420779044479,,,True,False,False,True,E: Alkollü içecekler ve tütün hariç,ozel
-TUFE_E,2026-12,22,2026-12-24,101.75883236670262,1.8564028655810194,,False,True,False,True,E: Alkollü içecekler ve tütün hariç,ozel
+TEMEL_MALLAR,2026-11,9,2026-11-24,99.04302401042507,,,True,False,False,True,Temel mallar,ozel
+TEMEL_MALLAR,2026-12,22,2026-12-24,98.68287594897089,-0.3636278930823744,,False,True,False,True,Temel mallar,ozel
+TUFE,2026-11,9,2026-11-24,99.90430009299976,,,True,False,False,True,Genel endeks,genel
+TUFE,2026-12,22,2026-12-24,101.75871483100622,1.8561911111735885,,False,True,False,True,Genel endeks,genel
+TUFE_B,2026-11,9,2026-11-24,100.15580417016156,,,True,False,False,True,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel
+TUFE_B,2026-12,22,2026-12-24,100.92187584935516,0.7648799643124704,,False,True,False,True,"B: İşlenmemiş gıda, enerji, alkollü içecekler, tütün ve altın hariç",ozel
+TUFE_C,2026-11,9,2026-11-24,99.04302401042507,,,True,False,False,True,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel
+TUFE_C,2026-12,22,2026-12-24,98.68287594897089,-0.3636278930823744,,False,True,False,True,"C: Enerji, gıda ve alkolsüz içecekler, alkollü içecekler, tütün ve altın hariç",ozel
+TUFE_D,2026-11,9,2026-11-24,100.15580417016156,,,True,False,False,True,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel
+TUFE_D,2026-12,22,2026-12-24,100.92187584935516,0.7648799643124704,,False,True,False,True,"D: İşlenmemiş gıda, alkollü içecekler, tütün ve altın hariç",ozel
+TUFE_E,2026-11,9,2026-11-24,99.90430009299976,,,True,False,False,True,E: Alkollü içecekler ve tütün hariç,ozel
+TUFE_E,2026-12,22,2026-12-24,101.75871483100622,1.8561911111735885,,False,True,False,True,E: Alkollü içecekler ve tütün hariç,ozel
